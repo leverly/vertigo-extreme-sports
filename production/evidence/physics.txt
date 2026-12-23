@@ -1,0 +1,71 @@
+
+> vertigo-mac@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# ridge minimum water / bank 4.36 16.57
+# falls minimum water / bank 4.22 14.94
+# red minimum water / bank 5.96 21.00
+# Subtest: ridge · force phases and control effect
+ok 1 - ridge · force phases and control effect
+  ---
+  duration_ms: 9.750667
+  type: 'test'
+  ...
+# Subtest: ridge · 30/60/144 Hz and saved replay agree
+ok 2 - ridge · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 2.807875
+  type: 'test'
+  ...
+# Subtest: ridge · water, rocks and riverbank clearance
+ok 3 - ridge · water, rocks and riverbank clearance
+  ---
+  duration_ms: 656.642542
+  type: 'test'
+  ...
+# Subtest: falls · force phases and control effect
+ok 4 - falls · force phases and control effect
+  ---
+  duration_ms: 1.421625
+  type: 'test'
+  ...
+# Subtest: falls · 30/60/144 Hz and saved replay agree
+ok 5 - falls · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 2.096208
+  type: 'test'
+  ...
+# Subtest: falls · water, rocks and riverbank clearance
+ok 6 - falls · water, rocks and riverbank clearance
+  ---
+  duration_ms: 499.994958
+  type: 'test'
+  ...
+# Subtest: red · force phases and control effect
+ok 7 - red · force phases and control effect
+  ---
+  duration_ms: 2.093666
+  type: 'test'
+  ...
+# Subtest: red · 30/60/144 Hz and saved replay agree
+ok 8 - red · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 2.22225
+  type: 'test'
+  ...
+# Subtest: red · water, rocks and riverbank clearance
+ok 9 - red · water, rocks and riverbank clearance
+  ---
+  duration_ms: 826.316584
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2045.292334

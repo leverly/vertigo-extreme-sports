@@ -1,0 +1,27 @@
+const shapes={
+ skydive:'<path d="M2 11a10 9 0 0 1 20 0Q19 8 17 11Q12 8 7 11Q5 8 2 11ZM7 11q1-7 5-9 4 2 5 9M2 11l8 7m12-7-8 7m-7-7 3 7m7-7-3 7M10 18h4v3h-4z"/>',
+ bullseye:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ runner:'<circle cx="16" cy="4" r="2"/><path d="M4 10l4-3 5 1 4 4 4-2M13 8l-4 7 6 1-2 6M9 15l-4 4H2"/>',
+ hurdle:'<path d="M4 20V6h16v14M4 11h16M3 20h4m10 0h4M8 6l-2 5m7-5-2 5m7-5-2 5"/>',
+ wings:'<path d="M2 5l10 4 10-4-6 9-4 5-4-5zM12 9v10M5 10l4 1m6 0 4-1"/><circle cx="12" cy="5" r="1.3"/>',
+ bungee:'<circle cx="14" cy="18.5" r="2"/><path d="M3 3c2 8 7-1 10 5l1 5m-7-2 7 3 7-3M13 8l3-5"/>',
+ route:'<circle cx="5" cy="17" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M8 17h9a3 3 0 0 0 0-6H7a2.5 2.5 0 0 1 0-5h9"/>', 
+ trophy:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v1a5 5 0 0 0 4.8 5M17 6h4v1a5 5 0 0 1-4.8 5M12 15v5m-4 1h8"/>',
+ sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+ mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+ gear:'<path d="M10 2h4l.8 2.4 2 .9 2.4-1 2.1 3.6-1.9 1.9v4.4l1.9 1.9-2.1 3.6-2.4-1-2 .9L14 22h-4l-.8-2.4-2-.9-2.4 1-2.1-3.6 1.9-1.9V9.8L2.7 7.9l2.1-3.6 2.4 1 2-.9z"/><circle cx="12" cy="12" r="3.3"/>',
+ full:'<path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/>',
+ pin:'<path d="M19.5 10C19.5 15 12 22 12 22S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ height:'<path d="M3 3h18M3 21h18M12 6v12m-3-9 3-3 3 3m-6 6 3 3 3-3"/>',
+ wind:'<path d="M2 8h9a3 3 0 1 0-3-3M3 12h16a3 3 0 1 0-3-3M2 16h11a3 3 0 1 1-3 3"/>',
+ time:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 4v4l2 1"/>',
+ go:'<path d="m5 5 7 7-7 7m8-14 7 7-7 7" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square"/>',
+ keys:'<rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.4h8"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+ check:'<path d="m4 12 5 5L20 6"/>', close:'<path d="m5 5 14 14M5 19 19 5"/>',
+ camera:'<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11H2V8z"/><circle cx="12" cy="13" r="3.5"/>',
+ waves:'<path d="M2 7q2 3 5 0 2 3 5 0 2 3 5 0 2 3 5 0M2 12q2 3 5 0 2 3 5 0 2 3 5 0 2 3 5 0M2 17q2 3 5 0 2 3 5 0 2 3 5 0 2 3 5 0"/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>', play:'<path d="M6 4v16l13-8Z" fill="currentColor"/>',
+ replay:'<path d="M3 4v6h6M3 10a9 9 0 1 1 .4 6"/><path d="M11 9v6l4-3z" fill="currentColor"/>'
+}
+export const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+shapes[n]+'</svg>'

@@ -1,0 +1,57 @@
+#home .sports{left:48%;max-width:51vw}
+#home .sports button{padding:11rem 15rem;letter-spacing:.55rem;gap:8rem}
+#home .sports [data-id="3"]{order:5}
+#cityCovers,#cityCovers img{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#cityCovers img{opacity:0;object-fit:cover;object-position:67% 43%;transition:opacity .45s}
+.park #cityCovers img.shown{opacity:1}
+body:not(.park) #cityCovers,.park #backdrop,body:not(.park) #runHud,.park #tele,.park #alt,.park #track,.park #toast{display:none}
+.park .site:before{background-size:151% auto;background-position:83% 43%}
+.park #ready{bottom:4.2%}
+.park #ready p{letter-spacing:1.7rem}
+.park #shade{background:linear-gradient(90deg,#030910b8,#02091575 24%,transparent 62%),linear-gradient(0deg,#020813b8,transparent 36%,transparent 79%,#0005)}
+.park:not([data-mode=home]) #shade{background:linear-gradient(180deg,#041023ac,transparent 20%,transparent 72%,#020b1ba1),radial-gradient(ellipse 70% 67%,transparent 49%,#05102274)}
+#runProgress,#runStats,#runChain,#runReply,#runPrompt{filter:drop-shadow(0 2rem 5rem #01091790)}
+#runProgress,#runReply{position:absolute;left:50%;transform:translateX(-50%);text-align:center;top:4.2%;letter-spacing:1rem}
+#runProgress{width:296rem}
+#runProgress strong{font-size:32rem}
+#runGoal{font:700 15rem Inter}
+#runTrack{height:5rem;background:#ffffff57;position:relative;margin-top:7rem;transform:skew(-12deg)}
+#runTrack i{position:absolute;width:2rem;height:7rem;background:white;top:-1rem}
+#runTrack b{display:block;height:100%;background:var(--accent)}
+#runTrack b:after{content:'';float:right;background:var(--accent);box-shadow:0 0 0 1rem white;height:12rem;width:5rem;margin-top:-3.5rem}
+#runStats,#runChain{position:absolute;top:43%;transform:translateY(-50%);left:4vw;font-size:15rem;letter-spacing:2rem}
+#runStats div,#runChain div{margin:14rem 0 5rem}
+#runStats small{font:700 15rem Inter;letter-spacing:0}
+#runSpeed{font-size:38rem}
+#runTime,#chain{font-size:59rem}
+#runChain{left:auto;right:4vw;text-align:right}
+#chain:before{content:'×';font:700 23rem Inter;margin-right:7rem}
+#runCount{font-family:Inter,"PingFang SC",sans-serif;font-size:14rem}
+#runReply{top:16%;font-size:24rem;font-style:italic;letter-spacing:1rem}
+.miss #runReply{padding:8rem 20rem;background:#a13214d9;border-radius:4rem}
+.miss:before{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 112rem #ff511e7a}
+#runHelp{bottom:3.5%;gap:10rem}
+#runPrompt,#runHelp .controls{display:flex;gap:10rem;align-items:center;border:1px solid #ffffff4b;background:#081424cc;border-radius:5rem;padding:8rem 18rem}
+#runHelp .controls{font-weight:500;font-size:14rem;padding:8rem 15rem;background:#0a1120a8}
+#runHelp .controls button:nth-child(n+3){margin-left:10rem}
+#runPrompt{letter-spacing:1.8rem;font-size:19rem;min-height:46rem;transform:skew(-8deg);text-shadow:none}
+#runPrompt.now{background:#f75211}
+#runPrompt.slide{background:#00756f}
+#runPrompt i{padding:2rem 9rem;background:white;color:#0a1425;border-radius:3rem;letter-spacing:0;font-size:16rem}
+#runPrompt strong{font-size:25rem}
+.park #sheet .total strong{font-size:73rem}
+.park #sheet .results strong{font-size:28rem}
+@media(max-aspect-ratio:4/3){#cityCovers img{object-position:59% 43%}}
+
+.park #sheet{animation:none}
+.park #runStats,.park #runChain{text-shadow:0 1px 4px #030913,0 2rem 18rem #061629}
+@media(prefers-reduced-motion:reduce){#cityCovers img{transition:none}}
+body:not(.park) #runInfo{display:none}
+#runInfo{display:flex;align-items:center;gap:14rem;margin-top:17rem;font-size:16rem;letter-spacing:1rem}
+#runInfo svg{width:102rem;height:22rem}
+.park .metrics{margin:24rem 0 28rem}
+#runSector{margin-top:12rem;white-space:nowrap;font-size:14rem;text-shadow:0 1px 5px #020b15}
+#runReply{top:18.2%;white-space:nowrap}
+#padAim{width:265rem;height:17rem;background:#061321d4;border:1px solid #fff8;position:relative;border-radius:3rem}
+#padAim i,#padAim b{display:block;position:absolute;top:1rem;bottom:1rem;background:#09beaf}
+#padAim b{width:4rem;margin-left:-2rem;top:-4rem;bottom:-4rem;background:white;box-shadow:0 1rem 4rem #041721}

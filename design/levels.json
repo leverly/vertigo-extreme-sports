@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "sessionMinutes": 7.5,
+  "beats": [
+    {"id":"port","kind":"teach","intendedDifficulty":2,"minutes":1.8,"rules":["landing","timing"],"newConcepts":["飞降起跳","落地翻滚"],"goal":"从滨海天台连续飞降，跑完 770 米。"},
+    {"id":"yard","kind":"twist","intendedDifficulty":4,"minutes":2.5,"rules":["landing","timing","load","wall"],"newConcepts":["移动吊箱","交替蹬墙"],"goal":"绕过吊箱，沿吊塔工区跑完 1129 米。"},
+    {"id":"spire","kind":"finale","intendedDifficulty":5,"minutes":3.2,"rules":["landing","timing","wall","aim","sprint"],"newConcepts":["错位窄台","冲刺远跳"],"goal":"在云端中环完成最后一跳，跑完 1512 米。"}
+  ]
+}

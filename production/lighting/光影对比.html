@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERTIGO 极境 · 光影对比</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1014;color:#f5f6fa;margin:0;font-family:system-ui,"PingFang SC",sans-serif}
+main{width:min(1440px,94vw,calc((100svh - 186px)*1.6));min-width:min(94vw,680px);margin:0 auto}
+header,footer,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:26px 0 19px}
+strong{color:#ff6931;letter-spacing:-.7px;font-weight:1000;font-size:20px;transform:skewX(-12deg)}
+h1{margin:0;font-size:18px;font-weight:600;flex:1}
+button,select{cursor:pointer;color:inherit;background:#192127;font:inherit;border-radius:6px;border:1px solid #34414b;padding:8px 13px;font-size:14px}
+button:hover{border-color:white}
+button:focus-visible,select:focus-visible{outline:2px solid #ff6931}
+figure{margin:0;position:relative;width:100%;aspect-ratio:1.6;isolation:isolate;background:#192127;overflow:hidden;border-radius:7px;--part:40%}
+figure img{position:absolute;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#original{clip-path:inset(0 calc(100% - var(--part)) 0 0)}
+figure label{position:absolute;top:14px;background:#0c111ad9;padding:6px 13px;border-radius:5px;font-size:13px;pointer-events:none}
+.a{left:14px}.b{right:14px}
+#edge{position:absolute;top:0;height:100%;width:2px;background:white;left:var(--part);transform:translateX(-50%);box-shadow:0 0 10px #0005;pointer-events:none}
+#edge:after{content:"‹   ›";white-space:pre;position:absolute;display:grid;place-items:center;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:#141d25cf;width:40px;height:40px;font:bold 20px system-ui}
+input{position:absolute;top:0;left:-16px;margin:0;width:calc(100% + 32px);height:100%;opacity:0;cursor:ew-resize;touch-action:none}
+figure:focus-within{outline:2px solid #ff6931;outline-offset:4px}
+footer{margin:17px 0;color:#b3c3ce;font-size:13px}
+footer nav{gap:7px}
+@media(max-width:660px){header nav,select{flex:1 1 auto}main{margin-top:10vh}footer{gap:16px}}
+</style>
+<main>
+<header><strong>VERTIGO</strong><h1>光影对比</h1>
+<nav><button id="prev" aria-label="上一个场景">←</button><select id="shot" aria-label="选择机位"></select><button id="next" aria-label="下一个场景">→</button></nav></header>
+<figure id="comparison">
+<img id="current" alt="新版光影"><img id="original" alt="原有光影">
+<label class="a" for="split">原有光影</label><label class="b" for="split">新版光影</label>
+<i id="edge"></i>
+<input type="range" min="0" max="100" value="40" id="split" aria-label="左右拖动对比光影">
+</figure>
+<footer><span>Mac 实机渲染 · 相同镜头和动作，左右拖动查看变化</span>
+<nav><button data-level="100">原版</button><button data-level="50">对半</button><button data-level="0">新版</button></nav></footer>
+</main>
+<script>
+const shots=[['turn','翼装 · 雪峰转弯'],['alps','翼装 · 雪峰山谷'],['pov','翼装 · 第一人称'],['alpineSide','翼装 · 环绕镜头'],['sunpath','翼装 · 峡湾波光'],['fjordBank','翼装 · 峡湾侧倾'],['passage','翼装 · 水面倒影'],['arch','翼装 · 燃岩天门'],['canopy','翼装 · 伞下降落'],['bridge','蹦极 · 峡谷跳台'],['falls','蹦极 · 云瀑峡湾'],['red','蹦极 · 赤岩峡谷'],['craft','跳伞 · 舱门'],['sea','跳伞 · 碧海环礁'],['alpine','跳伞 · 冰川湖谷'],['port','跑酷 · 滨海天台'],['crane','跑酷 · 吊塔工区'],['night','跑酷 · 云端中环']]
+const $=s=>document.querySelector(s), menu=$('#shot'),slider=$('#split')
+for(const [id,title] of shots)menu.add(new Option(title,id))
+function view(i){
+ menu.selectedIndex=(i+shots.length)%shots.length
+ $('#current').src='after/'+menu.value+'.jpg'
+ $('#original').src='before/'+menu.value+'.jpg'
+}
+menu.onchange=()=>view(menu.selectedIndex)
+$('#next').onclick=()=>view(menu.selectedIndex+1)
+$('#prev').onclick=()=>view(menu.selectedIndex-1)
+function compare(value){
+ slider.value=value
+ $('#comparison').style.setProperty('--part',value+'%')
+ $('.a').hidden=value<13
+ $('.b').hidden=value>87
+ $('#edge').hidden=value==0||value==100
+}
+slider.oninput=()=>compare(slider.value)
+document.querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>compare(button.dataset.level))
+view(0)
+</script>
+</html>

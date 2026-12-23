@@ -1,0 +1,8 @@
+{
+ "version":1,"frozen":true,
+ "userWords":"制作空中类极限运动的第三个运动，直升机上跳伞。",
+ "requirements":[
+  {"id":"R1","source":"user","quote":"空中类极限运动的第三个运动，直升机上跳伞","text":"极境首页空中类第 3 项可选直升机跳伞，可从直升机离舱、下落、开伞、操伞着陆。","check":{"kind":"play"}},
+  {"id":"R2","source":"genre","assumed":true,"text":"沿用现有中文 Mac 单人游戏，三个难度、翻滚、风偏、开伞时机、定点着陆、评分、重试、独立历史记录及回放。","check":{"kind":"play"}}
+ ]
+}

@@ -1,0 +1,142 @@
+menu
+guide
+start
+pov
+visible ready 0.00  0
+begin visible fly
+sprint 10
+vault 20
+slide 37
+edge 56
+leap 61
+pass 79
+visible fly 16.87 保持位置 144
+visible fly 36.86 准备 · 飞降 ↓ 5 m 329
+visible fly 56.86 落地翻滚 514
+visible fly 76.87 准备 · 飞降 ↓ 4 m 699
+high 729
+fall 735
+roll 739
+finish 765
+results visible PARKOUR / TIME TRIAL
+滨海天台 · 冲线完成
+
+84.50
+秒
+个人最佳 84.48 s
+S
+通过障碍
+37/37
+最高速度
+33.5 km/h
+最长连过
+37
+失误次数
+0
+目标用时
+87 秒
+完美通过
+31 / 37
+落地翻滚
+13 / 13　·　累计下降 76 m
+全程无失误，达成目标时间。可以挑战更快的个人纪录。
+
+返回首页
+
+回放
+
+再跑一次
+replay 80.0 / 84.5 s
+visible replay 80.02 冲向终点 728
+history
+menu1
+visible fly 0.46 靠右避开吊箱 0
+moving visible fly
+yard 11
+moving visible fly
+yard 11
+wall 60
+visible fly 16.13 保持靠右 147
+visible fly 36.13 准备 · 翻越矮墙 346
+visible fly 56.13 准备着陆 544
+visible fly 76.13 准备 · 飞降 ↓ 7 m 742
+visible fly 96.13 准备 · 滑铲 940
+crane 1087
+visible fly 115.16 冲向终点 1129
+results1 PARKOUR / TIME TRIAL
+吊塔工区 · 冲线完成
+
+115.16
+秒
+个人最佳 115.16 s
+S
+通过障碍
+51/51
+最高速度
+35.8 km/h
+最长连过
+51
+失误次数
+0
+目标用时
+119 秒
+完美通过
+45 / 51
+落地翻滚
+6 / 6　·　累计下降 38 m
+全程无失误，达成目标时间。可以挑战更快的个人纪录。
+
+返回首页
+
+回放
+
+再跑一次
+menu2
+miss 沿箭头移到右侧通道
+moving visible fly
+night 10
+pad 39
+visible fly 8.07 腾空 39
+visible fly 28.00 靠右贴墙 246
+visible fly 48.00 腾空 457
+visible fly 68.00 准备 · 蹬墙跑 666
+visible fly 88.00 准备 · 落地翻滚 876
+visible fly 108.00 准备 · 翻越矮墙 1087
+visible fly 128.00 保持位置 1297
+dive 1469
+land 1478
+visible fly 147.67 冲向终点 1503
+results2 PARKOUR / TIME TRIAL
+云端中环 · 冲线完成
+
+148.43
+秒
+个人最佳 148.43 s
+A
+通过障碍
+66/66
+最高速度
+38.0 km/h
+最长连过
+66
+失误次数
+1
+目标用时
+150 秒
+完美通过
+59 / 66
+落地翻滚
+20 / 20　·　累计下降 129 m
+提前按住 W 助跑，飞降时等提示变青再按 S 翻滚。
+
+返回首页
+
+回放
+
+再跑一次
+switchDigit1 内维斯峡谷
+switchDigit2 雪峰山谷
+visible ready 148.43 冲向终点 1512
+switchDigit3 碧海环礁
+switchDigit4 滨海天台
+DONE

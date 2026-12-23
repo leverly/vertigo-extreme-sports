@@ -1,0 +1,65 @@
+menu
+guide
+start
+hidden ready 0.00  0
+pov
+begin hidden fly
+moving hidden fly
+sprint 10
+vault 20
+hidden fly 3.74 准备 · 按住滑铲 26
+slide 43
+edge 65
+hidden fly 8.74 腾空 69
+leap 70
+pass 90
+hidden fly 13.74 撑手翻越 114
+hidden fly 18.75 向左绕行 160
+finish 203
+hidden fly 23.75 冲向终点 207
+results hidden PARKOUR / TIME TRIAL
+滨海天台 · 冲线完成
+
+23.85
+秒
+个人最佳 23.85 s
+S
+通过障碍
+9/9
+最高速度
+33.5 km/h
+最长连过
+9
+失误次数
+0
+目标用时
+29 秒
+完美通过
+0 次
+全程无失误，达成目标时间。可以挑战更快的个人纪录。
+
+返回首页
+
+回放
+
+再跑一次
+replay 7.6 / 23.9 s
+history
+hidden home 8.28 冲向终点 65
+menu1
+hidden ready 0.00 冲向终点 0
+moving hidden fly
+yard 17
+hidden fly 4.75 保持位置 37
+hidden fly 9.75 准备 · 蹬墙跑 84
+wall 101
+menu2
+hidden fly 0.33 向右绕行 0
+miss 沿箭头移到右侧通道
+hidden fly 5.33 保持位置 19
+switchDigit1 内维斯峡谷
+switchDigit2 雪峰山谷
+hidden ready 0.00 准备 · 翻越矮墙 0
+switchDigit3 碧海环礁
+switchDigit4 滨海天台
+DONE

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERTIGO · 极境</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="parkour/style.css">
+<link rel="stylesheet" href="skydive.css">
+<script src="game.js" defer></script>
+</head>
+<body data-mode="home">
+<div id="backdrop"><img src="media/hero.png"><img src="media/falls.png"><img src="media/red.png"><img class="shown" src="media/sky.png"><img src="media/fjord.png"><img src="media/mesa.png"><img src="media/lagoon.png"><img src="media/glacier.png"><img src="media/dunes.png"></div>
+<canvas id="world"></canvas><div id="shade"></div>
+<main id="home">
+ <header>
+  <div class="brand"><svg viewBox="0 0 63 42" fill="currentColor"><path d="M0 2h14l11 24L47 2h15L25 42H17Z"/><path d="M19 2h21L26 17Z" fill="white"/></svg>VERTIGO</div>
+  <div class="sports" role="group" aria-label="运动项目">
+   <button data-action="sport" data-id="0" title="空中 · 高空蹦极 (1)"><i data-icon="bungee"></i>高空蹦极</button>
+   <button data-action="sport" data-id="1" title="空中 · 翼装飞行 (2)"><i data-icon="wings"></i>翼装飞行</button>
+   <button data-action="sport" data-id="2" title="空中 · 直升机跳伞 (3)"><i data-icon="skydive"></i>直升机跳伞</button>
+   <button data-action="sport" data-id="3" title="陆地 · 城市跑酷 (4)"><i data-icon="runner"></i>城市跑酷</button>
+  </div>
+  <nav>
+   <button data-action="history"><i data-icon="trophy"></i>挑战记录</button><b></b>
+   <button data-action="sound" title="声音 (M)" aria-label="声音"><i data-icon="sound"></i></button>
+   <button data-action="settings" title="设置" aria-label="设置"><i data-icon="gear"></i></button>
+   <button data-action="full" title="切换全屏 (F)" aria-label="切换全屏"><i data-icon="full"></i></button>
+  </nav>
+ </header>
+ <section class="intro">
+  <div class="eyebrow"><span class="stripes"></span><span id="discipline">WINGSUIT FLYING</span></div>
+  <h1 id="sportTitle">翼装飞行</h1>
+  <div class="location"><i data-icon="pin"></i><span id="address"></span><b></b><div id="difficulty"></div></div>
+  <div class="metrics">
+   <div><label><i data-icon="height"></i><span id="heightLabel">起飞高度</span></label><strong id="height"></strong><small>m</small></div>
+   <div><label><i data-icon="time"></i><span id="midLabel">航线距离</span></label><strong id="fall"></strong><small id="midUnit">km</small></div>
+   <div><label><i data-icon="wind"></i>侧风风速</label><strong id="wind"></strong><small>m/s</small></div>
+  </div>
+  <div class="actions">
+   <button data-action="start" class="primary"><span>开始挑战</span><i data-icon="go"></i></button>
+   <button data-action="guide" class="secondary"><i data-icon="keys"></i>操作指南</button>
+  </div>
+ </section>
+ <section class="pick">
+  <div class="pickerTitle"><div id="siteLabel">选择航线</div><span></span><button aria-label="上一个跳点" data-action="prev"><i data-icon="left"></i></button><button aria-label="下一个跳点" data-action="next"><i data-icon="right"></i></button></div>
+  <div id="sites"></div>
+ </section>
+</main>
+<section id="hud" hidden>
+ <header>
+  <div class="hudtitle">
+   <button data-action="back" title="返回" aria-label="返回"><i data-icon="left"></i></button><div><span id="place"></span><em id="phase"></em></div>
+  </div>
+  <nav>
+   <button data-action="camera" title="切换镜头 (C)"><i data-icon="camera"></i><span id="cam"></span><kbd>C</kbd></button>
+   <b></b>
+   <button data-action="sound" title="声音 (M)" aria-label="声音"><i data-icon="sound"></i></button>
+   <button data-action="pause" title="暂停 (Esc)" aria-label="暂停"><i data-icon="pause"></i></button>
+  </nav>
+ </header>
+ <div id="tele">
+  <div>实时速度</div><strong id="speed">0</strong> km/h
+  <div id="loadLabel">过载</div><strong id="load">1.0</strong> <span id="loadUnit">G</span>
+  <div><span id="timeLabel">飞行时间</span></div><strong id="time">0.00</strong> s
+ </div>
+ <div id="alt"><span id="altLabel">相对高度</span><p><strong id="altitude"></strong> m</p><div id="ruler"><b></b></div><i data-icon="waves"></i></div>
+ <div id="toast"></div>
+ <div class="lower" id="ready">
+  <div id="track"><div id="target"></div><span id="needle"></span></div>
+  <button class="primary" id="launch"><kbd>空格</kbd><span id="action">按住蓄力</span></button>
+  <p><span id="readyHint">指针进入橙色区时松开起跳</span></p>
+ </div>
+ <div class="lower" id="fly" hidden>
+  <div id="trick"></div>
+  <div id="balance"><i></i><span id="pointer"></span></div>
+  <div class="controls"><button id="left" aria-label="向左平衡">A</button>保持平衡<button id="right" aria-label="向右平衡">D</button><span id="tuckbox"><button id="tuck">空格</button>按住翻转 · 松开展体</span></div>
+ </div>
+ <div id="course" hidden>
+  <div id="checkpoint"></div><div id="gates"></div><div id="steering"></div>
+ </div>
+ <div id="skyMap" hidden>
+   <div id="dropPlot"><i id="landingRing"></i><b id="impactDot"></b></div>
+   <div id="deviation"></div><div id="correction"></div>
+ </div>
+ <div id="airControls" class="lower" hidden>
+   <div id="advice"></div>
+   <div class="controls">
+    <button id="port" aria-label="左转">A</button><button id="starboard" aria-label="右转">D</button>转向
+    <button id="down">W</button><span id="pitchDown">俯冲</span><button id="up">S</button><span id="pitchUp">抬头</span>
+    <span id="spinCommands"><button id="rollLeft" aria-label="左翻滚">Q</button><button id="rollRight" aria-label="右翻滚">E</button>翻滚</span>
+    <button id="deploy">空格</button><span id="deployLabel">开伞</span>
+   </div>
+ </div>
+ <div class="lower" id="replay" hidden>
+  <button data-action="play" aria-label="暂停或继续回放"></button>
+  <span id="clock"></span><input type="range" min="0" step=".01" id="scrub" aria-label="回放进度">
+  <button data-action="rate" id="rate">0.5×</button>
+  <button data-action="endReplay">退出回放</button>
+ </div>
+</section>
+<div id="modal" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<div id="loading" hidden><div class="stripes"></div><span id="loadingText">正在载入峡谷</span></div>
+</body>
+</html>

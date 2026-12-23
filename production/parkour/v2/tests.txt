@@ -1,0 +1,344 @@
+
+> vertigo-mac@1.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: 跳伞 · 三个跳区手动、翻滚中和自动开伞，伞面与背包均不遮住头盔中心
+ok 1 - 跳伞 · 三个跳区手动、翻滚中和自动开伞，伞面与背包均不遮住头盔中心
+  ---
+  duration_ms: 386.967792
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 舱门、离机、翻滚、开伞、滑翔都能辨认头部，切回跟随后人物完整
+ok 2 - 跳伞 · 舱门、离机、翻滚、开伞、滑翔都能辨认头部，切回跟随后人物完整
+  ---
+  duration_ms: 69.174833
+  type: 'test'
+  ...
+# Subtest: 翼装与蹦极 · 跟拍与环绕视角保留头盔轮廓
+ok 3 - 翼装与蹦极 · 跟拍与环绕视角保留头盔轮廓
+  ---
+  duration_ms: 88.791166
+  type: 'test'
+  ...
+# 雪峰山谷 97 seeds, scores 995 998
+# 晨雾峡湾 97 seeds, scores 969 995
+# 燃岩天门 97 seeds, scores 991 996
+# Subtest: sky · every gate and landing achievable across all wind seeds
+ok 4 - sky · every gate and landing achievable across all wind seeds
+  ---
+  duration_ms: 337.024833
+  type: 'test'
+  ...
+# Subtest: sky · saved commands reproduce the flight independent of display rate
+ok 5 - sky · saved commands reproduce the flight independent of display rate
+  ---
+  duration_ms: 10.777625
+  type: 'test'
+  ...
+# Subtest: sky · bank, pitch, collision, input extremes and time bound
+ok 6 - sky · bank, pitch, collision, input extremes and time bound
+  ---
+  duration_ms: 18.188916
+  type: 'test'
+  ...
+# Subtest: fjord · every gate and landing achievable across all wind seeds
+ok 7 - fjord · every gate and landing achievable across all wind seeds
+  ---
+  duration_ms: 249.242416
+  type: 'test'
+  ...
+# Subtest: fjord · saved commands reproduce the flight independent of display rate
+ok 8 - fjord · saved commands reproduce the flight independent of display rate
+  ---
+  duration_ms: 10.156583
+  type: 'test'
+  ...
+# Subtest: fjord · bank, pitch, collision, input extremes and time bound
+ok 9 - fjord · bank, pitch, collision, input extremes and time bound
+  ---
+  duration_ms: 11.521459
+  type: 'test'
+  ...
+# Subtest: mesa · every gate and landing achievable across all wind seeds
+ok 10 - mesa · every gate and landing achievable across all wind seeds
+  ---
+  duration_ms: 364.033541
+  type: 'test'
+  ...
+# Subtest: mesa · saved commands reproduce the flight independent of display rate
+ok 11 - mesa · saved commands reproduce the flight independent of display rate
+  ---
+  duration_ms: 14.694709
+  type: 'test'
+  ...
+# Subtest: mesa · bank, pitch, collision, input extremes and time bound
+ok 12 - mesa · bank, pitch, collision, input extremes and time bound
+  ---
+  duration_ms: 9.610875
+  type: 'test'
+  ...
+# Subtest: parachute locks, inflates progressively, cannot reset, fallback earns no timing points
+ok 13 - parachute locks, inflates progressively, cannot reset, fallback earns no timing points
+  ---
+  duration_ms: 10.464959
+  type: 'test'
+  ...
+# Subtest: rock arch has an open passage and solid sides
+ok 14 - rock arch has an open passage and solid sides
+  ---
+  duration_ms: 0.14875
+  type: 'test'
+  ...
+# ridge minimum water / bank 4.36 16.57
+# falls minimum water / bank 4.22 14.94
+# red minimum water / bank 5.96 21.00
+# Subtest: ridge · force phases and control effect
+ok 15 - ridge · force phases and control effect
+  ---
+  duration_ms: 22.142542
+  type: 'test'
+  ...
+# Subtest: ridge · 30/60/144 Hz and saved replay agree
+ok 16 - ridge · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 7.58625
+  type: 'test'
+  ...
+# Subtest: ridge · water, rocks and riverbank clearance
+ok 17 - ridge · water, rocks and riverbank clearance
+  ---
+  duration_ms: 807.814458
+  type: 'test'
+  ...
+# Subtest: falls · force phases and control effect
+ok 18 - falls · force phases and control effect
+  ---
+  duration_ms: 1.511625
+  type: 'test'
+  ...
+# Subtest: falls · 30/60/144 Hz and saved replay agree
+ok 19 - falls · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 2.217125
+  type: 'test'
+  ...
+# Subtest: falls · water, rocks and riverbank clearance
+ok 20 - falls · water, rocks and riverbank clearance
+  ---
+  duration_ms: 532.222625
+  type: 'test'
+  ...
+# Subtest: red · force phases and control effect
+ok 21 - red · force phases and control effect
+  ---
+  duration_ms: 2.094209
+  type: 'test'
+  ...
+# Subtest: red · 30/60/144 Hz and saved replay agree
+ok 22 - red · 30/60/144 Hz and saved replay agree
+  ---
+  duration_ms: 2.603292
+  type: 'test'
+  ...
+# Subtest: red · water, rocks and riverbank clearance
+ok 23 - red · water, rocks and riverbank clearance
+  ---
+  duration_ms: 917.5025
+  type: 'test'
+  ...
+# Subtest: 滨海天台 · 基础速度、冲刺、延后起跳和回放
+ok 24 - 滨海天台 · 基础速度、冲刺、延后起跳和回放
+  ---
+  duration_ms: 32.120542
+  type: 'test'
+  ...
+# Subtest: 吊塔工区 · 基础速度、冲刺、延后起跳和回放
+ok 25 - 吊塔工区 · 基础速度、冲刺、延后起跳和回放
+  ---
+  duration_ms: 43.928541
+  type: 'test'
+  ...
+# Subtest: 云端中环 · 基础速度、冲刺、延后起跳和回放
+ok 26 - 云端中环 · 基础速度、冲刺、延后起跳和回放
+  ---
+  duration_ms: 6.901542
+  type: 'test'
+  ...
+# Subtest: 错过障碍后回退，不能跳过判定，超时不记通关
+ok 27 - 错过障碍后回退，不能跳过判定，超时不记通关
+  ---
+  duration_ms: 29.257875
+  type: 'test'
+  ...
+# Subtest: 每种障碍均能在失误后重试，计时不停、已过障碍不重复计数
+ok 28 - 每种障碍均能在失误后重试，计时不停、已过障碍不重复计数
+  ---
+  duration_ms: 5.273416
+  type: 'test'
+  ...
+# Subtest: 边缘起跳宽限与空中连按限制
+ok 29 - 边缘起跳宽限与空中连按限制
+  ---
+  duration_ms: 0.537958
+  type: 'test'
+  ...
+# Subtest: 扣时边界与超时成绩
+ok 30 - 扣时边界与超时成绩
+  ---
+  duration_ms: 0.247209
+  type: 'test'
+  ...
+# Subtest: 跟随提示选位、延迟按键，按住与松开冲刺各跑一轮
+ok 31 - 跟随提示选位、延迟按键，按住与松开冲刺各跑一轮
+  ---
+  duration_ms: 23.714833
+  type: 'test'
+  ...
+# Subtest: 滨海天台 · 全程冲刺、检查点、垂直位移与按键重现
+ok 32 - 滨海天台 · 全程冲刺、检查点、垂直位移与按键重现
+  ---
+  duration_ms: 56.014041
+  type: 'test'
+  ...
+# Subtest: 滨海天台 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+ok 33 - 滨海天台 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+  ---
+  duration_ms: 20.093666
+  type: 'test'
+  ...
+# Subtest: 滨海天台 · 不操作无法绕过障碍，超时不能计入成绩
+ok 34 - 滨海天台 · 不操作无法绕过障碍，超时不能计入成绩
+  ---
+  duration_ms: 12.083167
+  type: 'test'
+  ...
+# Subtest: 吊塔工区 · 全程冲刺、检查点、垂直位移与按键重现
+ok 35 - 吊塔工区 · 全程冲刺、检查点、垂直位移与按键重现
+  ---
+  duration_ms: 18.9365
+  type: 'test'
+  ...
+# Subtest: 吊塔工区 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+ok 36 - 吊塔工区 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+  ---
+  duration_ms: 12.148917
+  type: 'test'
+  ...
+# Subtest: 吊塔工区 · 不操作无法绕过障碍，超时不能计入成绩
+ok 37 - 吊塔工区 · 不操作无法绕过障碍，超时不能计入成绩
+  ---
+  duration_ms: 14.847125
+  type: 'test'
+  ...
+# Subtest: 云端中环 · 全程冲刺、检查点、垂直位移与按键重现
+ok 38 - 云端中环 · 全程冲刺、检查点、垂直位移与按键重现
+  ---
+  duration_ms: 18.958125
+  type: 'test'
+  ...
+# Subtest: 云端中环 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+ok 39 - 云端中环 · 末段失误退回检查点，恢复高度、进度和翻滚数，不重复得分
+  ---
+  duration_ms: 3.118
+  type: 'test'
+  ...
+# Subtest: 云端中环 · 不操作无法绕过障碍，超时不能计入成绩
+ok 40 - 云端中环 · 不操作无法绕过障碍，超时不能计入成绩
+  ---
+  duration_ms: 13.197833
+  type: 'test'
+  ...
+# Subtest: 低处落地晚于原地面，轻落差忘按翻滚会降速、断连
+ok 41 - 低处落地晚于原地面，轻落差忘按翻滚会降速、断连
+  ---
+  duration_ms: 0.629709
+  type: 'test'
+  ...
+# Subtest: 6 米飞降需要在落地窗口内新按 S，提前长按无效
+ok 42 - 6 米飞降需要在落地窗口内新按 S，提前长按无效
+  ---
+  duration_ms: 3.865208
+  type: 'test'
+  ...
+# Subtest: 夜间窄台横向判定生效，盲目按住方向会越过安全区
+ok 43 - 夜间窄台横向判定生效，盲目按住方向会越过安全区
+  ---
+  duration_ms: 0.761125
+  type: 'test'
+  ...
+# Subtest: 远跳在起跳时锁定助跑速度，空中再冲刺不能补足距离
+ok 44 - 远跳在起跳时锁定助跑速度，空中再冲刺不能补足距离
+  ---
+  duration_ms: 7.504708
+  type: 'test'
+  ...
+# Subtest: 吊箱位置随时间变化。相同路线和站位，选择不同时刻通过的结果不同
+ok 45 - 吊箱位置随时间变化。相同路线和站位，选择不同时刻通过的结果不同
+  ---
+  duration_ms: 0.117541
+  type: 'test'
+  ...
+# Subtest: S 级要求完美率、稳定落地与用时同时达标
+ok 46 - S 级要求完美率、稳定落地与用时同时达标
+  ---
+  duration_ms: 1.548292
+  type: 'test'
+  ...
+# Subtest: 按提示延后 158、192、217 毫秒起跳、滑铲和翻滚，冲刺均可完赛
+ok 47 - 按提示延后 158、192、217 毫秒起跳、滑铲和翻滚，冲刺均可完赛
+  ---
+  duration_ms: 15.999416
+  type: 'test'
+  ...
+# Subtest: 12 米飞降及翻滚全程各关节的变换有效，人物跟随落台高度
+ok 48 - 12 米飞降及翻滚全程各关节的变换有效，人物跟随落台高度
+  ---
+  duration_ms: 26.860041
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 离机重力、阻力限速、开伞减速和辅助开伞
+ok 49 - 跳伞 · 离机重力、阻力限速、开伞减速和辅助开伞
+  ---
+  duration_ms: 57.652958
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 开伞边界、翻滚交替与未回正扣分
+ok 50 - 跳伞 · 开伞边界、翻滚交替与未回正扣分
+  ---
+  duration_ms: 13.809166
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 着陆减速一次生效，过早或错过时的接地速度更大
+ok 51 - 跳伞 · 着陆减速一次生效，过早或错过时的接地速度更大
+  ---
+  duration_ms: 4.053375
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 地面截断、外圈边缘与飞出范围
+ok 52 - 跳伞 · 地面截断、外圈边缘与飞出范围
+  ---
+  duration_ms: 17.322666
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 松开按键后的落点预测与实际轨迹重合，预测不改变状态
+ok 53 - 跳伞 · 松开按键后的落点预测与实际轨迹重合，预测不改变状态
+  ---
+  duration_ms: 18.213
+  type: 'test'
+  ...
+# Subtest: 跳伞 · 三个跳区均可操控着陆，30 / 60 / 120 帧重放一致
+ok 54 - 跳伞 · 三个跳区均可操控着陆，30 / 60 / 120 帧重放一致
+  ---
+  duration_ms: 3540.028708
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3718.273375
