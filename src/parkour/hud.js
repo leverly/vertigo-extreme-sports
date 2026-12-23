@@ -1,5 +1,6 @@
 import {current,windowSize,onSide,rollWindow,toLand,loadSide,jumpMargin,runScore} from './run.js'
 import {icon} from '../icons.js'
+import {imageURL} from '../images.js'
 const $=id=>document.getElementById(id)
 function put(id,text){if($(id).textContent!==String(text))$(id).textContent=text}
 const covers=['rooftop','yard','spire']
@@ -7,7 +8,7 @@ export const parkButtons=[['runL','KeyA'],['runR','KeyD'],['runS','KeyS'],['runW
 export function mountPark(){
  const div=document.createElement('div')
  div.id='cityCovers'
- div.innerHTML=covers.map(key=>'<img src="parkour/'+key+'.png" alt="">').join('')
+ div.innerHTML=covers.map(key=>'<img data-src="parkour/'+key+'.png" alt="">').join('')
  $('backdrop').after(div)
  document.querySelector('.metrics').insertAdjacentHTML('beforebegin','<div id="runInfo"><svg viewBox="0 0 110 22"></svg><span></span></div>')
  $('hud').insertAdjacentHTML('beforeend',`
@@ -38,11 +39,14 @@ export function parkHome(active,sites){
  put('heightLabel','赛道长度');put('midLabel','障碍数量');put('midUnit','个');put('siteLabel','选择赛道')
  $('midLabel').previousElementSibling.innerHTML=icon('hurdle')
  document.querySelectorAll('.pickerTitle button').forEach((b,i)=>b.setAttribute('aria-label',(i?'下一条':'上一条')+'赛道'))
- $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(parkour/${covers[i]}.png)" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
+ $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${imageURL('parkour/'+covers[i]+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
 }
 export function pickCourse(site){
  const i=site.rank-1
- ;[...$('cityCovers').children].forEach((el,j)=>el.classList.toggle('shown',i===j))
+ ;[...$('cityCovers').children].forEach((el,j)=>{
+   if(i===j&&!el.hasAttribute('src'))el.src=imageURL(el.dataset.src)
+   el.classList.toggle('shown',i===j)
+ })
  const line=['M0 2']
  for(const o of site.obstacles)if(o.drop)line.push('H'+(o.d/site.length*110).toFixed(1)+'V'+(2-o.landing/site.totalDrop*18).toFixed(1))
  $('runInfo').firstChild.innerHTML='<path d="'+line.join(' ')+'H110" fill="none" stroke="#ff773c" stroke-width="2"/>'

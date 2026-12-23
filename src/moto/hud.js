@@ -1,10 +1,11 @@
 import {icon} from '../icons.js'
+import {imageURL} from '../images.js'
 import {bend,center,elevation,rough,rideScore} from './ride.js'
 const $=id=>document.getElementById(id)
 const put=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=value}
 export const motoButtons=[['mxL','KeyA'],['mxR','KeyD'],['mxGas','KeyW'],['mxBrake','KeyS'],['mxPop','Space']]
 export function mountMoto(trails){
- $('backdrop').insertAdjacentHTML('beforeend',trails.map(t=>'<img src="moto/'+t.id+'.png" alt="">').join(''))
+ $('backdrop').insertAdjacentHTML('beforeend',trails.map(t=>'<img data-src="moto/'+t.id+'.png" alt="">').join(''))
  $('hud').insertAdjacentHTML('beforeend',`
  <div id="mx">
   <div id="mxProgress"><strong id="mxDist"></strong> <span id="mxFinish"></span><div id="mxRail"></div></div>
@@ -35,7 +36,7 @@ export function motoHome(sites){
  $('wind').previousElementSibling.innerHTML='<i>'+icon('time')+'</i>目标时间'
  $('wind').nextElementSibling.textContent='s'
  document.querySelectorAll('.pickerTitle button').forEach((b,i)=>b.setAttribute('aria-label',(i?'下一条':'上一条')+'赛道'))
- $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(moto/${s.id}.png)" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
+ $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${imageURL('moto/'+s.id+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
 }
 export function pickTrail(site){
  const profile=Array.from({length:111},(_,i)=>elevation(site,site.length*i/110))

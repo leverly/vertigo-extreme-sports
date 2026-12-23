@@ -9,6 +9,7 @@ import {routes,fly,flyStep,flightScore,openZone} from './flight.js'
 import {flightGuide,flightReport,wingButtons,initInstruments,instruments} from './instruments.js'
 import {sites as jumps,jump,advance,score,dt,clamp,lerp,powerAt,reference} from './physics.js'
 import {icon} from './icons.js'
+import {imageURL} from './images.js'
 const $=id=>document.getElementById(id),all=sel=>[...document.querySelectorAll(sel)]
 const put=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=value}
 const native=window.webkit?.messageHandlers?.game
@@ -44,14 +45,18 @@ function sport(id){
  put('midUnit',sky?'m':wing?'km':'s');put('siteLabel',sky?'选择跳区':wing?'选择航线':'选择跳点')
  all('.pickerTitle button').forEach((b,i)=>b.setAttribute('aria-label',(i?'下一个':'上一个')+(sky?'跳区':wing?'航线':'跳点')))
  $('midLabel').previousElementSibling.innerHTML=icon(sky?'bullseye':wing?'route':'time')
- $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(media/${air||i?s.id:'hero'}.png)" class="site"><i>${icon('check')}</i>${s.name}<small>${s.height} m</small></button>`).join('')
+ $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${imageURL('media/'+(air||i?s.id:'hero')+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.height} m</small></button>`).join('')
  select(career.site)
 }
 function select(n){
  const index=(n+sites.length)%sites.length
  career.site=index;site=sites[index]
  all('.site').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
- all('#backdrop img').forEach((el,i)=>el.classList.toggle('shown',i===index+(moto?9:sky?6:wing?3:0)))
+ all('#backdrop img').forEach((el,i)=>{
+   const active=!park&&i===index+(moto?9:sky?6:wing?3:0)
+   if(active&&!el.hasAttribute('src'))el.src=imageURL(el.dataset.src)
+   el.classList.toggle('shown',active)
+ })
  put('address',site.country+'  ·  '+site.name)
  $('difficulty').innerHTML=[1,2,3].map(i=>'<span class="'+(site.rank>=i?'on':'')+'"></span>').join('')+site.level
  if(moto)pickTrail(site)
@@ -119,7 +124,7 @@ function settings(){
  <div class="row">画面精度${options('quality',['流畅','均衡','高清'],prefs.quality)}</div>
  <div class="row">镜头动态${options('motion',['减弱','标准'],+prefs.motion)}</div>
  <div class="row">初始视角${options('cam',['跟随','第一人称','环绕'],prefs.cam)}</div>
- <p>减弱镜头动态可降低视角变化和震动幅度。设置与挑战记录自动保存在这台 Mac 上。</p>
+ <p>减弱镜头动态可降低视角变化和震动幅度。设置与挑战记录自动保存在${native?'这台 Mac 上':'当前浏览器中'}。</p>
  ${actions(btn('full','切换全屏',false,'full'),btn('close','完成',true))}`)
  $('volume').oninput=e=>{prefs.volume=+e.target.value;sound.level();save()}
  $('volume').onchange=()=>sound.tone(620,660,.2,.25)

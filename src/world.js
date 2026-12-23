@@ -6,6 +6,9 @@ import {buildCity} from './parkour/city.js'
 import {environment} from './terrain.js'
 import {athlete} from './athlete.js'
 import {clamp,smooth,lerp} from './physics.js'
+import {imageURL} from './images.js'
+
+if(globalThis.vertigoImages)T.DefaultLoadingManager.setURLModifier(imageURL)
 
 function cord(scene){
  const N=92,M=9,vertices=new Float32Array((N+1)*M*3),idx=[],colors=[]

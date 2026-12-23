@@ -1,4 +1,14 @@
-# VERTIGO 极境 · Mac 版 1.1
+# VERTIGO 极境 · Mac 和网页版 1.1
+
+## 网页版
+
+**[在 GitHub Pages 上开始游戏](https://leverly.github.io/vertigo-extreme-sports/)** · [直接进入越野摩托车](https://leverly.github.io/vertigo-extreme-sports/#moto)
+
+建议使用支持 WebGL 2 的桌面浏览器和键盘。设置、成绩和回放由当前浏览器保存，与 Mac 应用及其他网址的记录分开。隐私浏览或浏览器限制本地文件存储时，关闭页面后记录可能无法保留。
+
+从源码构建时先准备 Node 22 和项目依赖，再运行 `npm run web`。双击生成的 **极境网页版.html** 即可离线玩，文件可单独复制。GitHub Pages 从 `gh-pages` 分支的根目录发布，更新时将 `.build/vertigo-web/dist/` 中的网页文件同步到该分支并保留 `.nojekyll`。浏览器地址末尾添加 `#bungee`、`#wingsuit`、`#skydive`、`#parkour` 或 `#moto` 可以直接进入对应的选场页。
+
+## Mac 版
 
 在 Apple 芯片 Mac 上双击同目录的 **VERTIGO.app** 即可离线玩。窗口顶部可以拖动，程序可整体移动到“应用程序”文件夹。运行时无需 Node 或本地服务器。
 

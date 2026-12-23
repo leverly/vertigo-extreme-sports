@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
+    "web": "npm run build && node tools/web-build.mjs",
     "mac": "npm run build && bash mac/package.sh",
     "test": "node --test tests/*.test.mjs",
     "preview": "python3 -m http.server 4958 --bind 127.0.0.1 -d dist"
