@@ -1,0 +1,41 @@
+#home .sports{left:47%;max-width:none}
+#home .sports button{padding:11rem 12rem;letter-spacing:.25rem;gap:6rem;font-size:15rem}
+#home .sports [data-id="4"]{order:6}
+@media(max-width:1050px){#home nav{gap:13rem}#home .sports button{padding-inline:8rem}}
+.moto .metrics{margin:21rem 0 27rem}
+.moto[data-mode=home] nav{padding:0 10rem;border-radius:6rem;background:#09142370;backdrop-filter:blur(10px)}
+body.moto #runInfo{display:flex}
+.moto .site:before{background-size:138% auto;background-position:86% 44%}
+body:not(.moto) #mx,.moto #tele,.moto #alt,.moto #track,.moto #toast,body:not([data-mode=fly]) #mxHelp{display:none}
+.moto #ready{bottom:4%}
+.moto #readyHint{letter-spacing:1rem}
+#mx{font-size:14rem;letter-spacing:1rem;text-shadow:0 2rem 6rem #081526}
+#mxProgress,#mxReply{position:absolute;top:4.6%;left:50%;transform:translateX(-50%);text-align:center;filter:drop-shadow(0 1rem 4rem #06182a8c)}
+#mxProgress{width:285rem;font:700 14rem Inter}
+#mxDist{font-size:32rem}
+#mxRail{margin-top:6rem;position:relative;height:5rem;background:#fff6;transform:skew(-12deg)}
+#mxRail b{display:block;height:100%;background:var(--accent);border-right:3rem solid white}
+#mxRail i{position:absolute;width:2rem;height:8rem;top:-1rem;background:white}
+#mxReply{top:15%;font-size:21rem;white-space:nowrap;font-weight:700;font-style:italic}
+#mxGauge,#mxNotes{position:absolute;top:47%;transform:translateY(-50%);padding:15rem 17rem;background:linear-gradient(125deg,#091828c9,#05122182);border:1px solid #ffffff40;border-radius:7rem}
+#mxGauge{left:4vw;width:162rem}
+#mxGauge>div:first-child{display:flex;align-items:baseline;gap:4rem;font:700 12rem Inter}
+#mxSpeed{font-size:57rem;letter-spacing:0}
+#mxGear{margin-left:auto;align-self:center;font:italic 900 17rem Inter;color:#fff;border-radius:3rem;border:1px solid #ff7438;padding:2rem 6rem}
+#mxMeter{height:6rem;margin:2rem 0 9rem;background:#ffffff3b;transform:skew(-14deg)}
+#mxMeter i{display:block;height:100%;background:linear-gradient(90deg,#ffb035,#ff5016)}
+#mxSurface{height:38rem;font-size:13rem}
+#mxTime{font-size:37rem}
+#mxLimit{color:#ffdbbe;font-size:13rem}
+#mxNotes{right:4vw;text-align:center;padding:6rem 9rem 12rem}
+#mxNotes svg{width:126rem;height:172rem}
+#mxNotes span{font-size:13rem}
+#mxHelp{bottom:3%;gap:9rem}
+#mxHelp .controls,#mxCue{padding:8rem 16rem;border-radius:6rem;letter-spacing:.7rem;gap:9rem;background:#061327bd;border:1px solid #ffffff52}
+#mxHelp button:nth-of-type(n+3){margin-left:9rem}
+#mxHelp span{margin:0}
+#mxCue{font-size:16rem}
+#mx.pop #mxCue,#mx.pop #mxPop{background:#ee5314}
+#mx.hit #mxReply{background:#a93715e0;padding:6rem 12rem}
+.moto #sheet .total strong{font-size:68rem}
+.moto #sheet .results strong{font-size:26rem}

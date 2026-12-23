@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {group,rod,athlete,parachutePack} from './athlete.js'
+import {harness} from './air-motion.js'
 import {lerp,smooth} from './physics.js'
 const {sin,cos,PI}=Math
 const fabric=color=>new T.MeshStandardMaterial({color,roughness:.64,side:T.DoubleSide})
@@ -137,37 +138,49 @@ export function pilot(scene){
      p.setXYZ(k,vtx.x,vtx.y+.058*v*sin(PI*u),vtx.z)
    })
  }
- function pose(s,clock,first){
+ function pose(s,clock,first,motion=true){
    const {opening:f,roll,t}=s,phase=t||clock
+   const harnessPose=harness(s,motion)
+   const {swing,lateral,kick,pull,landing,brake,search}=harnessPose
    const open=1-f
+   // The wrist starts the bank. The trailing leg and the tail follow
+   // the airflow while the upper body changes the suit's angle of attack.
+   const push=s.command,flow=(motion?1:.34)*open
+   const gust=Math.sin(phase*3.41+s.wind*.24)+.45*Math.sin(phase*6.52)
+   const camber=.145*push+.055*gust*flow
+   const carve=(roll-.59*s.yaw)*open
    const bank=-roll*(1-.7*f)
-   const angle=lerp(-PI/2-s.gamma+.225,.105,f)+.01*sin(phase*4.6)
+   const angle=lerp(-PI/2-s.gamma+.225,.105,f)+.018*flow*sin(phase*4.6)+swing
    root.position.set(s.x,s.y+lerp(.26,.94,f),s.z)
-   root.rotation.set(angle,-s.yaw,bank,'YZX')
-   body.rotation.x=.056*open-.085*f
-   head.rotation.set(.73*open-.15*f,-.2*roll+.032*sin(phase*2),.04*roll)
+   root.rotation.set(angle,-s.yaw,bank+lateral,'YZX')
+   body.rotation.set((.058-.73*camber)*open-.085*f-.13*pull-.16*landing,
+     -.16*carve+.033*flow*gust,.09*carve-.14*lateral)
+   head.rotation.set((.73+.68*camber)*open-.15*f-.23*landing,
+     -.36*roll+.076*flow*sin(phase*2)+search,.13*roll)
    head.position.z=.029*open
    back.scale.z=1-.52*f
-   const legAngle=.381-.32*f
+   const legAngle=.381-.32*f-open*push*.058
    for(const {hip,knee,boot,side} of legs){
-    hip.rotation.z=legAngle*side
-    hip.rotation.x=f*(.36+side*.07)
-    knee.rotation.x=-.097-.48*f
-    boot.rotation.x=-.96*open+.11*f
+    const trim=side*carve,flutter=.049*flow*sin(phase*3.82+side)
+    hip.rotation.set(f*(.36+side*.07)+kick+open*(.121*push+.149*trim+flutter)+landing*(.1+.14*side),
+      -.08*carve,legAngle*side+.108*carve-.32*lateral)
+    knee.rotation.x=-.112-.49*f-.57*kick-.14*pull+open*(.068*push-.14*trim-flutter)-.11*landing
+    boot.rotation.set(-.96*open+.11*f+.16*landing+.1*kick,-side*.077+.066*carve,.14*trim)
    }
-   const span=1.37+.027*sin(phase*4.5)
+   const span=1.37+.067*flow*sin(phase*4.5)-.085*push*open
    for(let i=0;i<2;i++){
     const {side,arm,elbow}=arms[i]
-    arm.rotation.z=side*(span+.045*roll*side)
-    arm.rotation.x=-.035;elbow.rotation.set(.09,0,0)
-    holdToggles(arms[i],f,roll,0)
+    const inside=carve*side
+    arm.rotation.set(-.035-.22*inside-.78*camber,.09*carve,side*(span-.17*inside),'ZXY')
+    elbow.rotation.set(.085+.16*inside+.42*camber,0,side*(.051*flow*gust-.122*inside))
+    holdToggles(arms[i],f,roll,brake)
    }
    if(!first)spread(f,phase)
    root.visible=!first
    fabricRoot.visible=f<.57
-   canopy(f,s.yaw,bank*.6,0,first)
+   canopy(f,s.yaw,bank*.6,brake,first)
  }
- return {pose,root,wingtip,head}
+ return {pose,root,wingtip,head,body,arms,legs}
 }
 
 // Faint trails behind the wrists taper with speed and disappear as the canopy opens.

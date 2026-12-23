@@ -225,25 +225,39 @@ export function athlete(scene){
  ring.rotation.x=.68
  const link=block(legs[0].knee,belt,.092,-.337,.082,.19,.045,.028)
  const foot=new T.Vector3()
- function pose(s,charge,idle){
-   const t=s.t,u=s.tuck,ready=t===0,open=smooth(0,.63,t)*(1-u)
+ function pose(s,charge,idle,motion=true){
+   const t=s.t,u=s.tuck,ready=t===0,clock=t||idle
+   const leave=smooth(0,.25,t),open=smooth(0,.68,t)*(1-u)
+   const push=(1-leave)*(.13+(ready?charge:s.power)*.45)
    const invert=smooth(s.length*.54,s.length*1.21,-s.y)
-   const angle=ready?0:-(1.39*smooth(0,1.1,t)+1.72*invert+Math.sin(t*2)*.1*invert+s.turn)
-   const bend=(ready?.13:0)+charge*.45
-   root.position.set(s.x,s.y-.85*(1-Math.cos(bend)),s.z)
-   root.rotation.set(angle,0,-s.roll*.74,'ZXY')
-   body.rotation.set(ready?-.21-charge*.37+Math.sin(idle*2)*.018:-.06-u*.72,ready?.104:.055*Math.sin(3*t),0)
-   head.rotation.set(ready?-.28+Math.sin(idle)*.05:.38-.66*u,ready?-.1+.14*Math.sin(idle*.87):-s.roll*.33,0)
+   const since=s.locked?t-s.firstPull:0
+   const tension=smooth(.36,2.48,s.load)*smooth(0,.37,since)
+   const rebound=smooth(0,11,s.vy)*smooth(.04,.5,s.stretch)
+   const catchUp=Math.sin(7.4*since)*Math.exp(-1.45*since)
+   const wind=clamp(s.speed/112),balance=clamp(.64*s.roll+.39*s.rate,-1,1)
+   const drift=(motion?1:.25)*Math.sin(clock*2.3)
+   const angle=-(1.39*smooth(0,1.1,t)+1.72*invert+.1*Math.sin(t*2)*invert+s.turn)
+   // The ankles stay together inside the cuff. As the cord takes load
+   // the hips extend and the arms follow, then sweep back on the rebound.
+   const bend=push+.085*open*(1-tension)+.048*rebound
+   root.position.set(s.x,s.y-.85*(1-Math.cos(push)),s.z)
+   root.rotation.set(angle+.153*catchUp,.084*balance*leave,-s.roll*.74,'ZXY')
+   body.rotation.set(-.065-.75*push-.75*u+.12*tension-.23*rebound+.2*catchUp+.026*drift,
+     .104*(1-leave)+.135*balance+.063*drift*open,-.12*balance*open)
+   head.rotation.set(-.28+.7*leave-.66*u-.27*tension+.093*rebound+.046*drift,
+     (-.1+.16*Math.sin(clock*.87))*(1-leave)-.34*balance,.12*s.rate)
    for(const {arm,elbow,hand,side} of arms){
-     arm.rotation.set(ready?-.29-charge*.68+.11*side:-.21+.72*u+.14*Math.sin(4*t+side),0,
-       side*(.17+open*(1.27+Math.sin(4*t+side)*.091)+s.roll*side*.29),'ZXY')
-     elbow.rotation.set(.47-.36*open+u*.95,0,side*(.23*open-.075))
-     hand.rotation.set(.11,0,side*.096)
+     const lag=(motion?1:.32)*Math.sin(t*4.1+side*.9)
+     const spread=open*(1.27-.59*tension+.17*wind+.14*lag)+.17
+     arm.rotation.set(-.18-1.56*push+.85*u-.21*wind+.33*rebound+.32*catchUp+.13*lag*open,0,
+       side*spread+.43*balance*open,'ZXY')
+     elbow.rotation.set(.47-.36*open+u*.95+.33*tension+.21*rebound-.19*catchUp,0,side*(.23*open-.075+.12*lag*wind))
+     hand.rotation.set(.11+.19*wind*lag+.15*tension,0,side*(.096+.16*open))
    }
    for(const {hip,knee,boot} of legs){
-     hip.rotation.x=bend+u*1.49
-     knee.rotation.x=-2*bend-u*1.81
-     boot.rotation.x=bend-.31*open
+     hip.rotation.x=bend+u*1.49+.11*catchUp
+     knee.rotation.x=-2*bend-u*1.81-.14*catchUp
+     boot.rotation.x=bend-.38*open+.21*tension-.16*rebound
    }
    ankle.getWorldPosition(foot)
    return foot

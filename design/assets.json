@@ -1,0 +1,180 @@
+{
+  "anim": {
+    "space": "metres, Y up, forward -Z",
+    "source": "project-original procedural rigs",
+    "physicsHz": 120,
+    "captureHz": 60,
+    "viewport": [
+      960,
+      600
+    ],
+    "actors": {
+      "moto": {
+        "pivot": "ground at wheelbase centre",
+        "files": [
+          "src/moto/bike.js",
+          "src/moto/wheel.js",
+          "src/moto/dynamics.js"
+        ]
+      },
+      "run": {
+        "pivot": "pelvis",
+        "files": [
+          "src/parkour/runner.js"
+        ]
+      },
+      "wings": {
+        "pivot": "pelvis",
+        "files": [
+          "src/athlete.js",
+          "src/air-motion.js",
+          "src/pilot.js"
+        ]
+      },
+      "free": {
+        "pivot": "pelvis",
+        "files": [
+          "src/athlete.js",
+          "src/air-motion.js",
+          "src/skydive/diver.js"
+        ]
+      },
+      "bungee": {
+        "pivot": "pelvis",
+        "files": [
+          "src/athlete.js"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "id": "moto",
+        "actor": "moto",
+        "start": 0,
+        "duration": 8.5,
+        "camera": 2,
+        "motion": true
+      },
+      {
+        "id": "gate",
+        "actor": "moto",
+        "start": 8.5,
+        "duration": 2,
+        "camera": 1,
+        "motion": true
+      },
+      {
+        "id": "bend",
+        "actor": "moto",
+        "start": 10.5,
+        "duration": 7.5,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "bars",
+        "actor": "moto",
+        "start": 7.4,
+        "duration": 2.1,
+        "camera": 1,
+        "motion": true
+      },
+      {
+        "id": "chase",
+        "actor": "moto",
+        "start": 4.6,
+        "duration": 3.6,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "reduced",
+        "actor": "moto",
+        "start": 5.3,
+        "duration": 2.5,
+        "camera": 2,
+        "motion": false
+      },
+      {
+        "id": "finish",
+        "actor": "moto",
+        "start": 58.1,
+        "duration": 1.8,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "miss",
+        "actor": "moto",
+        "start": 6,
+        "duration": 2.5,
+        "camera": 2,
+        "motion": true
+      },
+      {
+        "id": "run",
+        "actor": "run",
+        "start": 1.35,
+        "duration": 2.4,
+        "camera": 2,
+        "motion": true
+      },
+      {
+        "id": "jump",
+        "actor": "run",
+        "start": 6.83,
+        "duration": 2.7,
+        "camera": 2,
+        "motion": true
+      },
+      {
+        "id": "wings",
+        "actor": "wings",
+        "start": 7.3,
+        "duration": 3,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "wingOpen",
+        "actor": "wings",
+        "start": 28.6,
+        "duration": 3.4,
+        "camera": 2,
+        "motion": true
+      },
+      {
+        "id": "free",
+        "actor": "free",
+        "start": 2.4,
+        "duration": 3,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "canopy",
+        "actor": "free",
+        "start": 17.8,
+        "duration": 3.7,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "bungee",
+        "actor": "bungee",
+        "start": 0,
+        "duration": 2.5,
+        "camera": 0,
+        "motion": true
+      },
+      {
+        "id": "pull",
+        "actor": "bungee",
+        "start": 3.6,
+        "duration": 3.7,
+        "camera": 0,
+        "motion": true
+      }
+    ]
+  }
+}

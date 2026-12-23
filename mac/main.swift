@@ -85,10 +85,14 @@ final class GameApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WK
         bar.autoresizingMask=[.width,.minYMargin]
         view.addSubview(bar)
         window.center()
+        #if BACKGROUND_TEST
+        window.orderBack(nil)
+        #else
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(game)
         NSApp.activate(ignoringOtherApps:true)
-        let sports = ["bungee", "wingsuit", "skydive", "parkour"]
+        #endif
+        let sports = ["bungee", "wingsuit", "skydive", "parkour", "moto"]
         let entry = sports.first { CommandLine.arguments.contains("--" + $0) }
         let fragment = entry.map { "#" + $0 } ?? ""
         game.load(URLRequest(url:URL(string:"vertigo://game/index.html" + fragment)!))
@@ -111,5 +115,9 @@ final class GameApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WK
 let app=NSApplication.shared
 let delegate=GameApp()
 app.delegate=delegate
+#if BACKGROUND_TEST
+app.setActivationPolicy(.accessory)
+#else
 app.setActivationPolicy(.regular)
+#endif
 app.run()

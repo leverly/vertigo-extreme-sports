@@ -1,88 +1,13 @@
+import {noise} from './topography.js'
+import {terrain} from './biomes.js'
+import {palm} from '../palms.js'
 import * as T from 'three'
 import {group,block,rod,mat} from '../athlete.js'
-import {smooth,lerp} from '../physics.js'
-const {sin,cos,PI,abs,hypot,max,min,floor}=Math,tau=PI*2
+import {smooth} from '../physics.js'
+const {sin,cos,PI,abs,hypot,min,floor}=Math,tau=PI*2
 const basic=color=>new T.MeshBasicMaterial({color,side:T.DoubleSide})
 function mesh(p,geo,material,x=0,y=0,z=0){
  const o=new T.Mesh(geo,material);p.add(o);o.position.set(x,y,z);return o
-}
-// Smooth seeded terrain noise, shared by the ridges, shallows and cloud billboards.
-function sample(x,z){
- let a=Math.imul(x,374761393)+Math.imul(z,668265263)|0
- a=Math.imul(a^(a>>>13),1274126177)
- return ((a^(a>>>16))>>>0)/4294967296
-}
-function noise(x,z){
- const i=floor(x),j=floor(z),u=smooth(0,1,x-i),v=smooth(0,1,z-j)
- return lerp(lerp(sample(i,j),sample(i+1,j),u),lerp(sample(i,j+1),sample(i+1,j+1),u),v)
-}
-function terrain(scene,site,ground,sea){
- const island=site.rank===1,alpine=site.rank===2
- // Landing field is flat across the full playable radius. Nonuniform spacing puts
- // vertices near the drop zone and extends the skyline out beyond the fog.
- const N=336,geo=new T.PlaneGeometry(1,1,N,N),colors=[],wet=[]
- const {position:p,uv}=geo.attributes
- const axis=i=>{const v=i*2/N-1;return 1390*v+6150*v**5}
- const base=new T.Color(island?0xb8cd76:alpine?0xb2c28c:0xe68a52)
- const rock=new T.Color(alpine?0x5a676f:island?0x407546:0xa1452f)
- const beach=new T.Color(island?0xffe6b9:alpine?0x998e72:0xe8af7f)
- const seaDeep=new T.Color(island?0x096298:alpine?0x185075:0x35787b)
- const seaLight=new T.Color(island?0x39e7cf:alpine?0x4b9d9f:0x7ac2b2)
- const snow=new T.Color(0xf5fbff),c=new T.Color()
- for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
-   const x=axis(i),z=axis(j),r=hypot(x,z),k=j*(N+1)+i
-   const a=noise(x/890+2,z/890+11),b=noise(x/367,z/367)
-   const fine=noise(x/113,z/113),grain=noise(x/45,z/45),micro=noise(x/17,z/17)
-   const ridges=.58*a+.24*b+.11*fine+.05*grain+.02*micro
-   let h
-   if(island){
-     const coast=677+295*(b-.45)+128*(fine-.51)+47*(grain-.44)+103*sin(z*.007+x*.002)
-     const reef=77*(.5-smooth(coast-55,coast+64,r))+(fine-.55)*36
-     h=max(reef-160*smooth(coast+39,coast+295,r),(ridges-.59)*1430)
-   }
-   else if(alpine)h=2100*(ridges-.24)-1100*(.84+.24*sin(z*.006))*smooth(1200,500,abs(x+660+sin(z/605)*580))
-   else h=620*smooth(.49,.74,ridges)+57*(b+fine*.29)+25*sin(.017*x+sin(.004*z)*2.7)-145*smooth(260,20,abs(x-1060-217*sin(z*.006)))
-   h=lerp(0,h,smooth(572,alpine?1170:886,r))
-   if(island&&r>570){
-     const shore=smooth(570,644,r)
-     h-=shore*9
-     h+=shore*(fine-.5)*17
-   }
-   p.setXYZ(k,x,h,z);uv.setXY(k,x/72,z/72)
-   const grass=.77+.22*grain+.19*b+.071*micro
-   c.copy(base).lerp(rock,smooth(7,alpine?417:123,h)*.9)
-   if(alpine)c.lerp(snow,smooth(462,736,h+119*(grain+fine)))
-   c.multiplyScalar(grass*(1-.22*noise(x/501+3,z/458+1)))
-   if(island)c.lerp(beach,smooth(10,-5,h)*smooth(566,590,r))
-   else c.lerp(beach,smooth(-3,-10,h))
-   colors.push(...c.toArray())
-   c.copy(seaDeep).lerp(seaLight,smooth(-171,-14,h+23*(fine+grain-1)))
-   c.multiplyScalar(.77+.29*fine+.18*micro)
-   wet.push(...c.toArray())
- }
- geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- const land=mesh(scene,geo,new T.MeshLambertMaterial({map:ground,vertexColors:true,side:T.DoubleSide}))
- if(alpine||island)land.material.onBeforeCompile=shader=>{
-   shader.vertexShader='varying float pale;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-     #include <begin_vertex>
-     pale=${alpine?'smoothstep(305.,645.,position.y+110.*normal.y)':'smoothstep(565.,600.,length(position.xz))*(1.-smoothstep(-6.,8.,position.y))'};
-   `)
-   shader.fragmentShader='varying float pale;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-     vec3 texel=texture2D(map,vMapUv).rgb;
-     diffuseColor.rgb*=mix(texel,vec3(.73+.38*texel.g),pale);
-   `)
- }
- land.material.customProgramCacheKey=()=>site.id
- land.position.set(site.x,0,-site.d)
- const water=geo.clone()
- for(let i=0;i<p.count;i++){
-   water.attributes.position.setY(i,-11)
-   water.attributes.uv.setXY(i,p.getX(i)/390,p.getZ(i)/390)
- }
- water.setAttribute('color',new T.Float32BufferAttribute(wet,3))
- const surface=mesh(scene,water,new T.MeshBasicMaterial({map:sea,vertexColors:true,side:T.DoubleSide}))
- surface.material.userData.sunWater=true;surface.userData.level=-11
- surface.position.copy(land.position)
 }
 function clouds(scene,site,rng){
  const canvas=document.createElement('canvas')
@@ -93,16 +18,16 @@ function clouds(scene,site,rng){
    const x=(i%size)/size,z=floor(i/size)/size
    const grain=.55*noise(x*7,z*7)+.27*noise(x*15,z*15)+.13*noise(x*37,z*37)+.05*noise(x*83,z*83)
    const density=smooth(.08,.72,1-hypot(x-.5,z-.5)*2+.72*(grain-.5))
-   const v=255*(.77+.34*grain+.16*(.5-z))
-   tex.data.set([v,v+4,v+9,255*density*(.58+.4*grain)],i*4)
+   const v=255*(.65+.52*grain+.42*(.5-z))
+   tex.data.set([v,v+10,v+23,255*density*(.54+.51*grain)],i*4)
  }
  ctx.putImageData(tex,0,0)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const clouds=[]
  for(let i=0;i<87;i++){
-   const a=i*2.4,d=158+rng()**1.6*4300,x=cos(a)*d,z=sin(a)*d-120
-   const y=site.height*(.28+.79*rng()),w=min(.53*d,112+430*rng())
-   const m=new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:site.rank===3?0xffd6b7:0xf0faff,opacity:site.rank===3?.42:.84})
+   const a=i*2.4,d=240+rng()**1.46*4300,x=cos(a)*d,z=sin(a)*d-120
+   const y=site.height*(.28+.79*rng()),w=min(.46*d,132+490*rng())
+   const m=new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:site.rank===3?0xffd0af:0xfffcff,opacity:site.rank===3?.34:.69})
    for(let j=0;j<5;j++){
      const o=new T.Sprite(m),sx=x+(rng()-.5)*w*.87,sz=z+(rng()-.5)*w*.69
      o.scale.set(w*(.56+.73*rng()),w*(.26+rng()*.43),1)
@@ -111,7 +36,7 @@ function clouds(scene,site,rng){
  }
  return t=>{for(const [o,x] of clouds)o.position.x=x+site.wind*t*.51}
 }
-function airfield(scene,site,rng){
+function airfield(scene,site,rng,pine){
  const field=group(scene,site.x,0,-site.d)
  const marking=color=>new T.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.42,side:T.DoubleSide})
  const white=marking(0xfff9e1),orange=marking(0xff530d),ink=basic(0x202c36),R=site.radius
@@ -139,33 +64,38 @@ function airfield(scene,site,rng){
    for(let i=0;i<9;i++)block(field,white,-221.4+i*2.6,.055,-43+side*270,1.56,.01,26)
  }
  // Villages, service roads, and stands of trees give scale as the field approaches.
- const plant=site.rank!==3
- const trees=new T.InstancedMesh(site.rank===1?new T.IcosahedronGeometry(.395,1):plant?new T.ConeGeometry(.32,1,8):new T.IcosahedronGeometry(.5),
-    new T.MeshLambertMaterial(),7400)
- const trunks=new T.InstancedMesh(new T.CylinderGeometry(.024,.047,.73,5),mat(0x583d28),7400)
+ const island=site.id==='lagoon',alpine=site.id==='glacier'
+ const trees=new T.InstancedMesh(alpine?new T.PlaneGeometry(.68,1):island?palm():new T.IcosahedronGeometry(.5),
+   alpine?new T.MeshBasicMaterial({map:pine,alphaTest:.51,side:T.DoubleSide}):
+   new T.MeshLambertMaterial({vertexColors:island,side:T.DoubleSide}),alpine?14800:7400)
  const houses=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),2200)
- const stamps=new T.InstancedMesh(new T.CircleGeometry(1,9),new T.MeshBasicMaterial({color:0x142018,transparent:true,depthWrite:false,opacity:.34}),7400)
+ const stamps=new T.InstancedMesh(new T.CircleGeometry(1,9),new T.MeshBasicMaterial({color:0x142018,transparent:true,depthWrite:false,opacity:.29}),7400)
  const o=new T.Object3D(),shade=new T.Color()
  let k=0,n=0
  for(let i=0;i<182;i++){
    const a=i*2.399,r=135+395*rng(),cx=r*cos(a),cz=r*sin(a)
    for(let j=0;j<40;j++){
-     let x=cx+(rng()-.5)*97,z=cz+(rng()-.5)*92
-     if(hypot(x,z)>565||hypot(x,z)<122||abs(x+211)<30||abs(abs(z)-305)<48)continue
-     const h=plant?4+12*rng():1+7*rng()
-     o.position.set(x,h*.28,z);o.rotation.set(0,rng()*PI,0)
-     o.scale.setScalar(h);o.updateMatrix();trunks.setMatrixAt(k,o.matrix)
-     o.position.y=h*(plant?.64:.07)
-     if(site.rank===1)o.scale.set(h*1.04,h*1.07,h*.96)
-     o.updateMatrix();trees.setMatrixAt(k,o.matrix)
-     shade.setHex(plant?(site.rank===1?0x445a17:0x233e27):0xa56349).multiplyScalar(.53+.86*rng())
-     trees.setColorAt(k,shade)
+     const x=cx+(rng()-.5)*97,z=cz+(rng()-.5)*92
+     const distance=hypot(x,z)
+     if(distance>565||distance<122||abs(x+211)<30||abs(abs(z)-305)<48||abs(x)<22&&abs(z)<306)continue
+     if(island&&rng()>.13+.49*smooth(180,540,distance)||!island&&!alpine&&rng()>.18)continue
+     const h=island?7+12*rng():alpine?6+16*rng():.6+3*rng()
+     o.position.set(x,alpine?h*.475:island?-.18:.06*h,z);o.rotation.set(0,rng()*PI,0)
+     if(alpine||island)o.scale.setScalar(h)
+     else o.scale.set(h,h*.51,h*.77)
+     shade.setHex(island?0xeefaff:alpine?(sin(z*.055)+cos(x*.038)>1.12?0xff9739:0x9ee3f4):0xb25436)
+     shade.multiplyScalar((alpine?.85:.56)+rng()*.82)
+     const count=alpine?2:1
+     for(let j=0;j<count;j++){
+       o.rotation.y+=PI*.5;o.updateMatrix()
+       trees.setMatrixAt(k*count+j,o.matrix);trees.setColorAt(k*count+j,shade)
+     }
      o.position.set(x-h*.31,.097,z+h*.26)
-     o.rotation.set(-PI/2,0,.68);o.scale.set(h*.68,h*.36,1)
+     o.rotation.set(-PI/2,0,.68);o.scale.set(h*.68,h*(island?.22:.34),1)
      o.updateMatrix();stamps.setMatrixAt(k++,o.matrix)
    }
  }
- stamps.count=trees.count=trunks.count=k;field.add(trees,stamps);if(plant)field.add(trunks);else trunks.dispose()
+ stamps.count=k;trees.count=k*(alpine?2:1);field.add(trees,stamps)
  const part=(x,y,z,w,h,d,color,tilt=0)=>{
    o.position.set(x,y,z);o.rotation.set(0,0,tilt);o.scale.set(w,h,d);o.updateMatrix()
    houses.setMatrixAt(n,o.matrix);houses.setColorAt(n++,shade.setHex(color))
@@ -214,13 +144,14 @@ function airfield(scene,site,rng){
 export async function landscape(scene,site){
  const loader=new T.TextureLoader()
  const sand=site.rank===3,alpine=site.rank===2
- const [ground,sea]=await Promise.all([sand?'sand':'meadow','water'].map(async name=>{
+ const [ground,sea,rock,pine]=await Promise.all([sand?'sand':'meadow','water',...(alpine?['cliff','pine']:[])].map(async name=>{
    const map=await loader.loadAsync('media/'+name+'.png')
-   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.anisotropy=4
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+   if(name!=='pine')map.wrapS=map.wrapT=T.MirroredRepeatWrapping
    return map
  }))
- const haze=sand?0xe9b698:alpine?0xc9ddee:0xb3e4f8
- scene.fog=new T.FogExp2(haze,.000266)
+ const haze=sand?0xf4b08b:alpine?0x92bce2:0x85d0ef
+ scene.fog=new T.FogExp2(haze,sand?.000186:.000208)
  scene.background=new T.Color(haze)
  const sky=mesh(scene,new T.SphereGeometry(10300,48,32),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,uniforms:{baseSun:{value:1},mist:{value:new T.Color(haze)},zenith:{value:new T.Color(sand?0x24587a:0x126bbb)}},
@@ -239,8 +170,8 @@ export async function landscape(scene,site){
  sun.position.set(45,56,-39);scene.add(sun)
  let seed=site.height
  const rng=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
- terrain(scene,site,ground,sea)
- const field=airfield(scene,site,rng),vapour=clouds(scene,site,rng)
+ terrain(scene,site,ground,sea,rock,pine)
+ const field=airfield(scene,site,rng,pine),vapour=clouds(scene,site,rng)
  return (s,camera,clock)=>{
    sky.position.copy(camera.position);field(s,camera,clock);vapour(clock)
    sea.offset.x=clock*.004

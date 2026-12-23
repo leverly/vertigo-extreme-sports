@@ -4,9 +4,12 @@ import {riverMirror,waterGLSL} from './reflections.js'
 
 // Each panorama has its own time of day. Values are linear-light intensities.
 const lighting={
+  timber:  [[-.78,.72,-.37],0xffe4b8,4.1,465],
+  badlands:[[.80,.43,-.92],0xffc082,5.4,610],
+  summit:  [[-.75,.59,-.53],0xffe7cc,4.25,560],
   // Direction towards the sun, key colour, illuminance, aerial perspective range
-  sky:     [[.41,.43,-1],0xffd8a0,5.15,490],
-  fjord:   [[.123,.52,-1],0xffead0,4.55,460],
+  sky:     [[.41,.56,-1],0xffe4b4,5.35,570],
+  fjord:   [[.123,.52,-1],0xffdbac,4.85,490],
   mesa:    [[.49,.51,-1],0xffbd77,5.65,555],
   ridge:   [[.31,.213,-1],0xffd29a,5.4,168],
   falls:   [[.24,.49,-1],0xffedcb,4.2,143],
@@ -38,7 +41,7 @@ function sunDisk(sky,uniforms,night){
    vec3 skyView=normalize(skyRay);
    float gap=length(skyView-toSun);
    vec3 fringe=vec3(1.,.78,.51);
-   gl_FragColor.rgb+=sunTint*(.31*exp(-gap*4.4)+.71*exp(-gap*17.));
+   gl_FragColor.rgb+=sunTint*(.21*exp(-gap*4.4)+.64*exp(-gap*17.));
    gl_FragColor.rgb+=fringe*(1.35*exp(-gap*63.)+11.*(1.-smoothstep(.006,.0095,gap)));
    #include <colorspace_fragment>
  `)
@@ -78,10 +81,21 @@ const glassFinish=`
  vec3 V=normalize(cameraPosition-worldP);
  vec3 N=normalize(cross(dFdx(worldP),dFdy(worldP)));
  vec3 R=reflect(-V,N);
- float reflection=.21+.61*pow(1.-clamp(abs(dot(N,V)),0.,1.),3.);
- vec3 sheen=mix(vec3(.13,.19,.26),vec3(.47,.68,.95),smoothstep(-.5,.33,R.y));
- float gleam=pow(max(dot(toSun,R),0.),18.);
- outgoingLight=outgoingLight*.89+(sheen*reflection+sunTint*gleam*.8)*facadeLight;
+ vec2 pane=floor(vMapUv*vec2(12.,36.));
+ float tilt=.004*sin(dot(pane,vec2(31.1,7.32)));
+ vec2 skyUV=vec2(.55+atan(R.x,-R.z)/2.45,.43+asin(clamp(R.y,-1.,1.))*.84)+tilt;
+ vec3 mirror=texture2D(skyline,skyUV).rgb;
+ float reflection=.16+.53*pow(1.-clamp(abs(dot(N,V)),0.,1.),2.);
+ if(facadeLight<.5){
+   vec3 district=mix(vec3(.006,.032,.164),vec3(.145,.012,.113),.5+.5*sin(worldP.x*.2+worldP.z*.13));
+   outgoingLight*=mix(.53,1.04,smoothstep(.08,.39,max(outgoingLight.r,outgoingLight.g)));
+   outgoingLight+=reflection*(mirror*vec3(.044,.13,.27)+district);
+ }else{
+   float gleam=pow(max(dot(toSun,R),0.),48.);
+   vec3 reflectedSky=mix(vec3(.027,.084,.136),mirror*vec3(.83,1.04,1.13),.84);
+   outgoingLight=mix(outgoingLight,reflectedSky,reflection);
+   outgoingLight+=sunTint*gleam*1.23;
+ }
 `
 
 function lightSurface(m,kind,uniforms,quality,planar){
@@ -103,7 +117,8 @@ function lightSurface(m,kind,uniforms,quality,planar){
     uniform float airRange,waveSize,facadeLight;
     uniform mat4 mirrorMatrix;
     uniform sampler2D mirrorTex;
-   `+(scatter?(quality?'#define LIGHT_STEPS '+steps+'\n':'')+shaftsGLSL:'')+
+   `+(kind==='windows'?'uniform sampler2D skyline;\n':'')+
+     (scatter?(quality?'#define LIGHT_STEPS '+steps+'\n':'')+shaftsGLSL:'')+
      (isWater&&planar?'#define PLANAR\n':'')
    let shaderCode=shader.fragmentShader
    if(lit){
@@ -122,9 +137,13 @@ function lightSurface(m,kind,uniforms,quality,planar){
      outgoingLight*=mix(vec3(.37,.53,.74),vec3(.64,.72,.83)+sunTint*1.88,light);
      outgoingLight*=.66+.66*vMapUv.y;
    `
+   // Keep some ridgeline detail through the longest sightlines. The normal
+   // exponential fog otherwise paints a solid cutout in front of the panorama.
+   const fog=scatter?T.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','fogColor, fogFactor * .81')+
+     '\ngl_FragColor.rgb=sunAir(gl_FragColor.rgb,worldP);':'#include <fog_fragment>'
    shader.fragmentShader=head+shaderCode.replace('#include <opaque_fragment>',
      finish+film+'\n#include <opaque_fragment>').replace('#include <fog_fragment>',
-     '#include <fog_fragment>\n'+(scatter?'gl_FragColor.rgb=sunAir(gl_FragColor.rgb,worldP);':''))
+     fog)
  })
 }
 
@@ -165,10 +184,6 @@ export function daylight(scene,renderer,site,quality){
  const night=site.id==='spire'
  const [direction,tone,power,range]=lighting[site.id]||lighting.sky
  const dir=new T.Vector3(...direction).normalize()
- if(site.wing){
-   scene.fog.density*=.89
-   scene.fog.color.multiplyScalar(.87)
- }
  scene.userData.trackingShadow=!site.park&&quality>0
  const sun=scene.children.find(o=>o.isDirectionalLight)
  const hemi=scene.children.find(o=>o.isHemisphereLight)
@@ -178,9 +193,10 @@ export function daylight(scene,renderer,site,quality){
  sun.position.copy(dir).multiplyScalar(38)
  sun.color.setHex(tone);sun.intensity=power
  if(!night){
-   hemi.color.setHex(site.id==='fjord'?0xaccfff:0xbddcff)
-   hemi.groundColor.setHex(['red','mesa','dunes'].includes(site.id)?0xffb18a:0x9aabc7)
-   hemi.intensity=site.park?1.33:1.2
+   const dry=['red','mesa','dunes','badlands'].includes(site.id)
+   hemi.color.setHex(dry?0xa5c1ff:site.id==='fjord'?0x97d4ff:0xb5dbff)
+   hemi.groundColor.setHex(dry?0xe69492:0x8baccd)
+   hemi.intensity=site.park?1.33:1.36
  }
  scene.traverse(o=>{
    if(site.wing&&o.isSprite){
@@ -219,9 +235,10 @@ export function daylight(scene,renderer,site,quality){
  uniforms.waterSky={value:scene.fog.color}
  uniforms.sunTint={value:sun.color}
  uniforms.airRange={value:range}
- uniforms.beamTint={value:sun.color.clone().multiplyScalar(site.id==='fjord'?.345:.35)}
+ uniforms.beamTint={value:sun.color.clone().multiplyScalar(site.id==='fjord'?.27:site.sky?.14:.23)}
  uniforms.waveSize={value:site.sky?162:site.wing?31:site.park?39:15}
  uniforms.facadeLight={value:night?.095:1}
+ if(site.park)uniforms.skyline=sky.material.uniforms.tex
  sunDisk(sky,uniforms,night)
  const {env,dome,probe}=surroundings(renderer,scene,site,sky,ground,sun,hemi,dir,quality)
  const mirror=river&&riverMirror(renderer,env,dome,river.userData.level,site.sky||site.park?0:quality)

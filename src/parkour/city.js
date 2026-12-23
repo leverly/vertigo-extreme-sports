@@ -2,6 +2,8 @@ import * as T from 'three'
 import {clamp,smooth,lerp} from '../physics.js'
 import {runner} from './runner.js'
 import {current,loadX} from './run.js'
+import {wetConcrete,district} from './skyline.js'
+import {seabirds} from '../seabirds.js'
 const {PI,sin,cos}=Math
 const orange=0xff520e, white=0xfff8e9,black=0x202a35,steel=0x667786,turq=0x00d9ce
 function texture(w,h,paint){
@@ -13,17 +15,25 @@ function texture(w,h,paint){
 function facade(rand,night,type){
  return texture(512,1536,(c,w,h)=>{
    const glass=type===1
-   c.fillStyle=glass?'#344551':type?'#938f87':'#566779'
+   c.fillStyle=night?'#17243e':glass?'#234760':type?'#938f87':'#415767'
    c.fillRect(0,0,w,h)
    for(let i=0;i<12;i++)for(let j=0;j<36;j++){
      const dw=w/12,dh=h/36,x=i*dw,y=j*dh
-     c.fillStyle='#142c3a'
+     c.fillStyle=night?'#05102b':'#0b2432'
      c.fillRect(x,y,dw-1,dh*(glass?.98:.78))
-     const lit=rand()<(night?.31:.055)
-     c.fillStyle=lit?(rand()<.55?'#ffd088':'#fff7cc'):'#87acbf'
-     c.globalAlpha=lit?.55+.45*rand():.085+rand()*.42+.18*(1-j/36)
+     const lit=rand()<(night?.43:.055)
+     c.fillStyle=lit?(rand()<.63?'#ffad50':night?'#b7edff':'#fff7cc'):'#77bdcb'
+     c.globalAlpha=lit?.66+.34*rand():(.035+rand()*.51+.18*(1-j/36))*(night?.37:1)
      c.fillRect(x+2,y+3,dw-5,dh*(glass?.91:.63))
      c.globalAlpha=1
+     if(lit){
+       c.fillStyle='#140a257a'
+       const depth=(i*23+j*17)%16
+       c.fillRect(x+2,y+4,dw-5,depth)
+       c.fillRect(x+6,y+dh*.51,5+depth,dh*.17)
+       c.fillStyle='#fffccebf';c.fillRect(x+7,y+6+depth,dw-22,1.8)
+     }
+     c.fillStyle='#00122cb3';c.fillRect(x,y,dw,3)
      c.fillStyle='#0814256e';c.fillRect(x+dw*.65,y,1,dh*.78)
      if(!glass){
        c.fillStyle='#ffffff4d';c.fillRect(x,y+dh*.77,dw,2)
@@ -63,13 +73,22 @@ function skyDome(map,rank){
      float a=atan(v.x,-v.z);
      vec2 uv=vec2(0.55+a/2.45,0.43+asin(v.y)/1.04);
      vec3 c=texture2D(tex,uv).rgb;
-     float sky=smoothstep(.49,.67,uv.y);
+     float sky=smoothstep(.43,.62,uv.y);
      if(rank>2.5){
-       c=c*vec3(.038,.079,.19)+vec3(.003,.008,.023);
-       c+=vec3(.8,.35,.08)*smoothstep(.65,1.,texture2D(tex,uv).r)*(1.-sky);
+       vec3 dusk=mix(vec3(.37,.054,.15),vec3(.008,.034,.134),smoothstep(.45,.71,uv.y));
+       vec3 city=c*vec3(.053,.12,.32)+vec3(.001,.004,.018);
+       city+=vec3(.91,.37,.059)*smoothstep(.59,1.,c.r)*(1.-sky);
+       c=mix(city,dusk*(.21+1.3*c.g),sky);
+       c*=1.-.72*smoothstep(.66,1.,uv.y);
      }else if(rank>1.5){
-       c=mix(c,vec3(.21,.55,.92),sky*.44)*vec3(.83,1.,1.14);
+       float cloud=smoothstep(.16,.66,c.r);
+       vec3 blue=mix(vec3(.23,.57,.89),vec3(.008,.16,.54),smoothstep(.42,.81,uv.y));
+       c=mix(c*vec3(.67,.95,1.2),mix(blue,vec3(1.,.98,.89),cloud),sky);
+     }else{
+       c*=vec3(1.08,.89,.94);
+       c=mix(c,vec3(.48,.08,.12)*c.r,.34*(1.-smoothstep(.46,.69,uv.y)));
      }
+     c=mix(c,rank>2.5?vec3(.002,.003,.025):vec3(.015,.113,.32),smoothstep(.85,1.13,uv.y));
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
    }`
@@ -87,7 +106,7 @@ export async function buildCity(scene,site,renderer,prefs){
  map.wrapS=T.MirroredRepeatWrapping
  pavement.wrapS=pavement.wrapT=T.RepeatWrapping;pavement.anisotropy=8
  const sky=skyDome(map,rank);scene.add(sky)
- scene.fog=new T.FogExp2(night?0x203554:rank===1?0xb7b7af:0xc3dae1,rank===2?.005:.0057)
+ scene.fog=new T.FogExp2(night?0x29316b:rank===1?0xde9b8c:0x87b4d8,rank===2?.0044:.0052)
  const fill=new T.HemisphereLight(night?0x89bfff:0xd2e7ff,night?0x6674a4:0xb09e91,night?1.19:1.73)
  const sun=new T.DirectionalLight(night?0x77d6ff:rank===1?0xffdeb0:0xfff3dc,night?2.3:3.05)
  scene.add(fill,sun,sun.target)
@@ -107,7 +126,7 @@ export async function buildCity(scene,site,renderer,prefs){
  const elevation=d=>holes.find(o=>o.end>d)?.floor??-(site.totalDrop||0)
  let beam=null,baseY=0
  const chunks=[],loads=[]
- let sea
+ let sea,gulls
  // Static meshes use metre coordinates, positive D down the course. Group by material for instancing.
  function add(geo,m,color,x,y,d,w,h,l,rx=0,ry=0,rz=0,cast=true){
    dummy.position.set(x,y+baseY,-d);dummy.scale.set(w,h,l);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix()
@@ -126,18 +145,21 @@ export async function buildCity(scene,site,renderer,prefs){
  const banner=(m,x,y,d,w,h,rz=0,ry=0)=>add(quad,m,0xffffff,x,y,d,w,h,1,0,ry,rz,false)
  const glass=[0,1,2].map(n=>new T.MeshBasicMaterial({map:facade(random,night,n)}))
  for(const m of glass)m.userData.sunGlass=true
- const paint=new T.MeshStandardMaterial({color:0xd3c9bf,map:pavement,roughness:.85})
+ const paint=new T.MeshStandardMaterial({color:night?0x656d8c:port?0xcab6a1:0x9fabb5,map:pavement,roughness:night?.37:port?.64:.82})
+ if(night)wetConcrete(paint)
  const contact=new T.MeshBasicMaterial({map:texture(128,128,c=>{
    let g=c.createRadialGradient(64,64,0,64,64,64)
    g.addColorStop(0,'#060d19ca');g.addColorStop(.54,'#05091466');g.addColorStop(1,'#01041100')
    c.fillStyle=g;c.fillRect(0,0,128,128)
  }),transparent:true,depthWrite:false})
  const ao=(x,d,w,h)=>add(quad,contact,white,x,.009,d,w,h,1,-PI/2,0,0,false)
+ const {crown,roadside}=district({port,night,add,box,glow,shade})
  const towers=(x,y,d,w,l,n)=>{
-   const tint=night?0xb7c5fa:[0xa8bed3,0xe3decb,0xd4e2e9,0xffd89a][n%4]
+   const tint=night?0xffecff:[0x87c9e8,0xe3decb,0x90d5d9,0xffbc90][n%4]
    add(cube,glass[n%3],tint,x,y-57,d,w,114,l,0,0,0,false)
    box(steel,x,y,d,w+.23,.45,l+.23,0,0,0,false)
    if(Math.abs(x)>6){
+     crown(x,y,d,w,l,n)
      box(black,x,y+.96,d,w*.51,2,l*.35,0,0,0,false)
      for(let j=-1;j<2;j++)box(0xbac2c6,x+j*w*.18,y+2,d,1,1.7,1.5,0,0,0,false)
      if(n%2===0){
@@ -165,19 +187,28 @@ export async function buildCity(scene,site,renderer,prefs){
  if(port){
    // Sea level stays fixed as the successive roofs step down towards the marina.
    const water=-site.totalDrop-12
-   const waves=texture(1024,1024,(c,w,h)=>{
-     c.fillStyle='#32697b';c.fillRect(0,0,w,h)
-     for(let j=0;j<8800;j++){
-       c.fillStyle=random()<.18?'#ffdeac55':'#a4cfde30'
-       c.fillRect(random()*w,random()*h,random()*30,1+random()*2)
-     }
-   })
-   waves.wrapS=waves.wrapT=T.RepeatWrapping;waves.repeat.set(10,18)
+   gulls=seabirds(scene,Array.from({length:7},(_,i)=>{
+     const d=87+116*i
+     return [45,elevation(d)+7,-d,16,5]
+   }))
+   const waves=await loader.loadAsync('media/water.png')
+   waves.colorSpace=T.SRGBColorSpace
+   waves.wrapS=waves.wrapT=T.MirroredRepeatWrapping
+   waves.repeat.set(5.7,12.4)
    sea=material(waves);sea.userData.sunWater=true
+   sea.onBeforeCompile=shader=>{
+     shader.uniforms.bayView={value:map}
+     shader.fragmentShader='uniform sampler2D bayView;\n'+shader.fragmentShader.replace('#include <map_fragment>',`{
+       vec3 wavelet=texture2D(map,vMapUv).rgb;
+       vec2 uv=vec2(.57+vMapUv.x*.058,.24+vMapUv.y*.013);
+       vec3 sunset=texture2D(bayView,uv+wavelet.gb*.026).rgb;
+       diffuseColor.rgb=mix(vec3(.008,.117,.176)*(.58+wavelet.g),sunset,.48+.27*wavelet.g);
+     }`)
+   }
    sea.fog=false
    add(quad,sea,white,110,water,length/2,450,length+440,1,-PI/2,0,0,false)
    for(let d=12;d<length+100;d+=42){
-     const x=24+random()*42
+     const x=42+22*sin(d*.183)
      box(0x183142,x,water+.54,d,4,1.46,12)
      box(white,x,water+1.39,d,4.1,.51,12.1)
      box(white,x,water+2,d,2.81,1.22,5.4)
@@ -187,6 +218,15 @@ export async function buildCity(scene,site,renderer,prefs){
    for(let d=50;d<length;d+=163){
      box(0x565059,26,water+1,d,51,2,4)
      for(let j=0;j<12;j++)tube(white,j*4,water+1,d+1.7,.18,4.6)
+     for(let j=0;j<3;j++){
+       const pier=18+j*13
+       box(0x8b5136,pier,water+.79,d+11,2.6,1.2,21)
+       for(let k of [-1,1]){
+         box(k===1?0x237a92:0xb53920,pier+3.8*k,water+.31,d+15,3.2,1.41,9)
+         box(white,pier+3.8*k,water+1.09,d+15,3.21,.34,9.01)
+         box(white,pier+3.8*k,water+1.69,d+15,2.58,.94,4)
+       }
+     }
    }
  }
  function crane(side,d,h){
@@ -203,6 +243,15 @@ export async function buildCity(scene,site,renderer,prefs){
    box(black,x,h+1.44,d-1.1,1.9,1.23,.12)
    box(black,x-side*10,h-4.5,d,.06,8,.06)
    box(c,x-side*10,h-9,d,.55,1,.4)
+   if(industrial){
+     for(const offset of [9,-15]){
+       const a=Math.atan2(6.1,Math.abs(offset))
+       box(black,x+offset*side*.5,h+3.94,d,Math.hypot(offset,6.1),.084,.09,0,0,-Math.sign(offset)*side*a,false)
+     }
+     box(c,x,h+3.58,d,.51,7.12,.53)
+     glow(0xff4926,x,h+7.42,d,.29,.45,.29)
+     for(let i=0;i<4;i++)box(steel,x+side*9,h-2.32-i*.52,d,3.9,.44,2.23)
+   }
  }
  if(!site.version||industrial)for(let i=0;i<length/(rank===2?42:112);i++)crane(i%2?1:-1,31+i*(rank===2?42:112),10+random()*8)
  if(industrial)for(let d=4;d<length;d+=9){
@@ -214,6 +263,14 @@ export async function buildCity(scene,site,renderer,prefs){
        box(col,k*9,y,d,3.6,2.64,8.6)
        for(let m=-4;m<4.3;m+=.54)box(col,k*7.18,y,d+m,.16,2.61,.2)
        for(let x of [-1,1])box(steel,k*9+x,y,d-4.33,.11,2.59,.11)
+       const face=k*7.065
+       for(const s of [-1,1]){
+         box(0x273940,face,y+s*1.22,d,.12,.14,8.6,0,0,0,false)
+         box(0x34444e,face,y,d+s*4.17,.17,2.54,.16,0,0,0,false)
+         box(0xffc548,face-k*.09,y+1.02,d+s*4.17,.04,.17,.25,0,0,0,false)
+       }
+       box(0xe2d9b5,face-k*.04,y+.65,d-2.94,.08,.53,1.51,0,0,0,false)
+       for(let b=0;b<3;b++)box(0x192733,face-k*.09,y+.5+b*.137,d-3,.056,.088,1.18,0,0,0,false)
      }
    }
  }
@@ -273,6 +330,7 @@ export async function buildCity(scene,site,renderer,prefs){
      for(let p=from+1;p<to;p+=4.5)box(steel,5.24*side,.64,p,.062,1.26,.062)
      for(let y of [.61,1.21])tube(y===1.21?(night?0x358ea8:industrial?0xf3aa22:orange):steel,side*5.24,y,d,.044,l,PI/2)
      if(night)glow(0x80faff,side*5.09,.36,d,.062,.046,l)
+     roadside(side,from,to)
      for(let p=from+4+random()*7;p<to-3;p+=11+random()*8){
        if(random()<.6)hvac(side*4.56,p)
        else {
@@ -465,8 +523,9 @@ export async function buildCity(scene,site,renderer,prefs){
    for(const {mesh,beam} of occluders)mesh.visible=beam.d<d+220&&beam.end>d-13&&(cam===1||d<(beam.kind==='slide'?beam.d-.1:beam.end+.18)||d>beam.end+6)
    camera.updateProjectionMatrix()
    sky.position.copy(camera.position)
+   if(sea){sea.map.offset.y=t*.011;gulls(t)}
    sun.position.set(16,fly+(rank===2?30:17),-d-17);sun.target.position.set(0,fly,-d-4)
-   haze.position.set(12,fly+5,-d-23);haze.material.opacity=rank===1?.48:.2
+   haze.position.set(12,fly+5,-d-23);haze.material.opacity=rank===1?.39:.08
    const deck=next?.hole&&d>=next.end?(next.landing??0):floor
    const height=Math.max(0,floor+y-deck)
    shadow.position.set(x,deck+.044,human.root.position.z)

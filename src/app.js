@@ -1,3 +1,6 @@
+import {motionKeys} from './moto/dynamics.js'
+import {trails,ride,rideStep,rideScore} from './moto/ride.js'
+import {mountMoto,motoButtons,motoHome,pickTrail,motoGuide,motoPause,motoStart,motoHUD,motoReport} from './moto/hud.js'
 import {zones,drop,descend,dropScore} from './skydive/drop.js'
 import {skyGuide,skyPause,skyStart,skyInput,skyTick,skyHUD,skyReport,spinKeys} from './skydive/hud.js'
 import {streets,oldStreets,run,runStep,runScore} from './parkour/run.js'
@@ -22,16 +25,19 @@ if(prefs.parkour?.version!==2){
  prefs.parkour={version:2,site:prefs.parkour?.site??0,best:[0,0,0],count:0,logs:[]}
 }
 prefs.skydive??={site:0,best:[0,0,0],count:0,logs:[]}
-mountPark()
-let park,wing,sky,air,career,sites,queued=false,slideTap=false
+prefs.moto??={site:0,best:[0,0,0],count:0,logs:[]}
+mountPark();mountMoto(trails)
+let moto,timed,park,wing,sky,air,career,sites,queued=false,slideTap=false
 function sport(id){
- park=id===3;wing=id===1;sky=id===2;air=wing||sky;prefs.sport=id
- sites=park?streets:sky?zones:wing?routes:jumps;career=park?prefs.parkour:sky?prefs.skydive:wing?prefs.flight:prefs
+ moto=id===4;park=id===3;timed=moto||park;wing=id===1;sky=id===2;air=wing||sky;prefs.sport=id
+ sites=moto?trails:park?streets:sky?zones:wing?routes:jumps;career=moto?prefs.moto:park?prefs.parkour:sky?prefs.skydive:wing?prefs.flight:prefs
  document.body.classList.toggle('wing',air)
  document.body.classList.toggle('sky',sky)
  all('.sports button').forEach((b,i)=>b.setAttribute('aria-pressed',id===+b.dataset.id))
  parkHome(park,sites)
- if(park){select(career.site);return}
+ document.body.classList.toggle('moto',moto)
+ if(moto)motoHome(sites)
+ if(timed){select(career.site);return}
  put('discipline',sky?'HELI SKYDIVING':wing?'WINGSUIT FLYING':'BUNGEE JUMPING')
  put('sportTitle',sky?'直升机跳伞':wing?'翼装飞行':'高空蹦极')
  put('heightLabel',sky?'离机高度':wing?'起飞高度':'跳台高度');put('midLabel',sky?'靶区半径':wing?'航线距离':'自由落体')
@@ -45,16 +51,17 @@ function select(n){
  const index=(n+sites.length)%sites.length
  career.site=index;site=sites[index]
  all('.site').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
- all('#backdrop img').forEach((el,i)=>el.classList.toggle('shown',i===index+(sky?6:wing?3:0)))
+ all('#backdrop img').forEach((el,i)=>el.classList.toggle('shown',i===index+(moto?9:sky?6:wing?3:0)))
  put('address',site.country+'  ·  '+site.name)
  $('difficulty').innerHTML=[1,2,3].map(i=>'<span class="'+(site.rank>=i?'on':'')+'"></span>').join('')+site.level
- if(park)pickCourse(site)
+ if(moto)pickTrail(site)
+ else if(park)pickCourse(site)
  else {put('height',site.height);put('fall',sky?site.radius:wing?(site.length/1000).toFixed(2):reference(site).toFixed(1));put('wind',Math.abs(site.wind).toFixed(1))}
  put('place',site.name);save()
 }
 window.__GA__??={}
 window.__GA__.phase=()=>park&&site?.version===2?site.id:null
-const requested=['#bungee','#wingsuit','#skydive','#parkour'].indexOf(location.hash)
+const requested=['#bungee','#wingsuit','#skydive','#parkour','#moto'].indexOf(location.hash)
 sport(requested>=0?requested:prefs.sport??2)
 import {World} from './world.js'
 import {Sound} from './audio.js'
@@ -63,7 +70,7 @@ let running,held=new Set(),s,charge=0,charging=false,clock=0,lag=0,orbit=0,drag=
 function setMode(m){
  mode=m;document.body.dataset.mode=m
  $('home').hidden=m!=='home';$('hud').hidden=m==='home'
- $('ready').hidden=m!=='ready';$('fly').hidden=m!=='fly'||park||air;$('airControls').hidden=m!=='fly'||!air;$('replay').hidden=m!=='replay'
+ $('ready').hidden=m!=='ready';$('fly').hidden=m!=='fly'||timed||air;$('airControls').hidden=m!=='fly'||!air;$('replay').hidden=m!=='replay'
  document.querySelector('[data-action=pause]').hidden=m==='replay'
  put('toast','');notice=''
 }
@@ -89,6 +96,7 @@ function home(){
 }
 function guide(){
  panel='guide'
+ if(moto){show('MOTOCROSS CONTROLS','骑行指南',motoGuide+actions(btn('close','返回'),btn('start','开始挑战',true)));return}
  if(sky){show('SKYDIVING CONTROLS','跳伞指南',skyGuide+actions(btn('close','返回'),btn('start','开始挑战',true)));return}
  if(park){show('PARKOUR CONTROLS','跑酷指南',parkGuide+actions(btn('close','返回'),btn('start','开始挑战',true)));return}
  if(wing){show('FLIGHT CONTROLS','飞行指南',flightGuide+actions(btn('close','返回'),btn('start','开始挑战',true)));return}
@@ -120,15 +128,15 @@ function history(old=false){
  const book=old?prefs.parkourV1:career
  const toggle=park&&prefs.parkourV1?btn(old?'history':'legacy',old?'长赛道记录':'旧版记录'):''
  panel='history'
- const cards=sites.map((st,i)=>`<div>${st.name}<strong>${book.best[i]?(park?book.best[i].toFixed(2)+' s':book.best[i]):'—'}</strong></div>`).join('')
- const logs=book.logs.map((item,i)=>`<button class="row" data-action="historyReplay" data-id="${i}" data-old="${+old}" title="回放"><span>${new Date(item.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${sites[item.site].name}<b>${park?(item.won?item.time.toFixed(2)+' s':'超时'):item.points}</b><em>${item.grade}</em>${icon('replay')}</button>`).join('')
- show('PERSONAL BEST',sky?'跳伞记录':park?(old?'跑酷记录 · 旧版':'跑酷记录'):wing?'飞行记录':'蹦极记录',`<h3>个人最佳</h3><div class="results">${cards}</div><h3>累计挑战 ${book.count} 次</h3>${logs?'<div class="history">'+logs+'</div><p>点击记录观看回放，保留最近 30 次挑战。</p>':'<p>完成第一次挑战后，这里会显示你的成绩和全程回放。</p>'}${actions(btn('close','返回'),toggle,btn('start','开始挑战',true))}`)
+ const cards=sites.map((st,i)=>`<div>${st.name}<strong>${book.best[i]?(timed?book.best[i].toFixed(2)+' s':book.best[i]):'—'}</strong></div>`).join('')
+ const logs=book.logs.map((item,i)=>`<button class="row" data-action="historyReplay" data-id="${i}" data-old="${+old}" title="回放"><span>${new Date(item.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${sites[item.site].name}<b>${timed?(item.won?item.time.toFixed(2)+' s':'超时'):item.points}</b><em>${item.grade}</em>${icon('replay')}</button>`).join('')
+ show('PERSONAL BEST',moto?'越野摩托车记录':sky?'跳伞记录':park?(old?'跑酷记录 · 旧版':'跑酷记录'):wing?'飞行记录':'蹦极记录',`<h3>个人最佳</h3><div class="results">${cards}</div><h3>累计挑战 ${book.count} 次</h3>${logs?'<div class="history">'+logs+'</div><p>点击记录观看回放，保留最近 30 次挑战。</p>':'<p>完成第一次挑战后，这里会显示你的成绩和全程回放。</p>'}${actions(btn('close','返回'),toggle,btn('start','开始挑战',true))}`)
 }
 function pause(){
  if(panel||!['ready','fly'].includes(mode))return
  panel='pause'
- show('PAUSED','已暂停',`<div class="row">${site.name}<span>${park?site.length:site.height} m · ${site.level}</span></div>
- <p>${sky?skyPause:park?'W 冲刺，A / D 移动，空格跳跃或翻越。S 滑铲，飞降时等提示变青再按 S 翻滚。失误退回本段起点，计时继续。':wing?'A / D 转向，W 俯冲，S 抬头。进入绿色高度区按空格开伞，伞下 W 加速、S 减速。':'按 A / D 让指针保持居中。拉绳前按住空格收身翻转，松开展体。'}</p>
+ show('PAUSED','已暂停',`<div class="row">${site.name}<span>${timed?site.length:site.height} m · ${site.level}</span></div>
+ <p>${moto?motoPause:sky?skyPause:park?'W 冲刺，A / D 移动，空格跳跃或翻越。S 滑铲，飞降时等提示变青再按 S 翻滚。失误退回本段起点，计时继续。':wing?'A / D 转向，W 俯冲，S 抬头。进入绿色高度区按空格开伞，伞下 W 加速、S 减速。':'按 A / D 让指针保持居中。拉绳前按住空格收身翻转，松开展体。'}</p>
  ${actions(btn('home','返回首页'),btn('retry','重新开始'),btn('close','继续',true))}`)
 }
 function profile(){
@@ -150,6 +158,11 @@ function profile(){
 }
 function results(){
  panel='results'
+ if(moto){
+   show('MOTOCROSS  /  TIME TRIAL',site.name+' · '+(s.won?'冲线完成':'挑战超时'),
+     motoReport(s,personal,previousBest)+actions(btn('home','返回首页'),btn('replay','回放',false,'replay'),btn('retry','再骑一次',true)),false)
+   return
+ }
  if(park){
    show('PARKOUR  /  TIME TRIAL',site.name+' · '+(s.won?'冲线完成':'挑战超时'),
      runReport(s,personal,previousBest)+actions(btn('home','返回首页'),btn('replay','回放',false,'replay'),btn('retry','再跑一次',true)),false)
@@ -181,22 +194,23 @@ function results(){
 async function load(item=null){
  if(running)return
  running=true;hide();resetInput()
- put('loadingText',sky?'正在载入跳区':park?'正在载入赛道':'正在载入峡谷')
+ put('loadingText',sky?'正在载入跳区':timed?'正在载入赛道':'正在载入峡谷')
  $('loading').hidden=false
  try{
    if(item)site=(park&&!item.version?oldStreets:sites)[item.site]
-   else if(park)site=sites[career.site]
+   else if(timed)site=sites[career.site]
    put('place',site.name);initInstruments(site)
    if(sky)skyStart(site)
    if(wing){$('gates').hidden=false;put('deployLabel','开伞')}
    if(park)parkStart(site)
+   if(moto)motoStart(site)
    world??=new World($('world'))
    await world.load(site,prefs)
    orbit=0;lag=0;clock=0
    if(item){fromLog=true;movie=item;beginReplay()}
    else{
      cam=prefs.cam;record=[];movie=null;frames=[];fromLog=false
-     if(park){s=run(site);setMode('ready')}
+     if(timed){s=moto?ride(site):run(site);setMode('ready')}
      else if(sky){s=drop(site,career.count%97);setMode('ready')}
      else {
      s=wing?fly(site,career.count%97):jump(site,0,career.count%97)
@@ -225,24 +239,24 @@ function takeoff(){
 }
 function flash(text,duration){notice=text;expiry=s.t+duration}
 function finish(){
- movie={...(park?runScore(s):sky?dropScore(s):wing?flightScore(s):score(s)),site:career.site,seed:s.seed,power:s.power,date:Date.now(),actions:record}
+ movie={...(moto?rideScore(s):park?runScore(s):sky?dropScore(s):wing?flightScore(s):score(s)),site:career.site,seed:s.seed,power:s.power,date:Date.now(),actions:record}
  previousBest=career.best[career.site]
- personal=park?s.won&&(!previousBest||movie.time<previousBest):(!air||s.landed)&&movie.points>previousBest
- career.count++;if(personal)career.best[career.site]=park?movie.time:movie.points
+ personal=timed?s.won&&(!previousBest||movie.time<previousBest):(!air||s.landed)&&movie.points>previousBest
+ career.count++;if(personal)career.best[career.site]=timed?movie.time:movie.points
  career.logs.unshift(movie);career.logs.length=Math.min(30,career.logs.length)
- save();if(park&&!s.won||air&&!s.landed)sound.tone(230,82,.35,.63);else sound.finish();results()
+ save();if(timed&&!s.won||air&&!s.landed)sound.tone(230,82,.35,.63);else sound.finish();results()
 }
 function beginReplay(start=0){
  hide();setMode('replay');cam=2;orbit=0;frames=[];replayTime=start
- const state=park?run(site):sky?drop(site,movie.seed):wing?fly(site,movie.seed):jump(site,movie.power,movie.seed)
+ const state=moto?ride(site):park?run(site):sky?drop(site,movie.seed):wing?fly(site,movie.seed):jump(site,movie.power,movie.seed)
  let i=0,a=0,b=0,c=false,sprint=false
  while(!state.end){
    frames.push({...state})
    if(movie.actions[i]?.[0]===state.n){[,a,b,c,sprint]=movie.actions[i++]}
-   if(park)runStep(state,a,b,c,sprint);else if(sky)descend(state,a,b,c);else if(wing)flyStep(state,a,b,c);else advance(state,a,b)
+   if(moto)rideStep(state,a,b,c);else if(park)runStep(state,a,b,c,sprint);else if(sky)descend(state,a,b,c);else if(wing)flyStep(state,a,b,c);else advance(state,a,b)
  }
  frames.push({...state})
- $('scrub').step=park?'any':'.01';$('scrub').max=state.t;watching=true;rate=.5;playUI()
+ $('scrub').step=timed?'any':'.01';$('scrub').max=state.t;watching=true;rate=.5;playUI()
 }
 function playUI(){$('replay').firstElementChild.innerHTML=icon(watching?'pause':'play');put('rate',rate+'×')}
 function endReplay(){
@@ -294,10 +308,13 @@ document.addEventListener('click',e=>{
  if(btn){btn.blur();act(btn.dataset.action,btn)}
  if(e.target===$('modal')&&panel!=='results')hide()
 })
-$('scrub').oninput=e=>{const at=+e.target.value;replayTime=park&&frames.at(-1).t-at<1e-6?frames.at(-1).t:at;watching=false;playUI()}
+$('scrub').oninput=e=>{const at=+e.target.value;replayTime=timed&&frames.at(-1).t-at<1e-6?frames.at(-1).t:at;watching=false;playUI()}
 function hold(code,on){
  if(panel||running)return
- if(park&&code==='Space'&&mode==='ready'){
+ if(moto&&code==='KeyW'&&on&&mode==='ready'){
+   sound.begin();orbit=0;setMode('fly')
+ }
+ if(timed&&code==='Space'&&mode==='ready'){
    if(on){sound.begin();sound.tone(412,824,.18,.26);orbit=0;setMode('fly')}
    return
  }
@@ -312,16 +329,16 @@ function hold(code,on){
  if(mode==='fly'){
    if(on)held.add(code);else held.delete(code)
    if(sky&&on)queued=skyInput(s,code,queued,flash)
-   if(park&&code==='Space'&&on)queued=true
+   if(timed&&code==='Space'&&on)queued=true
    if(park&&code==='KeyS'&&on)slideTap=true
    if(wing&&code==='Space'&&on&&!s.opened){
     if(openZone(s))queued=true
     else flash('高度过高　先穿越航环',1.15)
    }
-   for(let [id,key] of park?parkButtons:sky?[...wingButtons,...spinKeys]:wing?wingButtons:[['left','KeyA'],['right','KeyD'],['tuck','Space']])$(id).classList.toggle('held',held.has(key))
+   for(let [id,key] of moto?motoButtons:park?parkButtons:sky?[...wingButtons,...spinKeys]:wing?wingButtons:[['left','KeyA'],['right','KeyD'],['tuck','Space']])$(id).classList.toggle('held',held.has(key))
  }
 }
-for(const [id,key] of [...spinKeys,...parkButtons,...wingButtons,['launch','Space'],['left','KeyA'],['right','KeyD'],['tuck','Space']]){
+for(const [id,key] of [...spinKeys,...motoButtons,...parkButtons,...wingButtons,['launch','Space'],['left','KeyA'],['right','KeyD'],['tuck','Space']]){
  const el=$(id)
  el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);hold(key,true)}
  el.onpointerup=()=>hold(key,false)
@@ -343,7 +360,7 @@ window.addEventListener('keydown',e=>{
  if(panel){if(code==='Enter'&&panel==='results')act('retry');return}
  if(code==='Space')e.preventDefault()
  if(mode==='home'){
-   if(/^Digit[1-4]$/.test(code))sport(Number(code.at(-1))-1)
+   if(/^Digit[1-5]$/.test(code))sport(Number(code.at(-1))-1)
    if(code==='KeyA'||code==='KeyD')act(code==='KeyA'?'prev':'next')
    if(code==='Enter'||code==='Space')act('start')
  }else if(code==='KeyC')act('camera')
@@ -372,6 +389,18 @@ function tickFlight(){
  if(s.end)finish()
 }
 function tick(){
+ if(moto){
+   const a=+held.has('KeyD')-held.has('KeyA'),b=+held.has('KeyW')-held.has('KeyS')
+   const old=record.at(-1),{faults,jumps,next,sector}=s
+   if(!old||old[1]!==a||old[2]!==b||old[3]!==queued)record.push([s.n,a,b,queued])
+   rideStep(s,a,b,queued);queued=false
+   if(faults!==s.faults)sound.tone(146,38,.46,.54)
+   else if(jumps!==s.jumps){sound.footfall(false);sound.tone(98,40,.43,.23)}
+   else if(next!==s.next&&s.air)sound.tone(160,362,.085,.18)
+   else if(sector!==s.sector)sound.tone(630,960,.16,.23)
+   if(s.end)finish()
+   return
+ }
  if(park){
    const a=+held.has('KeyD')-held.has('KeyA'),b=slideTap||held.has('KeyS'),fast=held.has('KeyW')
    const old=record.at(-1),steps=Math.floor(s.steps)
@@ -410,10 +439,21 @@ function render(){
  if(mode==='replay'){
    const f=replayTime===frames.at(-1).t?frames.length-1:replayTime/dt,idx=Math.min(Math.floor(f),frames.length-1)
    state={...frames[idx]}
-   if(frames[idx+1]&&(!park||frames[idx+1].d>=state.d))for(let k of ['d','slide','steps','x','y','z','vy','roll','turn','tuck','speed','load','t','stretch','height','yaw','gamma','opening','dist','vx','vz','wind','pitch','flare'])if(k in state&&!(park&&k==='y'&&state.floor!==frames[idx+1].floor))state[k]=lerp(state[k],frames[idx+1][k],f-idx)
+   if(frames[idx+1]&&(!park||frames[idx+1].d>=state.d))for(let k of ['d','v',...motionKeys,'air','trim','offset','steer','rpm','impact','slide','steps','x','y','z','vy','roll','turn','tuck','speed','load','t','stretch','height','yaw','gamma','opening','dist','vx','vz','wind','pitch','flare'])if(k in state&&!(park&&k==='y'&&state.floor!==frames[idx+1].floor))state[k]=lerp(state[k],frames[idx+1][k],f-idx)
+   // A completed skydive roll wraps the stored angle to zero. Interpolate
+   // on the short arc so slow motion never unwinds a full turn in one tick.
+   if(sky&&frames[idx+1]){
+    const start=frames[idx].spin,delta=frames[idx+1].spin-start
+    state.spin=start+Math.atan2(Math.sin(delta),Math.cos(delta))*(f-idx)
+   }
    $('scrub').value=replayTime;put('clock',replayTime.toFixed(1)+' / '+frames.at(-1).t.toFixed(1)+' s')
  }
  const {height,speed,load,t,vy,locked,roll,bounces}=state
+ if(moto){
+   const shutter=mode==='replay'?(watching?frameDuration*rate*.5:0):frameDuration*.5
+   world.draw(state,cam,clock,0,prefs.motion,orbit,shutter)
+   put('cam',cams[cam]);motoHUD(state,mode);return
+ }
  if(park){
    world.draw(state,cam,clock,0,prefs.motion,orbit)
    put('cam',cam===2?'侧跟视角':cams[cam]);parkHUD(state,mode);return
@@ -437,12 +477,13 @@ function render(){
    put('toast',t<expiry?notice:'')
  }
 }
-let last=0
+let last=0,frameDuration=1/60
 function loop(now){
  requestAnimationFrame(loop)
  const elapsed=Math.min(.1,(now-last)*.001);last=now
  sound.tick(mode==='replay'?frames[Math.floor(replayTime/dt)]:s,mode,panel||running||mode==='replay'&&!watching)
  if(panel||running||mode==='home')return
+ frameDuration=lerp(frameDuration,clamp(elapsed,1/180,1/24),.18)
  clock+=elapsed
  if(mode==='ready'&&charging){
    const wasInZone=Math.abs(powerAt(site,charge)-site.target)<=site.margin

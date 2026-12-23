@@ -2,7 +2,8 @@ import AppKit
 import WebKit
 func verify(_ host:GameApp) {
     let args=CommandLine.arguments
-    let root=URL(fileURLWithPath: FileManager.default.currentDirectoryPath+"/production/lighting")
+    let scenery=args.contains("--scenery")
+    let root=URL(fileURLWithPath: FileManager.default.currentDirectoryPath+(scenery ? "/.build/scenery" : "/production/lighting"))
     let quick=["alps","turn","fjordBank","mesa","bridge","craft","port","night"]
     host.game.evaluateJavaScript("window.shots || window.fail || document.body.innerHTML"){result,err in
       guard let keys=result as? [String] else{ print(String(describing:result),String(describing:err)); exit(1) }
@@ -11,6 +12,7 @@ func verify(_ host:GameApp) {
         let before=i>=keys.count
         let bucket=before ? "before" : "after"
         let name=keys[i%keys.count]
+        if let list=args.first(where:{$0.hasPrefix("--only=")}), !list.dropFirst(7).split(separator:",").contains(Substring(name)) {next(i+1);return}
         if args.contains("--quick") && !quick.contains(name){next(i+1);return}
         host.game.callAsyncJavaScript("try{return await window.capture(i,bench,before)}catch(e){return {error:e.message+e.stack}}",arguments:["i":i%keys.count,"before":before,"bench": !before && args.contains("--bench") && ["alps","low","high","bridge","sea","port"].contains(name)],in:nil,in:.page){ result in
           switch result{

@@ -9,12 +9,34 @@ const stride=[
  [.0,.11,-.39,-.04],[.10,.115,.01,0],[.21,.17,.43,-.65],
  [.32,.42,.58,-1.09],[.49,.62,.34,-1.22],[.65,.51,-.07,-.77],
  [.76,.43,-.37,-.44],[.90,.24,-.59,-.19],[1,.11,-.39,-.04]]
-function footAt(t){
+// A stride covers two steps. Keep the sole still in world space between
+// strike and toe-off even as the sprint shortens the stance interval.
+export function footAt(t,v){
+ const cycle=2*v/(1.62+.216*v)
+ const planted=Math.min(.22,.7/Math.max(.1,cycle))
+ const strike=-planted*cycle*.5
+ const local=t>.8?t-1:t
+ const plant=local>=0&&local<=planted
+ if(plant){
+  const lift=smooth(.64,1,local/planted)
+  return [.11+.034*lift,strike+local*cycle,-.175*lift]
+ }
  let k=0
  while(stride[k+1][0]<t)k++
  const a=stride[k],b=stride[k+1],z=(t-a[0])/(b[0]-a[0])
  const p=stride[k===0?stride.length-2:k-1],q=stride[k===stride.length-2?1:k+2]
- return [1,2,3].map(i=>lerp(a[i],b[i],z*z*(3-2*z))+.5*z*(1-z)*((1-z)*(b[i]-p[i])-z*(q[i]-a[i])))
+ const swing=[1,2,3].map(i=>lerp(a[i],b[i],z*z*(3-2*z))+.5*z*(1-z)*((1-z)*(b[i]-p[i])-z*(q[i]-a[i])))
+ if(local<0){
+  const strikeBlend=smooth(-.092,0,local)
+  swing[2]=lerp(swing[2],0,strikeBlend)
+  swing[1]=lerp(swing[1],strike+local*cycle,strikeBlend)
+ }else if(local<.29){
+  const toeOff=smooth(planted,.29,local)
+  swing[0]=lerp(.144,swing[0],toeOff)
+  swing[1]=lerp(-strike+(local-planted)*cycle*.56,swing[1],toeOff)
+  swing[2]=lerp(-.175,swing[2],toeOff)
+ }
+ return swing
 }
 
 // Solve the shoulder and elbow against the actual ledge / wall, preserving limb length.
@@ -95,56 +117,82 @@ export function runner(scene){
  root.traverse(o=>{if(o.isMesh)o.castShadow=true})
  function pose(s,time){
    const {move,d,x,y,t,steps}=s,age=t-s.since
-   const idle=!t,breath=sin(time*2.6)
+   const idle=!t,breath=sin((t||time)*2.6),stridePower=smooth(0,4.5,s.v)
    const fall=current(s)?.drop||0,height=y+(fall&&d>=current(s).d?fall:0)
-   const jump=move==='jump'?Math.min(1,age*6,Math.sqrt(Math.max(0,height))*2.25):0
+   // Lead with the leg that was swinging at takeoff. Fold during
+   // ascent, extend towards the lower roof, then absorb the contact.
+   const ascent=smooth(0,.23,age)
+   const left=(s.vy+Math.sqrt(s.vy*s.vy+22.4*Math.max(0,height)))/11.2
+   const reach=smooth(.49,.086,left)
+   const jump=move==='jump'?ascent*smooth(0,.165,left):0
+   const swingLead=Math.cos(PI*(steps-age*(1.62+.216*s.v)+.24))<0?1:-1
+   const apex=smooth(4,0,s.vy)*(1-reach)
+   const descent=smooth(-.8,-6.2,s.vy)
+   const prep=current(s)?.hole?smooth(5.1,1.5,current(s).d-(move==='run'?d:s.takeD)):0
+   const take=prep*(move==='run'?1:move==='jump'||move==='wall'?1-smooth(0,.16,age):0)
    const phaseRoll=clamp((t-(s.rollAt??-1))/.52)
    const tuck=smooth(0,.24,phaseRoll)*(1-smooth(.76,1,phaseRoll))
-   const vault=move==='vault'?clamp(y*1.97):0
+   const vault=move==='vault'?smooth(0,.64,y):0
+   const vaultExit=vault?smooth(-.5,1.76,d-current(s).d):0
    const wall=move==='wall'?smooth(0,.29,age)*(1-smooth(.92,1.52,age)):0
    const sideWall=wall*(current(s)?.side||0)
-   const land=smooth(.32,0,t-s.land)*sin(Math.min(1,(t-s.land)*6)*PI*.68)
+   const since=t-s.land,hard=t-(s.impactAt??-1)<.45
+   const land=smooth(0,.078,since)*smooth(hard?.44:.29,.078,since)*(hard?1.34:1)
+   const recover=smooth(.43,.1,since)*smooth(.05,.16,since)
    const impact=move==='miss'&&current(s)?.hole&&d>=current(s).end&&current(s).kind!=='pad'
    const falling=move==='miss'&&current(s)?.hole&&!impact
    const braced=move==='miss'&&!falling&&!impact
    const miss=braced?smooth(0,.18,age):0
    const slide=impact?smooth(0,.2,age):move==='miss'?0:s.slide
    const turn=clamp(s.vx/5,-1,1),phase=PI*steps
-   const base=idle?.908+.006*breath:.876-.039*cos(phase*2-1.34)
+   const ground=(move==='run'?1:move==='jump'?1-jump:0)*(1-slide)*(1-tuck)
+   const base=lerp(.908+.006*breath,.869-.032*cos(phase*2-.99)*(1-jump),stridePower)-.046*take
    const pelvis=lerp(base-.164*land-.075*vault-.61*slide-.16*miss,.53,tuck)
    // The simulation stops at the contact plane. Give the body room to brace
    // with both palms on the obstacle, or let it fall into a missed gap.
    const contactD=braced?current(s).d-.55-.14*miss:d
    const drop=falling?Math.max(0,5.6*age*age-s.vy*age):0
-   root.position.set(x,y+pelvis-drop,-contactD)
-   root.rotation.set(-PI*2*smooth(.02,.98,phaseRoll),-turn*.37-.22*vault,.45*sideWall-.115*turn+.28*vault+.15*slide,'YXZ')
-   chest.rotation.set((idle?-.16-.012*breath:-.31)-.57*vault-.19*jump-.25*land+.98*slide+.23*miss,
-     (idle?.11:.225*cos(phase))*(1-slide)-vault*.49,-turn*.09+.21*vault)
-   neck.rotation.set(-chest.rotation.x*.81-.083,idle?.15*sin(time*.81):.1*turn,0)
+   root.position.set(x+.025*ground*stridePower*cos(phase-.41),y+pelvis-drop,-contactD)
+   root.rotation.set(-PI*2*smooth(.02,.98,phaseRoll),-turn*.37-.22*vault+.063*ground*stridePower*cos(phase),.45*sideWall-.115*turn+.28*vault+.15*slide+.035*ground*stridePower*sin(phase),'YXZ')
+   chest.rotation.set(lerp(-.16-.012*breath,-.27-.086*smooth(5,10,s.v),stridePower)-.57*vault
+     +jump*(-.24+.29*descent-.26*reach)-.14*take-.29*land+.98*slide+.23*miss,
+     (idle?.11:.22*cos(phase)*(1-jump))*(1-slide)-vault*.49+.22*swingLead*jump*(1-2*reach),
+     -turn*.09+.21*vault+.066*ground*sin(phase+.49)+jump*.11*turn)
+   neck.rotation.set(-chest.rotation.x*.81-.083-.17*jump*descent-.14*take-.15*land,idle?.15*sin(time*.81):-.23*turn-.116*ground*cos(phase),-.085*sideWall)
    chest.rotation.x=lerp(chest.rotation.x,-1.14,tuck)
    neck.rotation.x=lerp(neck.rotation.x,-.68,tuck)
    for(const {side,hip,knee,foot,upper,lower} of limbs){
      const a=side===1?0:.5,f=(steps*.5+a)%1
-     let [fy,fz,toe]=footAt(f)
-     if(idle||braced){fy=.11;fz=side*.184;toe=0}
+     let [fy,fz,toe]=footAt(f,s.v)
+     const run=braced?0:stridePower
+     fy=lerp(.11,fy,run);fz=lerp(side*.184,fz,run);toe*=run
      const dy=pelvis-fy
      const bend=acos(clamp(hypot(dy,fz)/.851,.05,.999))
      let high=atan2(-fz,dy)+bend,low=-2*bend
      const forward=side===1
-     high=lerp(high,forward?1.71:-.51,jump)
-     low=lerp(low,forward?-1.32:-1.04,jump)
-     high=lerp(high,forward?1.87:1.52,vault);low=lerp(low,-1.61,vault)
+     const lead=side===swingLead
+     high=lerp(high,lead?1.38+.39*apex-.82*reach:-.64+1.23*apex+.91*reach,jump)
+     low=lerp(low,lead?-1.27-.48*apex+.72*reach:-1.08-.88*apex+.43*reach,jump)
+     high=lerp(high,forward?2.13-.72*vaultExit:1.12+.84*vaultExit,vault)
+     low=lerp(low,forward?-1.95+.68*vaultExit:-1.35-.46*vaultExit,vault)
+     if(wall){
+       const kick=smooth(.72,1.1,age)
+       high=lerp(high,sideWall*side>0?1.15-kick*1.48:1.39+.32*sin(phase),wall)
+       low=lerp(low,-1.72+.98*kick,wall)
+     }
      high=lerp(high,forward?1.46:2.33,slide);low=lerp(low,forward?-.19:-1.81,slide)
      high=lerp(high,1.86,tuck);low=lerp(low,-2.41,tuck)
      hip.rotation.set(high,0,side*(.045+vault*.27+slide*.14)+.12*sideWall-.42*vault,'ZXY')
      knee.rotation.x=low
-     foot.rotation.x=lerp(toe,-.5,jump)-high-low-.54*vault+.65*slide
-     let arm=idle?-.33+side*.165:-.31-.99*cos(f*PI*2+.63),elbow=idle?.61:1.37+.29*sin(f*PI*2)
-     arm=lerp(arm,forward?-1.3:1.45,jump)
+     foot.rotation.x=lerp(toe,lerp(-.76,-.11,reach),jump)-high-low-.54*vault+.65*slide
+     let arm=lerp(-.33+side*.165,-.31-(.86+.15*stridePower)*cos(f*PI*2+.63),run)
+     let elbow=lerp(.61,1.37+.29*sin(f*PI*2),run)
+     arm=lerp(arm,lead?-1.3+.59*apex+1.63*reach:1.49-.56*apex-.92*reach,jump)
+     arm+=.29*recover-.26*take
      arm=lerp(arm,forward?1.01:-.43,vault)
      arm=lerp(arm,-1.14,slide)
      elbow=lerp(elbow,.36,Math.max(slide,jump,vault,wall))
-     upper.rotation.set(lerp(arm,1.46,tuck),0,side*(.14+.51*jump+wall*1.29+.39*slide+(forward?.15:1.03)*vault),'ZXY')
+     upper.rotation.set(lerp(arm,1.46,tuck),0,side*(.14+jump*(.32+.73*apex+.25*reach)+.31*recover+wall*1.29+.39*slide+(forward?.15:1.03)*vault),'ZXY')
      lower.rotation.set(lerp(elbow,1.21,tuck),0,-side*.15)
      if(braced){
        const obstacle=current(s)
@@ -160,5 +208,5 @@ export function runner(scene){
      }
    }
  }
- return {root,pose,neck}
+ return {root,pose,neck,chest,limbs}
 }

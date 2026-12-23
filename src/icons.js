@@ -1,4 +1,5 @@
 const shapes={
+ moto:'<circle cx="5" cy="16.5" r="3.6"/><circle cx="19" cy="16.5" r="3.6"/><path d="M2 8.5 11 11l3-3h2m-3-3h2l4 11.5m-14 0 5-6 2 6H5m7 0 5-6 4-1"/>',
  skydive:'<path d="M2 11a10 9 0 0 1 20 0Q19 8 17 11Q12 8 7 11Q5 8 2 11ZM7 11q1-7 5-9 4 2 5 9M2 11l8 7m12-7-8 7m-7-7 3 7m7-7-3 7M10 18h4v3h-4z"/>',
  bullseye:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  runner:'<circle cx="16" cy="4" r="2"/><path d="M4 10l4-3 5 1 4 4 4-2M13 8l-4 7 6 1-2 6M9 15l-4 4H2"/>',

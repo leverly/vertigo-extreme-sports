@@ -1,3 +1,4 @@
+import {mountainSky,currentMaterial,sandstoneGLSL,pinnacles} from './highlands.js'
 import * as T from 'three'
 import {group,block,rod} from './athlete.js'
 import {terrainHeight,arches,river,axis,projected} from './flight.js'
@@ -7,21 +8,6 @@ function mesh(p,geo,mat,x=0,y=0,z=0){
  const o=new T.Mesh(geo,mat);o.position.set(x,y,z);p.add(o);return o
 }
 const basic=color=>new T.MeshBasicMaterial({color,side:T.DoubleSide})
-function skyDome(scene,texture,haze,bay){
- const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
-   uniforms:{tex:{value:texture},mist:{value:new T.Color(haze)},bay:{value:bay?.38:.01}},
-   vertexShader:'varying vec3 look;void main(){look=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec3 look; uniform sampler2D tex; uniform vec3 mist; uniform float bay;
-   void main(){
-     vec3 v=normalize(look);float u=.586+atan(v.x,-v.z)/3.14159265;
-     vec3 col=texture2D(tex,vec2(u,clamp(.476+asin(v.y)*.83,.002,.998))).rgb;
-     col=mix(col,mist,max(bay,1.-smoothstep(-.115,.04,v.y)));
-     gl_FragColor=vec4(col,1.);
-     #include <colorspace_fragment>
-   }`})
- const sky=mesh(scene,new T.SphereGeometry(4900,64,48),mat);sky.renderOrder=-5
- return sky
-}
 function gateModel(scene,gate){
  const center=group(scene,gate.x,gate.y,-gate.d)
  const rim=basic(0xff560d),white=basic(0xfffcde),r=gate.r
@@ -79,7 +65,28 @@ function bridge(scene,gate,rock){
    mesh(scene,col,mat,gate.x+side*88.5,gate.y/2-10,-gate.d)
  }
 }
-function terrain(scene,site,ground,rock,rng){
+// The cascades follow the same slope mesh used for flight collisions, from
+// a narrow split at the snow line down to a wider apron of spray.
+const cascades=[
+ // distance, bank, source height, foot height, channel half width
+ [324,-1,435,47,13],[416,1,510,64,15],[455,1,443,79,7],
+ [593,-1,382,30,11],[897,1,349,65,12],[1012,-1,290,52,10],
+ [1198,1,232,42,9],[1383,-1,190,32,10]
+]
+const cascadeGLSL=`
+ uniform sampler2D whitewater;
+ uniform float clock;
+ float spillway(vec3 p,float d,float bank,float source,float foot,float width){
+   float f=clamp((p.y-foot)/(source-foot),0.,1.);
+   float offset=-p.z-d+6.*sin(p.x*.051)+2.*cos(p.y*.033);
+   float rim=width*(1.32-.54*f);
+   float thread=abs(offset)/rim;
+   float veil=abs(offset+.98*rim)/rim;
+   float sheet=max(1.-smoothstep(.38,1.,thread),.66*(1.-smoothstep(.02,.32,veil)));
+   return step(60.,bank*p.x)*sheet*smoothstep(0.,.11,f)*(1.-smoothstep(.84,1.,f));
+ }
+`
+function terrain(scene,site,ground,rock,rng,water,clock){
  const red=site.rank===3,bay=site.rank===2
  const NX=240,NZ=Math.ceil((site.length+1940)/7)
  const surface=new T.PlaneGeometry(1,1,NX,NZ)
@@ -95,22 +102,46 @@ function terrain(scene,site,ground,rock,rng){
  }
  surface.computeVertexNormals();surface.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  const mat=new T.MeshLambertMaterial({map:ground,vertexColors:true,side:T.DoubleSide})
+ mat.customProgramCacheKey=()=>site.id+'-valley'
  mat.onBeforeCompile=shader=>{
    shader.uniforms.stone={value:rock}
-   shader.uniforms.snow={value:red?5000:site.height+120}
+   shader.uniforms.snow={value:red?5000:site.height*(bay?.72:.61)}
    shader.uniforms.desert={value:red?1:0}
+   if(bay)Object.assign(shader.uniforms,{whitewater:{value:water},clock})
    shader.vertexShader='varying vec3 pos;varying vec3 surf;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npos=position;surf=normal;')
-   shader.fragmentShader='varying vec3 pos;varying vec3 surf;uniform sampler2D stone;uniform float snow;uniform float desert;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.fragmentShader=(bay?cascadeGLSL:'')+sandstoneGLSL+'varying vec3 pos;varying vec3 surf;uniform sampler2D stone;uniform float snow;uniform float desert;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
      vec3 n=abs(normalize(surf));
      vec3 top=texture2D(map,vMapUv).rgb;
      vec3 side=texture2D(stone,vec2(pos.z+.15*pos.x,pos.y)/120.).rgb;
      vec3 front=texture2D(stone,vec2(pos.x+.24*pos.z,pos.y)/124.).rgb;
      vec3 cliff=mix(front,side,n.x/(.001+n.x+n.z));
-     float turf=smoothstep(.41,.76,n.y+.11*side.g);
-     vec3 col=mix(cliff,top,turf);
-     col*=.81+texture2D(map,vMapUv*3.41).g*.66;
-     col=mix(col,vec3(.88,.93,1.),smoothstep(snow-85.,snow+67.,pos.y+140.*(n.y+side.r-.61)));
+     float turf=smoothstep(.36,.78,n.y+.22*side.g);
+     float grain=texture2D(map,vMapUv*3.41).g;
+     vec3 col;
+     if(desert>.5){
+       col=stratum(pos,mix(cliff,top*vec3(1.32,1.26,1.06),turf))*(.89+grain*1.4);
+     }else{
+       float clump=sin(pos.x*.038+pos.z*.031+grain*2.)+cos(pos.z*.077+side.r*2.);
+       vec3 grass=top*mix(vec3(.46,1.19,.82),vec3(1.48,1.62,.72),smoothstep(-1.,1.,clump));
+       float moss=smoothstep(.014,.091,cliff.g-cliff.r+.022*clump)*smoothstep(.18,.51,n.y);
+       cliff*=mix(vec3(.67,.83,1.08),vec3(.65,1.75,.58),moss);
+       col=mix(cliff,grass,turf)*(.76+grain*1.42);
+       float line=pos.y+173.*(n.y-.65)+136.*(side.g+front.g-.28)+clump*13.;
+       float ice=smoothstep(snow-48.,snow+28.,line);
+       vec3 frost=mix(vec3(.4,.56,.74),vec3(.95,.98,1.),clamp(n.y+cliff.g,0.,1.));
+       col=mix(col,frost*(.75+grain),ice);
+     }
      diffuseColor.rgb*=col;
+     ${bay?`
+       float flow=0.;
+       ${cascades.map(row=>'flow+=spillway(pos,'+row.map(v=>v.toFixed(1)).join(',')+');').join('\n')}
+       vec2 sprayUV=vec2((pos.z-6.*sin(pos.x*.051))*.059,pos.y*.008+.36*clock);
+       float spray=texture2D(whitewater,sprayUV).g;
+       float ribbon=texture2D(whitewater,sprayUV*vec2(.79,.27)).g;
+       float mask=clamp(flow*(.62+1.13*ribbon),0.,1.);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.69,.84)*(.68+spray),mask);
+       totalEmissiveRadiance+=vec3(.29,.47,.54)*mask*(.65+spray);
+     `:''}
    `)
  }
  mesh(scene,surface,mat)
@@ -118,11 +149,12 @@ function terrain(scene,site,ground,rock,rng){
  for(let j=0;j<=NZ;j++)for(let i=0;i<=8;i++){
    const d=j*7-716,[x,w]=river(site,d)
    stream.attributes.position.setXYZ(j*9+i,x+(w+7)*(i/4-1),-2,-d)
-   stream.attributes.uv.setXY(j*9+i,i/8*(bay?1:1.6),d/(bay?156:71))
+   stream.attributes.uv.setXY(j*9+i,(i/4-1)*(1+7/w),d)
  }
  return stream
 }
 function vegetation(scene,site,rng,tree,rock){
+ const bay=site.id==='fjord'
  const matrix=new T.Object3D(),tint=new T.Color(),pine=tree?new T.InstancedMesh(new T.PlaneGeometry(.66,1),new T.MeshBasicMaterial({map:tree,alphaTest:.55,side:T.DoubleSide}),38000):null
  const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({map:rock}),2200)
  let p=0,k=0
@@ -130,7 +162,8 @@ function vegetation(scene,site,rng,tree,rock){
   const d0=rng()*(site.length+770)-150,x0=axis(site,d0)+(rng()-.5)*722
   for(let i=0;i<54;i++){
     const d=d0+(rng()-.5)*147,x=x0+(rng()-.5)*125,h=terrainHeight(site,x,d)
-    if(h<1||h>site.height-10||Math.hypot(x,(site.length-d)*.47)<128)continue
+    if(h<1||h>site.height*(bay?.75:.66)||Math.hypot(x,(site.length-d)*.47)<128)continue
+    if(bay&&cascades.some(([at,side,top,base,w])=>side*x>60&&abs(d-at)<w*1.65&&h<top&&h>base-7))continue
     if(abs(terrainHeight(site,x+3,d)-h)>4)continue
     const c=.24+rng()*.67
     if(pine&&p<pine.count&&rng()>.108){
@@ -139,7 +172,7 @@ function vegetation(scene,site,rng,tree,rock){
       matrix.rotation.set(0,rng()*PI,0)
       for(let l=0;l<2;l++){
         matrix.rotation.y+=PI/2;matrix.updateMatrix()
-        pine.setMatrixAt(p,matrix.matrix);pine.setColorAt(p++,tint.setRGB(c*.73,c*.94,c*1.09))
+        pine.setMatrixAt(p,matrix.matrix);pine.setColorAt(p++,tint.setRGB(c*(bay?.48:.88),c*1.28,c*(bay?1.69:.91)))
       }
     }else if(k<stones.count&&rng()<(tree?1:.16)){
       const w=2+rng()*6
@@ -176,16 +209,25 @@ export async function valley(scene,site){
   if(k!=='pine')tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping
   return tex
  }))
- const haze=red?0xe5ac91:bay?0xabc5d1:0xb9d6e8
- scene.fog=new T.FogExp2(haze,bay?.00113:.00087)
+ const haze=red?0xdc8a86:bay?0x7faaba:0x88afd2
+ scene.fog=new T.FogExp2(haze,bay?.00081:.00071)
  scene.add(new T.HemisphereLight(bay?0xdbeaff:0xfff9f3,0xb6c8e7,1.54))
  const sun=new T.DirectionalLight(red?0xffd19a:0xfff2d4,bay?1.9:2.46)
  sun.position.set(65,49,-38);scene.add(sun)
- const sky=skyDome(scene,vista,haze,bay)
- const stream=terrain(scene,site,ground,rock,rng)
- const riverMesh=mesh(scene,stream,new T.MeshBasicMaterial({map:water,color:bay?0x7db8d6:0x9be2ff,side:T.DoubleSide}))
- riverMesh.material.userData.sunWater=true;riverMesh.userData.level=-2
+ const sky=mountainSky(scene,site,vista)
+ const flowClock={value:0}
+ const stream=terrain(scene,site,ground,rock,rng,water,flowClock)
+ const riverMesh=mesh(scene,stream,currentMaterial(site,water,flowClock))
+ riverMesh.userData.level=-2
  vegetation(scene,site,rng,pine,rock)
+ if(red){
+   const spires=[]
+   for(let j=0;j<11;j++)for(let i=0;i<3;i++){
+     const d=345+194*j+i*41,x=axis(site,d)+(j%2?1:-1)*(327+24*sin(d))
+     spires.push([x,terrainHeight(site,x,d)-108,-d,27+7*cos(d),206+71*sin(i+j*2)])
+   }
+   pinnacles(scene,rock,spires)
+ }
  if(!red)settlement(scene,site,rng)
  for(const g of arches(site))bridge(scene,g,rock)
  finishField(scene,site)
@@ -214,7 +256,7 @@ export async function valley(scene,site){
  block(marker,aim,0,.456,0,.069,.26,.035)
  const vapour=[]
  for(let i=0;i<66;i++){
-  const mat=new T.SpriteMaterial({color:red?0xffccaa:0xe6f4ff,opacity:bay?.38:.25,transparent:true,depthWrite:false})
+  const mat=new T.SpriteMaterial({color:red?0xffccaa:0xe6f4ff,opacity:bay?.34:.18,transparent:true,depthWrite:false})
   mat.defines={USE_UV:1}
   mat.onBeforeCompile=shader=>{
     shader.uniforms.mistMap={value:water}
@@ -227,6 +269,12 @@ export async function valley(scene,site){
   const o=new T.Sprite(mat),d=rng()*site.length
   o.position.set((rng()<.5?1:-1)*(97+245*rng()),(site.height-d/3)*(.65+.77*rng()),-d)
   o.scale.set(215+rng()*240,44+rng()*74,1)
+  if(bay&&i<cascades.length){
+    const [at,side,,base]=cascades[i]
+    o.position.set(axis(site,at)+side*92,base+21,-at)
+    o.scale.set(142,84,1)
+    mat.opacity=.57
+  }
   scene.add(o);vapour.push([o,o.position.x])
  }
  return (s,camera,cam)=>{
@@ -241,7 +289,7 @@ export async function valley(scene,site){
    shade.opacity=.37*(1-smooth(5,54,s.y))
    shadow.position.set(s.x-s.y*.18,.235,s.z+s.y*.12)
    shadow.scale.set(4+s.y*.026,1.28+s.y*.041,1)
-   sky.position.copy(camera.position);water.offset.y=s.t*.019
+   sky.position.copy(camera.position);flowClock.value=s.t
    for(const [o,x] of vapour)o.position.x=x+13*sin(.15*s.t+x)
    for(let i=0;i<rings.length;i++){
     const {center,rim,glow,white}=rings[i],ahead=site.gates[i].d+s.z

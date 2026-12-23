@@ -2,9 +2,10 @@
 import {build} from 'esbuild'
 import {writeFile,mkdir,cp} from 'node:fs/promises'
 const base='./src'
+const scenery=process.argv.includes('--scenery')
 const root='.build/LightTest.app/Contents/Resources/Game'
 await mkdir(root,{recursive:true})
-for(const path of ['before','after'])await mkdir('production/lighting/'+path,{recursive:true})
+for(const path of ['before','after'])await mkdir((scenery?'.build/scenery/':'production/lighting/')+path,{recursive:true})
 await cp('./public',root,{recursive:true})
 await writeFile(root+'/index.html','<body style="margin:0;background:#000"><canvas></canvas><script>window.onerror=(m,u,l,c,e)=>{window.fail=m+" line "+l+" "+e?.stack}</script><script src="review.js" defer></script></body>')
 await build({define:{'process.argv':'[]'},bundle:true,format:'iife',target:'safari16',outfile:root+'/review.js',stdin:{resolveDir:process.cwd(),contents:`
@@ -14,6 +15,7 @@ import {sites,jump,advance} from '${base}/physics.js'
 import {zones,drop,descend} from '${base}/skydive/drop.js'
 import {streets,run,runStep} from '${base}/parkour/run.js'
 import {controls} from './tools/fly-course.mjs'
+import {inputs} from './tools/parkour-driver.mjs'
 const errors=[]
 console.error=(...msg)=>errors.push(msg.join(' '))
 let world
@@ -24,6 +26,12 @@ const shots=[
  ['craft',2,0,0],['sea',2,0,4],['alpine',2,1,1.6],['dune',2,2,2.5],
  ['port',3,0,1],['crane',3,1,1],['night',3,2,1],
  ['low',0,0,0,0,0],['high',0,0,0,0,2]]
+if(${scenery})shots.push(
+ ['torrent',1,1,2],['spray',1,1,3.4,1],['gorge',1,2,3.5],['azure',2,0,1.5],['reef',2,0,8,2],
+ ['isle',2,0,15],['lake',2,1,5],['ice',2,1,6,2],['sands',2,2,5],['wind',2,2,7,2],
+ ['marina',3,0,6],['freight',3,1,8],['neon',3,2,6],['tower',3,2,16,1],
+ ['sunset',3,0,47],['works',3,1,43],['downtown',3,2,68],
+ ['beach',2,0,26],['meadow',2,1,33],['oasis',2,2,40])
 window.shots=shots.map(s=>s[0])
 window.capture=async (i,bench,before)=>{
  const [name,k,loc,t,cam=0,q=1]=shots[i]
@@ -43,7 +51,7 @@ window.capture=async (i,bench,before)=>{
    if(k===0){if(s.n%18===0)control=controls(s);flyStep(s,...control)}
    if(k===1)advance(s,0,false)
    if(k===2)descend(s,0,0,0)
-   if(k===3)runStep(s,0,false,false,true)
+   if(k===3)runStep(s,...(${scenery}?inputs(s):[0,false,false,true]))
  }
  const draw=()=>world.draw(s,cam,s.t||1.3,0,true,0)
  draw()

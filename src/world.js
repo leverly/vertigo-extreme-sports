@@ -1,3 +1,4 @@
+import {buildMoto} from './moto/course.js'
 import {daylight} from './sunlight.js'
 import * as T from 'three'
 import {skydiveScene} from './skydive/diver.js'
@@ -69,6 +70,7 @@ export class World{
        if(o.material){
          resources.add(o.material)
          if(o.material.map)resources.add(o.material.map)
+         if(o.material.userData.detailMap)resources.add(o.material.userData.detailMap)
          if(o.material.uniforms?.tex)resources.add(o.material.uniforms.tex.value)
        }
      })
@@ -77,9 +79,9 @@ export class World{
    this.scene=new T.Scene()
    this.renderer.shadowMap.enabled=!!site.park
    this.camera.near=site.sky?.18:.035
-   if(site.sky){
-     this.camera.far=12500
-     this.tick=await skydiveScene(this.scene,site)
+   if(site.moto||site.sky){
+     this.camera.far=site.moto?1700:12500
+     this.tick=site.moto?await buildMoto(this.scene,site,prefs.quality):await skydiveScene(this.scene,site)
      this.human=this.rope=null
      this.lightScene(site)
      return
@@ -109,21 +111,22 @@ export class World{
    this.lighting=daylight(this.scene,this.renderer,site,this.lightQuality)
    this.site=site
  }
- draw(s,cam,time,charge,motion,orbit){
+ draw(s,cam,time,charge,motion,orbit,shutter){
    this.lighting.update(s)
-   if(s.site.sky){
-     this.tick(s,this.camera,cam,time,motion,orbit)
+   if(s.site.moto||s.site.sky){
+     this.tick(s,this.camera,cam,time,motion,orbit,shutter)
+     if(s.site.moto)this.lighting.reflect(this.camera)
      this.renderer.render(this.scene,this.camera)
      return
    }
    if(s.site.park)return this.tick(s,this.camera,cam,time,motion,orbit)
    if(s.site.wing)return flightView(this,s,cam,time,motion,orbit)
    const camera=this.camera,{x,y,z,t,speed,roll}=s
-   const foot=this.human.pose(s,charge,time)
+   const foot=this.human.pose(s,charge,t||time,motion)
    this.rope(foot,s)
    this.human.root.visible=cam!==1
    const dive=smooth(.16,2.4,t),stretch=smooth(s.length*.54,s.length,-y),rush=clamp(speed/129)
-   const amp=motion?1:0,sway=Math.sin(time*.83)*amp
+   const amp=motion?1:0,sway=Math.sin((t||time)*.83)*amp
    if(cam===0){
     // Sweep sideways as the cord pulls taut, before the feet pass above the head.
     const swing=smooth(.05,1.26,t),pull=smooth(s.length*.29,s.length*1.04,-y)
@@ -131,7 +134,7 @@ export class World{
     const dist=3.21+1.17*dive+.25*stretch
     const elev=.3+(.62*rush+.11*dive)*(.72+.28*amp)*(1-pull)-.34*pull-.42*roll*swing-.19*s.tuck
     const dx=Math.sin(az)*Math.cos(elev)*dist,dz=Math.cos(az)*Math.cos(elev)*dist
-    camera.position.set(x+dx+.039*sway,y+Math.sin(elev)*dist+.019*amp*Math.sin(time*1.47),z+dz)
+    camera.position.set(x+dx+.039*sway,y+Math.sin(elev)*dist+.019*amp*Math.sin((t||time)*1.47),z+dz)
     camera.lookAt(x,y+.02+(1-dive)*.083,z)
     camera.rotateZ(roll*-.068*amp)
     camera.fov=57+12*rush*amp
@@ -160,7 +163,7 @@ import {pilot,slipstream} from './pilot.js'
 function flightView(world,s,cam,time,motion,orbit){
  const {human,camera}=world,{x,y,z,t,roll,opening:f}=s
  const clock=t||time
- human.pose(s,clock,cam===1)
+ human.pose(s,clock,cam===1,motion)
  world.trails(s,motion&&cam!==1)
  const turn=orbit-s.yaw*.6,amp=motion?1:0
  const breath=.016*amp*Math.sin(clock*2.5)

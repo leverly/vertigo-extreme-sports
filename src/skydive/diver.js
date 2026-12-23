@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {athlete,parachutePack} from '../athlete.js'
 import {parachute,holdToggles} from '../pilot.js'
+import {harness} from '../air-motion.js'
 import {lerp,smooth} from '../physics.js'
 import {helicopter} from './helicopter.js'
 import {landscape} from './landscape.js'
@@ -13,38 +14,43 @@ export function jumper(scene){
  return (s,clock,first,motion=true)=>{
    const {t,opening:f,roll,pitch,spin,flare}=s
    const fall=smooth(.06,1.54,t),belly=fall*(1-f),bank=-roll*(.38-.19*f)
+   const {swing,lateral,kick,pull,landing,search,brake}=harness(s,motion)
    const skid=1-smooth(0,.25,t),breathe=sin(clock*2.24)*motion
    const tuck=(1-cos(spin))*.5
+   const arch=belly*(.16*pitch+.065*motion*sin(2.63*t))
+   const initiate=s.trick?smooth(0,.23,t-s.trick)*smooth(.81,.26,t-s.trick)*s.dir:0
+   const bankArm=belly*(.34*roll+.68*initiate)
+   const step=smooth(0,.22,t)*(1-smooth(.22,1.04,t))
    const crouch=(1-fall)*(.22+.19*sin(PI*fall))
-   const lean=belly*(-PI/2+.092-pitch*.28)+.125*f-.02*flare
+   const lean=belly*(-PI/2+.092-pitch*.28)+.125*f-.02*flare+swing
    const settle=f*smooth(2.4,0,s.y)
    const lift=skid*(.019*motion*sin(clock*2.69)-.85*(1-cos(crouch)))
    root.position.set(s.x,s.y+.957-.69*belly+lift-.061*settle,s.z-.049*(1-fall))
-   root.rotation.set(lean,-s.yaw,bank+skid*.009*motion*sin(clock*1.87),'YZX')
+   root.rotation.set(lean,-s.yaw,bank+lateral+skid*.009*motion*sin(clock*1.87),'YZX')
    root.rotateY(spin)
-   body.rotation.set(-crouch+.165*belly+.018*breathe*(1-fall)-.085*f-.16*settle,
-     -.135*skid+.062*belly*sin(t*2.1),.037*skid-.046*roll)
-   head.rotation.set(-.154+.754*belly-.24*tuck-.113*settle+.045*breathe,
-     (.235+.21*sin(clock*1.37)*motion)*skid-.235*roll+.053*belly*sin(1.83*t),-.087*roll)
+   body.rotation.set(-crouch+.165*belly+.018*breathe*(1-fall)-.085*f-.16*settle-.121*pull-arch,
+     -.135*skid+.085*belly*sin(t*2.1)-.18*initiate,.037*skid-.115*roll-.19*lateral)
+   head.rotation.set(-.154+.754*belly-.24*tuck-.113*settle+.045*breathe+.64*arch-.085*landing,
+     (.235+.21*sin(clock*1.37)*motion)*skid-.31*roll+.092*belly*sin(1.83*t)+search-.23*initiate,-.087*roll)
    head.position.z=.021*belly-.009
    back.scale.z=1-.48*f
    for(const {hip,knee,boot,side} of legs){
-     hip.rotation.z=side*(.071+.254*belly-.148*tuck+.024*skid)
+     hip.rotation.z=side*(.071+.254*belly-.148*tuck+.024*skid)+.117*bankArm-.41*lateral
      hip.rotation.x=crouch+belly*(-.09+pitch*.13+side*(.081*sin(t*3.34)+.064))+.33*tuck+
-        f*(.55+.089*side-.11*flare)-.073*settle
-     knee.rotation.x=-2*crouch-belly*(.84+side*.139*cos(t*3.6)-pitch*.22)-.36*tuck-f*(.81-.26*flare)-.185*settle
-     boot.rotation.set(crouch-.36*belly+.085*f+.246*settle,-side*(.114+.102*belly),0)
+        f*(.55+.089*side-.11*flare)-.073*settle+kick+.31*step*side+.19*bankArm*side+landing*(.17*side-.075)
+     knee.rotation.x=-2*crouch-belly*(.84+side*.139*cos(t*3.6)-pitch*.22)-.36*tuck-f*(.81-.26*flare)-.185*settle-.7*kick-.31*step*(1-side*.53)-.16*bankArm*side
+     boot.rotation.set(crouch-.36*belly+.085*f+.246*settle+.18*kick,-side*(.114+.102*belly),-.166*bankArm)
    }
    for(const limb of arms){
      const {arm,elbow,side}=limb
      const reach=smooth(0,.82,t)
      const span=.193+1.12*reach+.26*fall+belly*(.086*sin(3.31*t+side)+side*.18*roll)
-     arm.rotation.set(-.087+.15*side*(1-reach)-.182*belly+.14*tuck,0,side*(span-.79*tuck),'ZXY')
-     elbow.rotation.set(.42+.12*side*(1-reach)-.586*belly+.48*tuck,0,
+     arm.rotation.set(-.087+.15*side*(1-reach)-.182*belly+.69*arch-.27*bankArm*side+.14*tuck,0,side*(span-.79*tuck-.55*bankArm*side),'ZXY')
+     elbow.rotation.set(.42+.12*side*(1-reach)-.586*belly+.48*tuck+.29*bankArm*side,0,
        side*(-.101+.148*reach+.91*belly+.074*sin(2.67*t+side)*belly-.45*tuck),'ZXY')
-     holdToggles(limb,f,roll,flare)
+     holdToggles(limb,f,roll,brake)
    }
-   rig(f,s.yaw,bank*.85,flare,first)
+   rig(f,s.yaw,bank*.85,brake,first)
    root.visible=!first
    return head
  }

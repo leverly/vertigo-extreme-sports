@@ -1,3 +1,5 @@
+import {mountainSky,currentMaterial,sandstoneGLSL,pinnacles} from './highlands.js'
+import {seabirds} from './seabirds.js'
 import * as T from 'three'
 import {clamp,smooth,lerp,halfWidth} from './physics.js'
 import {group,block,rod} from './athlete.js'
@@ -48,9 +50,9 @@ function platform(scene){
 }
 export async function environment(scene,site){
  const red=site.id==='red',falls=site.id==='falls',h=site.height,r=seeded(site.seed)
- const skyColor=red?0xdca182:falls?0xa9c8d6:0x9fbacb
+ const skyColor=red?0xc57b86:falls?0x73adc3:0x7398b4
  scene.background=new T.Color(skyColor)
- scene.fog=new T.FogExp2(skyColor,falls?.00325:.00235)
+ scene.fog=new T.FogExp2(skyColor,falls?.00253:red?.0017:.00199)
  scene.add(new T.HemisphereLight(falls?0xd1e6ff:0xfff7ed,0x778ca6,falls?1.85:1.45))
  const sun=new T.DirectionalLight(falls?0xfff8ea:0xffddae,falls?1.2:2.38)
  sun.position.set(100,82,-70);scene.add(sun)
@@ -63,23 +65,11 @@ export async function environment(scene,site){
    if(key!=='pine')t.wrapS=t.wrapT=T.MirroredRepeatWrapping
    return t
  }))
- const sky=mesh(scene,new T.SphereGeometry(1300,80,60),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{tex:{value:vista},mist:{value:new T.Color(skyColor)},cloud:{value:falls?.53:.02}},
-  vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 dir; uniform sampler2D tex;uniform vec3 mist; uniform float cloud;
-  void main(){vec3 d=normalize(dir);float x=atan(d.x,-d.z)/3.14159265;
-   vec2 uv=vec2(.61+x,clamp(.498+asin(d.y)*.82,.002,.998));
-   vec3 a=texture2D(tex,uv).rgb;
-   a=mix(a,mist,max(cloud,1.-smoothstep(-.095,.046,d.y)));
-   gl_FragColor=vec4(a,1.);
-   #include <colorspace_fragment>
-  }`
- }))
- sky.renderOrder=-3
+ const sky=mountainSky(scene,site,vista)
  platform(scene)
  const center=z=>(sin(z*.022)*30+sin(z*.011)*43+sin(z*.052)*7)*smooth(20,180,abs(z))
  const width=z=>halfWidth(site,z)
- const cascades=falls?[[-1,-94,18,77],[1,-125,22,69],[-1,-215,29,89],[1,89,17,75]]:[]
+ const cascades=falls?[[-1,-94,18,77],[1,-125,22,69],[-1,-215,29,89],[1,89,17,75],[1,-54,9,73],[-1,52,13,68]]:[]
  function lip(side,z){return center(z)+side*(width(z)+10)}
  function wall(z,u,side){
    const b=side*2+site.seed,top=h*(.93+.13*cos(.024*z+b)+.04*sin(z*.065+b)+.23*sin(z*.011+side)) + 8
@@ -91,14 +81,40 @@ export async function environment(scene,site){
    let wx=center(z)+side*x,wy=y
    for(const [s,cz,w,ht] of cascades)if(s===side){
     const f=1-smooth(.54*w,w+24,abs(z-cz))
-    const edge=10*smooth(.04,.21,u)+12*smooth(.06,.32,u)-12*smooth(.55,.83,u)+142*smooth(.85,1.23,u)
+    const edge=10*smooth(.04,.21,u)+10*smooth(.06,.32,u)-12*smooth(.49,.76,u)+142*smooth(.89,1.23,u)
     wx=lerp(wx,lip(s,cz)+side*(edge-10+rough*.18),f)
-    wy=lerp(wy,-h+Math.min(1,u/.84)*ht+138*Math.max(0,u-.84)+sin(z*2)*.65,f)
+    wy=lerp(wy,-h+Math.min(1,u/.84)*ht+138*Math.max(0,u-.88)+sin(z*2)*.65,f)
    }
    return [wx,wy,z]
  }
+ const flock=seabirds(scene,[[-18,-17,-112,17,5],[18,-.51*h,87,18,3]])
+ if(red){
+   const outcrops=[]
+   for(const [z,side] of [[-181,-1],[-246,1],[-353,1],[146,-1],[212,1]]){
+     for(const [offset,rise,size] of [[0,94,19],[24,65,15],[-19,74,11]]){
+       const [x,y,d]=wall(z+offset,1.015,side)
+       outcrops.push([x,y-37,d,size,rise])
+     }
+   }
+   pinnacles(scene,stone,outcrops)
+ }
  const trees=[],rocks=[]
  const rocky=new T.MeshLambertMaterial({map:stone,vertexColors:true,side:T.DoubleSide})
+ rocky.onBeforeCompile=shader=>{
+   shader.uniforms.arid={value:+red}
+   shader.vertexShader='varying vec3 faceP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfaceP=position;')
+   shader.fragmentShader=sandstoneGLSL+'varying vec3 faceP; uniform float arid;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     vec3 rock=texture2D(map,vMapUv).rgb;
+     vec3 seam=texture2D(map,vMapUv*2.19+.11*rock.rg).rgb;
+     if(arid>.5){
+       diffuseColor.rgb*=stratum(faceP,rock)*(.83+seam.r*.68);
+     }else{
+       float moss=smoothstep(.006,.068,rock.g-rock.r+.4*(seam.g-seam.r));
+       vec3 stone=rock*mix(vec3(.76,.91,1.13),vec3(.56,1.83,.54),moss);
+       diffuseColor.rgb*=stone*(.66+seam.g*1.8);
+     }
+   `)
+ }
  for(let side of [-1,1]){
   const count=490,n=76
   const pos=[],uv=[],idx=[],color=[]
@@ -108,9 +124,9 @@ export async function environment(scene,site){
    for(let i=0;i<=n;i++){
      const u=(i/n)*1.36-.04, [x,y]=wall(z,u,side),k=j*(n+1)+i
      pos.push(x+(r()-.5)*1.85,y+(r()-.5)*2.05,z)
-     const light=(.28+.65*smooth(.1,.89,u)+.12*sin(z*.044+u*7+side))*(side===1?.59:1)*(.77+r()*.32)
+     const light=(.46+.63*smooth(.1,.89,u)+.12*sin(z*.044+u*7+side))*(side===1?.76:1)*(.77+r()*.32)
      const green=red?0:(.6+.28*sin(z*.09+u*17))*Math.max(smooth(.65,1,u),1-smooth(.1,.29,u))
-     color.push(light*(1-green*.9),light*(1-green*.7),light*(1-green*.94))
+     color.push(light*(1-green*.81),light*(1-green*.33),light*(1-green*.82))
      uv.push(z/(red?119:67)+.06*sin(y*.045),y/(red?104:76)+sin(z*.023)*.06)
      if(i&&j)idx.push(k,k-1,k-n-2,k,k-n-2,k-n-1)
    }
@@ -137,8 +153,10 @@ export async function environment(scene,site){
    const [x,y,z,w]=trees[i]
    obj.position.set(x,y+w*.5,z);obj.scale.setScalar(w);obj.rotation.set(0,r()*PI,0)
    const c=(.15+.85*r())*(.73+.25*sin(z*.13+.1*y))
+   const amber=!falls&&sin(.042*z+.038*x)+cos(.097*z-.061*y)+.34*sin(i*3)>1.06
+   const crown=amber?[c*3.7,c*.94,c*.22]:falls?[c*.58,c*1.41,c*1.37]:[c*.78,c*1.29,c*1.08]
    for(let j=0;j<2;j++){
-    obj.rotation.y+=PI*.5;obj.updateMatrix();forest.setMatrixAt(i*2+j,obj.matrix);forest.setColorAt(i*2+j,tint.setRGB(c*.82,c,c*1.06))
+    obj.rotation.y+=PI*.5;obj.updateMatrix();forest.setMatrixAt(i*2+j,obj.matrix);forest.setColorAt(i*2+j,tint.setRGB(...crown))
    }
   }
   scene.add(forest)
@@ -150,33 +168,16 @@ export async function environment(scene,site){
  })
  scene.add(boulders)
  const waterClock={value:0}
- const riverMat=new T.MeshBasicMaterial({map:water,vertexColors:true,side:T.DoubleSide})
- riverMat.onBeforeCompile=shader=>{
-   shader.uniforms.clock=waterClock;shader.fragmentShader='uniform float clock;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-    vec2 uv=vMapUv;
-    vec3 m=texture2D(map,uv*2.54+vec2(.0,clock*.04)).rgb;
-    vec3 base=texture2D(map,uv+vec2(m.g*.047,clock*.029)).rgb;
-    float froth=smoothstep(.48,.63,abs(uv.x-.5)+m.r*.2);
-    float shine=pow(max(.0,1.-abs(uv.x-.36)),5.)*.32;
-    diffuseColor.rgb*=base*1.08+m*.32+smoothstep(.31,.89,m.g)*(.34+froth+shine)+shine*m.g;`)
- }
+ const riverMat=currentMaterial(site,water,waterClock)
  const waterGeo=new T.PlaneGeometry(1,1,32,320)
  for(let j=0;j<=320;j++){
    const z=(j/320-.5)*1520
    for(let i=0;i<=32;i++){
     const u=(i/32-.5)*2,k=j*33+i
     waterGeo.attributes.position.setXYZ(k,center(z)+(width(z)+12)*u,-h,z)
-    waterGeo.attributes.uv.setXY(k,.5+u*.83,z/51)
+    waterGeo.attributes.uv.setXY(k,u*(1+12/width(z)),z)
    }
  }
- const colors=[]
- for(let i=0;i<waterGeo.attributes.uv.count;i++){
-   const u=waterGeo.attributes.uv.getX(i)-.5,z=waterGeo.attributes.uv.getY(i)
-   const f=.61+.16*sin(z*2+u*3)+.16*cos(z*4)+.22*smooth(.33,.56,abs(u))
-   colors.push(f*.84,f*.92,f*(red?.68:1.05))
- }
- waterGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- riverMat.userData.sunWater=true
  mesh(scene,waterGeo,riverMat).userData.level=-h
  const mist=[]
  function plume(x,y,z,w,h,alpha,col){
@@ -200,27 +201,30 @@ export async function environment(scene,site){
    for(let j=0;j<=96;j++)for(let i=0;i<=48;i++){
      const x=i/48-.5,u=1-j/96,k=j*49+i
      const spread=1+pow(1-u,3)*.85
-     const bend=16*pow(1-u,.56)+2-13*smooth(.96,1,u)
-     g.attributes.position.setXYZ(k,fx+side*(-bend+sin(i*2.6+u*3)*.69),-h+(ht+1.5)*u,z+x*w*spread)
+     const bend=14*pow(1-u,.52)+3-18*smooth(.95,1,u)
+     const split=sin(i*.67+z)+.44*cos(i*2.3)
+     g.attributes.position.setXYZ(k,fx+side*(-bend+split*(.65+2*(1-u))),-h+(ht+1.2)*u+split*.45,z+x*w*spread)
    }
-   const m=new T.MeshBasicMaterial({color:0xb5d3e7,side:T.DoubleSide,transparent:true,depthWrite:false})
+   const m=new T.MeshBasicMaterial({color:0xc6ecf6,side:T.DoubleSide,transparent:true,depthWrite:false})
    m.onBeforeCompile=shader=>{
      shader.uniforms.clock=waterClock;shader.uniforms.detail={value:water}
      shader.vertexShader='varying vec2 v;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nv=uv;')
      shader.fragmentShader='varying vec2 v;uniform sampler2D detail;uniform float clock;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
        float d=1.-sqrt(1.02-v.y)+clock*.28;
-       vec3 foam=texture2D(detail,vec2(v.x*1.32,d)).rgb;
-       float streak=sin(v.x*115.+foam.g*4.)*.12+cos(v.x*57.+d*4.)*.09;
-       diffuseColor.rgb*=.69+foam.g*.85+streak;
-       diffuseColor.a=(.65+streak+foam.r)*(1.-smoothstep(.29,.51,abs(v.x-.5)))*smoothstep(.0,.15,v.y);
+       vec3 foam=texture2D(detail,vec2(v.x*2.37,d*.54)).rgb;
+       float spray=texture2D(detail,vec2(v.x*1.05,d*2.)).g;
+       float streak=sin(v.x*132.+foam.g*3.)*.14+cos(v.x*43.+spray)*.22+foam.g*.9;
+       float veil=smoothstep(.01,.42,streak+.12);
+       diffuseColor.rgb*=.47+spray*.69+streak*.68;
+       diffuseColor.a=(.36+.57*veil+.07*spray)*(1.-smoothstep(.27,.5,abs(v.x-.5)))*smoothstep(.0,.15,v.y);
      `)
    }
    mesh(scene,g,m)
-   for(let i=0;i<14;i++)plume(fx-side*(16+6*r()),-h+ht*.42*r(),z+(r()-.5)*w*1.8,35+r()*25,26+r()*14,.45,0xe6f5ff)
+   for(let i=0;i<14;i++)plume(fx-side*(16+6*r()),-h+ht*.42*r(),z+(r()-.5)*w*1.8,35+r()*25,26+r()*14,.34,0xe6f5ff)
  }
  for(let i=0;i<34;i++){
    const z=(r()-.59)*730
-   plume(center(z)+(r()-.5)*115,h*(r()*.64-.79),z,86+r()*123,23+r()*49,falls?.25:.122,red?0xffd39f:0xe1ecf1)
+   plume(center(z)+(r()-.5)*115,h*(r()*.64-.79),z,86+r()*123,23+r()*49,falls?.165:.096,red?0xffd39f:0xe1ecf1)
  }
  const seeds=[],dust=new T.BufferGeometry()
  for(let i=0;i<950;i++)seeds.push((r()-.5)*49,-h*r(),(r()-.5)*52)
@@ -228,6 +232,7 @@ export async function environment(scene,site){
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.026,opacity:.57,transparent:true,depthWrite:false,color:0xfff3d9}))
  scene.add(flecks)
  return (t,camera)=>{
+   flock(t)
    for(const [o,x,y,p] of mist){
      o.position.x=x+4*sin(.19*t+p);o.position.y=y+1.7*cos(.22*t+p)
    }

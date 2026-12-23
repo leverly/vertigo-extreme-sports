@@ -44,15 +44,16 @@ export const waterGLSL=`
  // Two differently scaled trains of ripples move across the reflection.
  vec2 st=worldP.xz/waveSize;
  float r1=texture2D(map,st+vec2(.017,.051)*sunTime).g;
- float r2=texture2D(map,vec2(-st.y,st.x)*1.82+vec2(.038,-.024)*sunTime).g;
+ float r2=texture2D(map,mat2(.65,1.69,-1.69,.65)*st+vec2(.038,-.024)*sunTime).g;
  float wave=r1-r2;
  // Capillary waves break up the glint path. Fade the high frequencies
  // with screen footprint so they do not crawl at high altitude.
  float detail=1.-smoothstep(.005,.042,length(fwidth(st)));
  vec2 ripple=texture2D(map,st*4.3+vec2(.09,-.11)*sunTime).rg;
  wave+=(ripple.g-ripple.r-.14)*.48*detail;
- vec3 waterN=normalize(vec3(wave*.81+.042*detail*sin(st.y*61.+sunTime*2.),1.,
-    (r1+r2-.39)*.51+.048*detail*sin(st.x*67.+sunTime)));
+ vec2 micro=sin(st.yx*vec2(47.,61.)+vec2(1.7,1.2)*sunTime+ripple*17.);
+ vec3 waterN=normalize(vec3(wave*.74+.036*detail*micro.x,1.,
+    (r1+r2-.39)*.46+.044*detail*micro.y));
  vec3 eye=normalize(cameraPosition-worldP);
  float facing=clamp(dot(eye,waterN),0.,1.);
  vec3 refl=reflect(-eye,waterN);
@@ -62,12 +63,12 @@ export const waterGLSL=`
    vec2 mirrorUV=projected.xy/projected.w*.5+.5+waterN.xz*vec2(.073,.12);
    reflected=texture2D(mirrorTex,clamp(mirrorUV,vec2(.002),vec2(.998))).rgb;
  #endif
- float fresnel=.24+.57*pow(1.-facing,3.);
+ float fresnel=.095+.67*pow(1.-facing,3.);
  vec3 halfAngle=normalize(eye+toSun);
  float align=max(dot(halfAngle,waterN),0.);
  float spark=pow(align,315.)*5.7+pow(align,29.)*.33;
  float sunlight=directSun(worldP,vec3(0.,1.,0.));
- vec3 body=outgoingLight*mix(vec3(.42,.56,.65),vec3(1.24,1.14,1.),sunlight);
+ vec3 body=outgoingLight*mix(vec3(.42,.66,.73),vec3(1.24,1.14,1.),sunlight);
  float skyGlint=pow(max(0.,dot(refl,toSun)),8.)*max(0.,ripple.g-.12)*.75;
  outgoingLight=mix(body,reflected*1.28,fresnel)+sunTint*(sunlight*spark+skyGlint);
 `
