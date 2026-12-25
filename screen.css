@@ -169,12 +169,6 @@ h2{font-size:36rem;letter-spacing:1.5rem;font-weight:800;line-height:1.35;transf
 #sheet:has(#profile) h2{margin-bottom:12rem}
 #sheet:has(#profile) .actions{margin-top:20rem}
 
-/* The discipline picker is shared by both games. */
-.sports{position:absolute;left:50%;transform:translateX(-50%) skewX(-10deg);display:flex;gap:2rem;padding:4rem;border-radius:6rem;background:#091423a8;border:1px solid #ffffff3b;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
-.sports button{padding:11rem 22rem;letter-spacing:1.2rem;white-space:nowrap;font-weight:700;font-size:16rem;color:#f6f7f8;border-radius:3rem}
-.sports button:hover{background:#ffffff21}
-.sports [aria-pressed=true],.sports [aria-pressed=true]:hover{background:linear-gradient(115deg,#ff6a22,#fa4815);color:white;box-shadow:0 0 16rem #ff572333}
-.sports i{font-size:21rem;transform:skewX(10deg)}
 .wing .site:before{background-size:298% auto;background-position:32% 38%}
 .wing #backdrop img{object-position:66% 43%}
 .wing #track,.wing #ruler+i{display:none}
@@ -206,9 +200,6 @@ h2{font-size:36rem;letter-spacing:1.5rem;font-weight:800;line-height:1.35;transf
 .wing #airControls {bottom:3.6%}
 .wing #tele strong,.wing #alt strong{font-variant-numeric:tabular-nums}
 
-#home .sports{left:48%;max-width:51vw}
-#home .sports button{padding:11rem 15rem;letter-spacing:.55rem;gap:8rem}
-#home .sports [data-id="3"]{order:5}
 #cityCovers,#cityCovers img{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #cityCovers img{opacity:0;object-fit:cover;object-position:67% 43%;transition:opacity .45s}
 .park #cityCovers img.shown{opacity:1}
@@ -288,12 +279,8 @@ body:not(.sky) #spinCommands,body:not(.sky) #skyMap{display:none}
 #skyMap.aligned #landingRing{border-color:#6dffd3;background:#42ffb71e}
 #impactDot{width:10rem;background:white;box-shadow:0 1rem 5rem #000}
 #correction{font-size:13rem;margin-top:4rem}
-@media(max-width:1050px){#home .sports button{padding-inline:11rem}}
 
-#home .sports{left:47%;max-width:none}
-#home .sports button{padding:11rem 12rem;letter-spacing:.25rem;gap:6rem;font-size:15rem}
-#home .sports [data-id="4"]{order:6}
-@media(max-width:1050px){#home nav{gap:13rem}#home .sports button{padding-inline:8rem}}
+@media(max-width:1050px){#home nav{gap:13rem}}
 .moto .metrics{margin:21rem 0 27rem}
 .moto[data-mode=home] nav{padding:0 10rem;border-radius:6rem;background:#09142370;backdrop-filter:blur(10px)}
 body.moto #runInfo{display:flex}
@@ -332,15 +319,10 @@ body:not(.moto) #mx,.moto #tele,.moto #alt,.moto #track,.moto #toast,body:not([d
 .moto #sheet .total strong{font-size:68rem}
 .moto #sheet .results strong{font-size:26rem}
 
-/* Keep all six disciplines between the brand and window controls. */
-#home .sports [data-id="5"]{order:7}
 @media(min-width:831px),(orientation:landscape){
- #home .sports{position:static;transform:skewX(-9deg);margin-left:22rem}
- #home .sports button{padding-inline:9rem;gap:5rem;font-size:14.5rem}
  #home nav{gap:16rem}
 }
 @media(max-width:1060px) and (orientation:landscape){
- #home .sports button{padding-inline:6rem;gap:4rem}
  #home nav{gap:10rem}
 }
 .snow .metrics{margin:21rem 0 27rem}
@@ -393,13 +375,10 @@ body:not(.snow) #sb,.snow #tele,.snow #alt,.snow #track,.snow #toast,body:not([d
  #sbCue{white-space:normal;max-width:94vw}
 }
 
-#home .sports [data-id="6"]{order:8}
 @media(min-width:831px),(orientation:landscape){
- #home .sports button{padding-inline:6rem;gap:4rem;font-size:14rem}
  #home nav{gap:13rem}
 }
 @media(max-width:1150px) and (orientation:landscape){
- #home .sports button{padding-inline:5rem}
  #home nav [data-action=history]{font-size:0;gap:0}
 }
 body.f1 #runInfo{display:flex;gap:8rem}
@@ -455,7 +434,6 @@ body:not(.f1) #gp,.f1 #tele,.f1 #alt,.f1 #track,.f1 #toast,body:not([data-mode=f
 .f1 #sheet .results strong{font-size:26rem}
 .f1[data-mode=replay] #gpDash,.f1[data-mode=replay] #gpMap{bottom:17%}
 @media(max-width:830px) and (orientation:portrait){
- #home .sports button{font-size:clamp(9px,2.5vw,14px)!important}
  .f1 #runInfo{margin-top:5rem}
  #gpCenter{top:13%}
  #gpScore{top:24%}
@@ -475,34 +453,13 @@ body:not(.f1) #gp,.f1 #tele,.f1 #alt,.f1 #track,.f1 #toast,body:not([data-mode=f
  #gpScore{top:18%}
  #gpHelp .controls{gap:5rem;padding-block:4rem}
 }
-/* Constrain the discipline picker when several expansions are installed. */
 @media(min-width:831px),(orientation:landscape){
- #home header .sports:has(button:nth-child(8)){
-  flex-wrap:wrap;min-width:0;justify-content:center;margin:0 18rem 0 32rem
- }
- #home header .sports:has(button:nth-child(8)) button{padding:7rem 8rem;font-size:14rem}
  #home header nav{flex-shrink:0}
  #home header .brand{flex-shrink:0}
 }
-@media(max-width:830px) and (orientation:portrait){
- #home header .sports:has(button:nth-child(9)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- #home header .sports:has(button:nth-child(9)) button{padding:5px 1px}
-}
 
-#home .sports [data-id="7"]{order:9}
 @media(min-width:831px),(orientation:landscape){
- #home .sports button{gap:4rem;padding-inline:7rem;letter-spacing:0}
- #home .sports i{font-size:18rem}
  #home nav{gap:12rem}
-}
-@media(max-width:1080px) and (orientation:landscape){
- #home .sports button{padding-inline:6rem}
- #home .sports button:not([aria-pressed=true]) i{display:none}
-}
-@media(max-width:830px) and (orientation:portrait){
- #home header .sports{display:grid;grid-template-columns:repeat(4,1fr)}
- #home header .sports button{flex-direction:row;padding:8px 1px;gap:4px}
- #home header .sports i{font-size:16px}
 }
 .surf #backdrop img{object-position:71% center}
 .surf .site:before{background-size:137% auto;background-position:83% 45%}
@@ -552,8 +509,6 @@ body:not(.f1) #gp,.f1 #tele,.f1 #alt,.f1 #track,.f1 #toast,body:not([data-mode=f
  .surf[data-mode=home] #shade{background:linear-gradient(0deg,#030c17e8,transparent 30%,transparent 70%,#08132199),linear-gradient(90deg,#05121bc7,transparent 89%)}
 }
 
-#home .sports [data-icon=kayak]{font-size:23rem}
-#home .sports [data-id="10"]{order:10}
 .kayak #backdrop img{object-position:66% 43%}
 body.kayak #runInfo{display:flex}
 .kayak .metrics{margin:21rem 0 27rem}
@@ -606,10 +561,6 @@ body:not(.kayak) #kayHud,.kayak #tele,.kayak #alt,.kayak #track,.kayak #toast,bo
  #kayHelp .controls button{min-width:31px}
  .kayak #runInfo{font-size:13rem;gap:7rem}
  .kayak #runInfo svg{width:62rem}
- #home header .sports:has(button:nth-child(9)):has([data-icon=kayak]){
-  position:absolute;top:calc(100% + 1.5vh);left:50%;width:100%;padding:3px;
-  transform:translateX(-50%) skewX(-5deg);grid-template-columns:repeat(4,minmax(0,1fr))
- }
  .kayak #home .intro{top:34%;width:90vw}
  .kayak #home h1{font-size:min(15vw,8.4vh)}
  .kayak #home .pick{width:90vw}
@@ -617,18 +568,6 @@ body:not(.kayak) #kayHud,.kayak #tele,.kayak #alt,.kayak #track,.kayak #toast,bo
  .kayak #home .metrics{margin-block:2.6vh}
 }
 
-/* Balance the two rows after adding the ocean events. */
-@media(min-width:831px),(orientation:landscape){
- #home header .sports:has(button:nth-child(10)) button{flex:0 1 16%;padding:7rem 3rem;white-space:nowrap}
- #home header .sports:has(button:nth-child(10)) i{display:none}
- #home header .sports:has(button:nth-child(10)) [aria-pressed=true] i{display:inline-flex;font-size:17rem}
-}
-@media(max-width:1080px) and (orientation:landscape){
- #home header .sports:has(button:nth-child(10)) [aria-pressed=true] i{display:none}
-}
-
-/* Give the four aerial disciplines contiguous places in the shared picker. */
-#home .sports [data-id="11"]{order:4}
 @media(min-width:831px),(orientation:landscape){
  .highwire #backdrop img{top:8vh;height:100%;-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
  .highwire #home header{top:max(25px,3.2vh)}
@@ -682,7 +621,6 @@ body:not(.highwire) #hw,.highwire #track,.highwire #tele,.highwire #alt,.highwir
  #hwHelp button:nth-of-type(n+3){margin:0}
 }
 
-#home .sports [data-id="9"]{order:11}
 body.jetski #runInfo{display:flex}
 .jetski .metrics{margin:21rem 0 27rem}
 .jetski .site:before{background-size:145% auto;background-position:84% 43%}
@@ -997,13 +935,102 @@ body[data-mode=home] :is(#backdrop,#cityCovers) img:not(.shown){
  body[data-mode=home] :is(#backdrop,#cityCovers) img.shown{transition:opacity .16s ease-out}
 }
 
+/* Shared home picker. Only the rails lean, keeping the lists and hit areas straight. */
+#home header{z-index:3}
+/* Keep the whole button below the Mac window's 24px drag region. */
+@media(min-width:831px) and (min-height:541px){
+ #home header{min-height:max(46px,56rem)}
+}
+.sports{
+ --inset:max(4px,5rem);--index:0;
+ position:absolute;left:50%;transform:translateX(-50%);
+ width:min(44vw,max(325px,465rem));padding:var(--inset);
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ isolation:isolate;white-space:nowrap
+}
+.sports:before,.sports:after{
+ content:"";position:absolute;pointer-events:none;transform:skewX(-9deg);z-index:-1
+}
+.sports:before{
+ inset:0;background:#071422cc;border:1px solid #ffffff40;border-radius:7rem;
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 3rem 16rem #0003
+}
+.sports:after{
+ inset:var(--inset) auto var(--inset) var(--inset);
+ width:calc((100% - var(--inset) * 2) / 3);
+ transform:translateX(calc(var(--index) * 100%)) skewX(-9deg);
+ transition:transform .21s cubic-bezier(.2,.8,.22,1);
+ border-radius:4rem;background:linear-gradient(115deg,#ff6a22,#fa4815);box-shadow:0 1rem 13rem #ff581d4d
+}
+.sportGroup{position:relative;--list-width:max(150px,176rem)}
+.sports button{font-size:max(14px,17rem);font-weight:700;border-radius:4rem;gap:max(7px,10rem)}
+.sports button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.sports button:hover{color:#fff}
+.sports i{font-size:1.29em}
+.category{width:100%;height:max(38px,46rem);letter-spacing:.12em}
+.category:after{
+ content:"";width:.38em;height:.38em;border:solid currentColor;border-width:0 .12em .12em 0;
+ transform:translateY(-18%) rotate(45deg);transition:transform .2s
+}
+.category[aria-expanded=true]:after{transform:translateY(18%) rotate(225deg)}
+.sportList{
+ position:absolute;top:calc(100% + var(--inset) + max(6px,9rem));left:50%;transform:translateX(-50%);
+ width:var(--list-width);padding:max(5px,6rem);border:1px solid #ffffff42;border-radius:max(7px,9rem);
+ background:linear-gradient(130deg,#132534f5,#07131cf5);box-shadow:0 12rem 32rem #01091359;
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ animation:dropSports .21s cubic-bezier(.18,.8,.24,1)
+}
+.sportList button{
+ justify-content:flex-start;width:100%;min-height:max(42px,50rem);padding:0 max(10px,13rem);
+ color:#e3ebef;font-weight:600;animation:dropItem .16s ease-out backwards
+}
+.sportList button:nth-child(2){animation-delay:22ms}
+.sportList button:nth-child(3){animation-delay:44ms}
+.sportList button:nth-child(4){animation-delay:66ms}
+.sportList button[aria-pressed=true]{color:white;box-shadow:inset 3px 0 var(--accent);background:#ff581d26}
+.sportList button[aria-pressed=true] i{color:#ff773b}
+@media(hover:hover){
+ .category:hover,.sportList button:hover{background-color:#ffffff1c}
+ .sportList button:hover i{color:#ff854a}
+}
+@keyframes dropSports{
+ from{opacity:0;clip-path:inset(0 0 85% round 8px);transform:translate(-50%,-7px)}
+ to{opacity:1;clip-path:inset(0 0 0 round 8px);transform:translate(-50%,0)}
+}
+@keyframes dropItem{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:830px) and (orientation:portrait){
+ .sports{width:min(100%,450px);top:calc(100% + 1.6vh)}
+ .sportGroup:first-child .sportList{left:calc(var(--list-width) / 2)}
+ .sportGroup:last-child .sportList{left:calc(100% - var(--list-width) / 2)}
+}
+@media(pointer:coarse),(max-width:830px) and (orientation:portrait){
+ .sports button{min-height:44px}
+}
+@media(max-width:700px) and (orientation:landscape){
+ .sports{width:43vw}
+ .sports .category{height:36px;font-size:13px;letter-spacing:0;gap:5px}
+ .category i{display:none}
+}
+@media(max-width:490px) and (orientation:landscape){
+ #home .brand{font-size:0;gap:0}
+ #home nav{gap:3px}
+ .sports{width:45vw;left:45%}
+ .sports .category{font-size:12px;gap:4px}
+}
+@media(max-height:295px){
+ .sportList{max-height:70vh;overflow-y:auto;overscroll-behavior:contain}
+ .sportList button{touch-action:pan-y}
+}
+@media(prefers-reduced-motion:reduce){
+ .sports:after,.sports button,.category:after,.sportList{animation:none;transition:none}
+}
+
 /* Browser windows can be considerably narrower than the native client. */
 #world,#hud{touch-action:none}
 #sheet{max-width:94vw;overscroll-behavior:contain}
 html,body{overscroll-behavior:none}
 @media(max-width:940px){
  :root{--gut:3.5vw}
- #home .sports button{padding-inline:8rem;gap:4rem}
  #home nav{gap:10rem}
  #home nav [data-action=history]{font-size:0;gap:0}
  #home nav [data-action=history] i{font-size:22rem}
@@ -1011,8 +1038,6 @@ html,body{overscroll-behavior:none}
 @media(max-width:800px) and (orientation:landscape),(max-height:540px) and (orientation:landscape){
  :root{--unit:clamp(.5px,min(.092vw,.163vh),.8px)}
  #home header{top:4%}
- #home .sports button{font-size:16rem;padding-inline:5rem}
- #home .sports i{display:none}
  #home .intro{top:19%}
  #home h1{font-size:76rem;margin:6rem 0}
  #home .metrics{margin:16rem 0}
@@ -1026,9 +1051,6 @@ html,body{overscroll-behavior:none}
 @media(max-width:830px) and (orientation:portrait){
  :root{--gut:5vw;--unit:clamp(.72px,.18vw,1px)}
  #home header{top:3.2%}
- #home .sports{left:50%;top:calc(100% + 2vh);width:100%;padding:3px;transform:translateX(-50%) skewX(-6deg)}
- #home .sports button{flex:1;flex-direction:column;gap:5px;font-size:clamp(10px,2.57vw,15px);padding:8px 0;letter-spacing:0}
- #home .sports i{font-size:20px}
  #home .intro{top:32%;width:90vw}
  #home h1{font-size:min(15vw,9vh);margin:1.2vh 0}
  #home .metrics{margin:3.5vh 0}
@@ -1066,9 +1088,6 @@ html,body{overscroll-behavior:none}
  #home .metrics{margin:1.8vh 0}
  #home .pick{bottom:2%}
  #home .site{height:10vh}
-}
-@media(max-width:940px) and (orientation:landscape){
- #home .sports{left:50%}
 }
 @media(max-width:830px) and (orientation:portrait){
  .moto #backdrop img{object-position:78% center}

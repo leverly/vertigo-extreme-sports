@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#080e12">
 <meta name="description" content="体验海洋皮划艇、花式摩托艇、高空走钢丝、巨浪冲浪、F1 赛车、单板滑雪、越野摩托车、城市跑酷、直升机跳伞、翼装飞行和高空蹦极，挑战不同场地。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080e12'/%3E%3Cpath d='M4 13h13l9 22 18-22h15L29 52H18Z' fill='%23ff581d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="screen.css?v=13eac83faf3d">
-<script src="game.js?v=5f604b7a7b51" defer></script>
+<link rel="stylesheet" href="screen.css?v=b1759706829d">
+<script src="game.js?v=2d4f6a19b98d" defer></script>
 </head>
 <body data-mode="home">
 <div id="backdrop"><img alt="" data-src="media/hero.png"><img alt="" data-src="media/falls.png"><img alt="" data-src="media/red.png"><img alt="" data-src="media/sky.png"><img alt="" data-src="media/fjord.png"><img alt="" data-src="media/mesa.png"><img alt="" data-src="media/lagoon.png"><img alt="" data-src="media/glacier.png"><img alt="" data-src="media/dunes.png"></div>
@@ -16,18 +16,33 @@
 <main id="home">
  <header>
   <div class="brand"><svg viewBox="0 0 63 42" fill="currentColor"><path d="M0 2h14l11 24L47 2h15L25 42H17Z"/><path d="M19 2h21L26 17Z" fill="white"/></svg>VERTIGO</div>
-  <div class="sports" role="group" aria-label="运动项目">
-   <button data-action="sport" data-id="0" title="空中 · 高空蹦极 (1)"><i data-icon="bungee"></i>高空蹦极</button>
-   <button data-action="sport" data-id="1" title="空中 · 翼装飞行 (2)"><i data-icon="wings"></i>翼装飞行</button>
-   <button data-action="sport" data-id="2" title="空中 · 直升机跳伞 (3)"><i data-icon="skydive"></i>直升机跳伞</button>
-   <button data-action="sport" data-id="11" title="空中 · 高空走钢丝 (H)"><i data-icon="wire"></i>高空走钢丝</button>
-   <button data-action="sport" data-id="3" title="陆地 · 城市跑酷 (4)"><i data-icon="runner"></i>城市跑酷</button>
-   <button data-action="sport" data-id="4" title="陆地 · 越野摩托车 (5)"><i data-icon="moto"></i>越野摩托车</button>
-   <button data-action="sport" data-id="5" title="雪上 · 单板滑雪 (6)"><i data-icon="board"></i>单板滑雪</button>
-   <button data-action="sport" data-id="6" title="陆地 · F1 赛车 (7)"><i data-icon="f1"></i>F1 赛车</button>
-   <button data-action="sport" data-id="7" title="海洋 · 巨浪冲浪 (8)"><i data-icon="surf"></i>巨浪冲浪</button>
-   <button data-action="sport" data-id="10" title="海洋 · 海洋皮划艇 (K)"><i data-icon="kayak"></i>海洋皮划艇</button>
-   <button data-action="sport" data-id="9" title="海洋 · 花式摩托艇 (J)"><i data-icon="jetski"></i>花式摩托艇</button>
+  <div class="sports" role="group" aria-label="运动分类">
+   <div class="sportGroup">
+    <button class="category" id="airCategory" aria-expanded="false" aria-controls="airSports"><i data-icon="wind"></i>高空</button>
+    <div class="sportList" id="airSports" role="group" aria-labelledby="airCategory" hidden>
+     <button data-action="sport" data-id="0" aria-keyshortcuts="1"><i data-icon="bungee"></i>高空蹦极</button>
+     <button data-action="sport" data-id="1" aria-keyshortcuts="2"><i data-icon="wings"></i>翼装飞行</button>
+     <button data-action="sport" data-id="2" aria-keyshortcuts="3"><i data-icon="skydive"></i>直升机跳伞</button>
+     <button data-action="sport" data-id="11" aria-keyshortcuts="H"><i data-icon="wire"></i>高空走钢丝</button>
+    </div>
+   </div>
+   <div class="sportGroup">
+    <button class="category" id="landCategory" aria-expanded="false" aria-controls="landSports"><i data-icon="mountains"></i>陆地</button>
+    <div class="sportList" id="landSports" role="group" aria-labelledby="landCategory" hidden>
+     <button data-action="sport" data-id="3" aria-keyshortcuts="4"><i data-icon="runner"></i>城市跑酷</button>
+     <button data-action="sport" data-id="4" aria-keyshortcuts="5"><i data-icon="moto"></i>越野摩托车</button>
+     <button data-action="sport" data-id="5" aria-keyshortcuts="6"><i data-icon="board"></i>单板滑雪</button>
+     <button data-action="sport" data-id="6" aria-keyshortcuts="7"><i data-icon="f1"></i>F1 赛车</button>
+    </div>
+   </div>
+   <div class="sportGroup">
+    <button class="category" id="seaCategory" aria-expanded="false" aria-controls="seaSports"><i data-icon="waves"></i>海洋</button>
+    <div class="sportList" id="seaSports" role="group" aria-labelledby="seaCategory" hidden>
+     <button data-action="sport" data-id="7" aria-keyshortcuts="8"><i data-icon="surf"></i>巨浪冲浪</button>
+     <button data-action="sport" data-id="10" aria-keyshortcuts="K"><i data-icon="kayak"></i>海洋皮划艇</button>
+     <button data-action="sport" data-id="9" aria-keyshortcuts="J"><i data-icon="jetski"></i>花式摩托艇</button>
+    </div>
+   </div>
   </div>
   <nav>
    <button data-action="history"><i data-icon="trophy"></i>挑战记录</button><b></b>
