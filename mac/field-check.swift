@@ -13,9 +13,9 @@ func verify(_ host:GameApp) {
         const key=sport.dataset.id+'-'+site.dataset.id
         const el=document.querySelector('body.park #cityCovers .shown,body:not(.park) #backdrop .shown')
         await el.decode()
-        if(el.naturalWidth!==1440||el.naturalHeight!==900||
-          !el.src.endsWith('/captures/'+key+'.webp')||
-          !site.getAttribute('style').includes('captures/'+key+'.webp'))throw Error([key,el.src.slice(0,110),el.naturalWidth,el.naturalHeight,site.getAttribute('style').slice(0,140),site.style.getPropertyValue('--pic').slice(0,100)].join('|'))
+        if(el.naturalWidth!==1672||el.naturalHeight!==941||
+          !el.src.endsWith('/'+el.dataset.src)||!el.dataset.src.endsWith('.png')||
+          !site.getAttribute('style').includes(el.dataset.src))throw Error([key,el.src.slice(0,110),el.naturalWidth,el.naturalHeight,site.getAttribute('style').slice(0,140),site.style.getPropertyValue('--pic').slice(0,100)].join('|'))
         checks.push(key)
       }
     }

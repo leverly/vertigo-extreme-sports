@@ -22,10 +22,10 @@ h3{color:var(--sea);font-size:15px;margin-bottom:6px}.findings p{font-size:14px}
 <main>
 <header><b><i>///</i> VERTIGO</b><span>本地复测　/　11 项运动　·　33 个场地　/　BUILD_ID</span></header>
 <h1>从选场到上手，落差在哪里？</h1>
-<p>旧选场图把特写、光影和动作放在了一起。实际游玩时，还要看见下一道障碍、仪表和落点。现在，选场用同场地的实机帧，操作手感可以直接接管试。</p>
+<p>选场使用场地原画。对照同场地的实机画面，看看人物动作、光影与地形有哪些差别。使用「实机试玩」可直接接管练习。</p>
 <nav id="sports" aria-label="运动"></nav>
 <div class="stage"><section>
-<div class="row"><select id="site" aria-label="选择场地"></select><div class="switch" id="views"><button>选场原帧</button><button>带界面实机</button><button>动作片段</button></div></div>
+<div class="row"><select id="site" aria-label="选择场地"></select><div class="switch" id="views"><button>选场原画</button><button>带界面实机</button><button>动作片段</button></div></div>
 <figure><img id="picture" alt=""><video id="film" controls playsinline muted preload="none" hidden src="../production/tryout/极境-11项实机动作.mp4"></video></figure>
 <div class="note" id="caption"></div>
 <div class="row"><a class="action" target="_blank" rel="noopener" id="play">进入项目 ↗</a><span class="muted" id="guide"></span></div>
@@ -43,7 +43,7 @@ h3{color:var(--sea);font-size:15px;margin-bottom:6px}.findings p{font-size:14px}
 <div class="note">1 分代表完全不符合，5 分代表完全符合。记录只保留在当前页面，刷新后清空。导出文件留在本机，不会自动发送。</div>
 </aside></div>
 <section class="findings">
-<div><h3>01　先校准预期</h3><p>原画特写与跟随视角的主体大小、场景密度差异很大。三张场地卡和大图已改用对应实机截图。演示按玩家设置实时运行，可暂停、切镜头或从当前时刻练习。</p></div>
+<div><h3>01　先校准预期</h3><p>三张场地卡和大图使用对应原画。请对照跟随视角中的人物比例、场景密度和动作。演示按玩家设置实时运行，可暂停、切镜头或从当前时刻练习。</p></div>
 <div><h3>02　让动作更好读</h3><p>快速点按在两帧之间也会进入模拟。风中细粒随气流漂移，转弯和着水会留下轨迹。小屏重排了触控区。手柄振动可在设置中单独启用。</p></div>
 <div><h3>03　把结论留给玩家</h3><p>程序检查能找出错场、回放错位和存档污染。它不能判断真实延迟、晕动和退玩意愿。请分别记录曾经退玩的玩家与新玩家的体验，不要合成一个总分。</p></div>
 </section>
@@ -59,11 +59,11 @@ function paint(){
  clip.pause()
  $('picture').hidden=view===2;clip.hidden=view!==2
  $('picture').src=view?s.live:s.cover
- $('picture').alt=g.name+' · '+s.name+(view?'带界面实机':'选场原帧')
+ $('picture').alt=g.name+' · '+s.name+(view?'带界面实机':'选场原画')
  $('play').href='../极境网页版.html#'+g.link
  $('guide').textContent='选择「'+s.name+'」后按 T 看 '+s.length+' 秒演示，再按 T 接管。'
  $('question').textContent=g.prompt
- $('caption').textContent=['均衡画质 · 跟随视角 · 选场截图已隐藏操作界面，与实机示例取自不同时间。','均衡画质 · 1280 × 800 · 出发 '+s.time.toFixed(2)+' 秒 · 录入按键驱动，保留界面。','本项目片段为第 '+t+' 至 '+(t+4)+' 秒 · '+g.courses[g.videoIndex].name+' · 1 倍速、静音，按模拟时钟逐帧导出。'][view]
+ $('caption').textContent=['场地原画 · 切到「带界面实机」查看同一场地的实际游玩画面。','均衡画质 · 1280 × 800 · 出发 '+s.time.toFixed(2)+' 秒 · 录入按键驱动，保留界面。','本项目片段为第 '+t+' 至 '+(t+4)+' 秒 · '+g.courses[g.videoIndex].name+' · 1 倍速、静音，按模拟时钟逐帧导出。'][view]
  for(const [bar,k] of [['sports',active],['views',view]])Array.from($(bar).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
  if(view===2){clip.currentTime=t;clip.play().catch(()=>{})}
  for(const el of form.elements)el.value=notes.get(s.key)?.[el.name]||''

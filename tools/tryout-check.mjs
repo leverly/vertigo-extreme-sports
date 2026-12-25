@@ -48,9 +48,9 @@ try{
   await inside('#home .intro .actions button:visible')
   const still=await page.evaluate(id=>{
    const img=document.querySelector(id===3?'#cityCovers .shown':'#backdrop .shown')
-   return [img?.naturalWidth,img?.naturalHeight,img?.src.startsWith('data:image/webp;'),document.querySelector('#stillLabel')?.textContent]
+   return [img?.naturalWidth,img?.naturalHeight,img?.src.startsWith('data:image/webp;'),window.vertigoImages[img.dataset.src]===img.src]
   },id)
-  assert.ok(still[0]>960&&still[1]>540&&still[2]&&still[3]?.includes('实机'),site.name+JSON.stringify(still))
+  assert.ok(still[0]===1672&&still[1]===941&&still[2]&&still[3],site.name+JSON.stringify(still))
   const saved=await save()
   await snap(key+'-home')
   await click('tryout')

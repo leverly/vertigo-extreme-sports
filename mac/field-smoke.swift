@@ -40,7 +40,7 @@ func verify(_ host:GameApp){
     const title=el('place').innerText
     const img=document.querySelector('body.park #cityCovers img.shown, body:not(.park) #backdrop img.shown')
     await img.decode()
-    check(img.naturalWidth>1000&&img.src.endsWith('/captures/'+id+'-'+idx+'.webp'),'cover mismatch '+img.src)
+    check(img.naturalWidth===1672&&img.naturalHeight===941&&img.src.endsWith('/'+img.dataset.src)&&img.dataset.src.endsWith('.png'),'cover mismatch '+img.src)
     tap('tryout')
     await ready('replay');ticks(2)
     const slider=el('scrub')

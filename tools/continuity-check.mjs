@@ -55,10 +55,10 @@ try{
   const name=await p.locator('#place').textContent(),sport=await p.locator('.sports [aria-pressed=true]').textContent()
   if(!baseline)await p.evaluate(async ([key,id])=>{
    const pick=document.querySelector(id===3?'#cityCovers img.shown':'#backdrop img.shown')
-   const link=window.vertigoImages['captures/'+key+'.webp']
+   const link=window.vertigoImages[pick.dataset.src]
    const btn=document.querySelector('#sites .site[aria-pressed=true]')
    await pick.decode()
-   if(!link||link!==pick.src||pick.naturalWidth!==1440||!btn.style.getPropertyValue('--pic').includes(link))
+   if(!link||link!==pick.src||pick.naturalWidth!==1672||pick.naturalHeight!==941||!btn.style.getPropertyValue('--pic').includes(link))
     throw Error('Incorrect cover or thumbnail for '+key)
   },[key,id])
   if(!baseline)await p.waitForFunction(id=>{

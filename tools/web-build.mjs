@@ -4,7 +4,6 @@
 import {mkdir,readFile,writeFile,readdir,copyFile} from 'node:fs/promises'
 import {dirname} from 'node:path'
 import sharp from 'sharp'
-import stills from '../src/field-stills.json' with {type:'json'}
 
 const web='.build/vertigo-web/dist'
 await mkdir(web,{recursive:true})
@@ -15,15 +14,6 @@ for(const path of (await readdir('dist',{recursive:true})).sort()){
  if(path.endsWith('.woff2')){
   fonts[path]='data:font/woff2;base64,'+(await readFile('dist/'+path)).toString('base64')
   await copyFile('dist/'+path,web+'/'+path)
- }
- // Keep the original artwork out of the offline download.
- if(Object.hasOwn(stills,path))continue
- if(path.startsWith('captures/')&&path.endsWith('.webp')){
-  const data=await readFile('dist/'+path)
-  await mkdir(dirname(web+'/'+path),{recursive:true})
-  await writeFile(web+'/'+path,data)
-  embedded[path]='data:image/webp;base64,'+data.toString('base64')
-  continue
  }
  if(!path.endsWith('.png'))continue
  const target=path.replace(/\.png$/,'.webp')

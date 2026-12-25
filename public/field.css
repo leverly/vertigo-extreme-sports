@@ -1,32 +1,17 @@
-/* Move the image as a unit so the action clears the start and guide buttons. */
-body[data-mode=home] :is(#backdrop,#cityCovers) img{
- inset:0 auto auto 14%;width:96%;height:100%;object-position:50% 54%;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);
- mask-image:linear-gradient(90deg,transparent,#000 30%)
-}
-body[data-mode=home] #shade{background:linear-gradient(90deg,#030910b8 0%,#0309106b 36%,transparent 60%),linear-gradient(0deg,#01060abb,transparent 22%,transparent 79%,#01060ab8)}
-#stillLabel{position:absolute;right:var(--gut);bottom:6.5%;padding:8rem 13rem;display:flex;align-items:center;gap:8rem;letter-spacing:1rem;font-size:max(11px,13rem);color:#ecf5fa;background:#061018ad;border-radius:4rem;pointer-events:none}
-#stillLabel b{opacity:.6}
-#stillLabel span{width:7rem;height:7rem;border-radius:50%;background:#8ffada}
+/* Landscape artwork and thumbnail crops are defined by each sport. */
 @media (orientation:portrait){
- body[data-mode=home] :is(#backdrop,#cityCovers) img{inset:8% 0 auto;width:100%;height:49%;object-position:43% 50%;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 63%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 63%,transparent)}
+ body[data-mode=home] :is(#backdrop,#cityCovers) img{inset:8% 0 auto;width:100%;height:49%;object-position:74% 50%;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 63%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 63%,transparent)}
  body[data-mode=home] #shade{background:linear-gradient(110deg,#01060a92,transparent 54%),linear-gradient(0deg,#050e15 28%,transparent 64%)}
- #stillLabel{bottom:auto;top:21%;font-size:10px;letter-spacing:0}
-}
-@media (min-aspect-ratio:2/1){
- body[data-mode=home] :is(#backdrop,#cityCovers) img{width:84%;left:21%;object-position:50% 65%}
 }
 @media (prefers-reduced-motion:reduce){
  body[data-mode=home] :is(#backdrop,#cityCovers) img{transition:none}
 }
-body #home #sites .site:before{background-size:cover;background-position:50% 64%}
 @media (orientation:portrait) and (max-width:830px){
- body[data-mode=home] :is(#backdrop,#cityCovers) img{inset:12% 0 auto;height:35%;object-position:50% 56%;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 75%,transparent)}
+ body[data-mode=home] :is(#backdrop,#cityCovers) img{inset:12% 0 auto;height:35%;object-position:76% 50%;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 75%,transparent)}
  body #home .intro{top:43%;left:var(--gut)}
  body #home .intro h1{font-size:min(13vw,6.7vh);margin:.65vh 0}
  body #home .intro .metrics{margin:1.6vh 0}
  body #home .intro #runInfo{margin:.6vh 0}
- body #home #stillLabel{top:auto;bottom:58%;font-size:10px;padding:4px 7px}
 }
 @media (orientation:portrait) and (max-height:750px){
  body #home .intro{top:41%}
@@ -34,7 +19,6 @@ body #home #sites .site:before{background-size:cover;background-position:50% 64%
  body #home .intro .metrics label{margin-bottom:.3vh}
  body #home .intro .metrics strong{font-size:4.9vh}
  body #home .intro .eyebrow{font-size:11px}
- body #home #stillLabel{bottom:60%}
  body #home .intro .actions button{height:40px;min-height:40px}
  body #home .pick .pickerTitle{margin-bottom:6px}
 }

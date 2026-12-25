@@ -2,6 +2,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {frames} from './field-stills.mjs'
 import {createHash} from 'node:crypto'
 const dir='.build/matchplay/'
 const json=async(path)=>JSON.parse(await readFile(dir+path,'utf8'))
@@ -40,7 +41,7 @@ for(const [j,id] of ids.entries()){
   const run=runs.find(r=>r.key===key)
   assert.equal(run.name,name)
   courses.push({key,name,time:state[0]/120,length:run.duration,
-   cover:await img('public/captures/'+key+'.webp'),live:await img(dir+'current/'+key+'.jpg')})
+   cover:await img('public/'+frames.find(f=>f.key===key).path),live:await img(dir+'current/'+key+'.jpg')})
  }
  games.push({name:names[j],link:shortcuts[j],prompt:prompts[j],courses,videoIndex:stamps[j]})
 }

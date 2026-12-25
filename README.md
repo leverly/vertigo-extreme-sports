@@ -2,7 +2,7 @@
 
 **[在线游玩](https://leverly.github.io/vertigo-extreme-sports/)** · [单板滑雪](https://leverly.github.io/vertigo-extreme-sports/#snowboard) · [越野摩托车](https://leverly.github.io/vertigo-extreme-sports/#moto)
 
-11 项运动，33 个场地。选场封面取自游戏实机画面，进入挑战前可播放当前场地的操作示范。
+11 项运动，33 个场地。选场大图和缩略图使用各场地的原版美术。点「实机试玩」可以用当前设备和画质观看同场地的操作示范。
 
 ## 实机试玩与画面验收
 

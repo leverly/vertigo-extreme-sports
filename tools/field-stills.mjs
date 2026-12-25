@@ -1,4 +1,4 @@
-// Feed the home screen and the comparison viewer from the very same frames.
+// Capture comparison frames without overwriting the original menu artwork.
 import {writeFile,readFile,mkdir} from 'node:fs/promises'
 import sharp from 'sharp'
 import {scenes} from './quality-scenes.mjs'

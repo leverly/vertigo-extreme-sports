@@ -7,7 +7,7 @@ import stills from '../src/field-stills.json' with {type:'json'}
 import trials from '../src/tryouts.json' with {type:'json'}
 import {coverURL} from '../src/images.js'
 
-test('every venue has a distinct decoded gameplay cover and a matching playable clip',async()=>{
+test('every venue has distinct cover artwork and a matching playable clip',async()=>{
  const expected=Object.keys(trials)
  assert.equal(expected.length,33)
  const groups=new Set(expected.map(k=>k.split('-')[0]))
@@ -16,7 +16,11 @@ test('every venue has a distinct decoded gameplay cover and a matching playable 
  assert.equal(Object.keys(stills).length,33)
  const digests=new Set()
  for(const [source,file] of Object.entries(stills)){
-  assert.equal(coverURL(source),file)
+  assert.equal(coverURL(source),source)
+  const artwork=await readFile(new URL('../public/'+source,import.meta.url))
+  const art=await sharp(artwork).metadata()
+  assert.deepEqual([art.format,art.width,art.height],['png',1672,941],source)
+  digests.add(createHash('sha256').update(artwork).digest('hex'))
   const k=file.slice('captures/'.length,-5)
   const venue=trials[k]
   assert.ok(venue.actions.length&&venue.stop>0)
@@ -30,6 +34,6 @@ test('every venue has a distinct decoded gameplay cover and a matching playable 
   assert.ok(Math.max(...pixels)-Math.min(...pixels)>60,'blank cover '+k)
   digests.add(createHash('sha256').update(pixels).digest('hex'))
  }
- assert.equal(digests.size,expected.length)
+ assert.equal(digests.size,expected.length*2)
  assert.throws(()=>coverURL('media/missing.png'))
 })

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
-import {readFile,mkdir,writeFile} from 'node:fs/promises'
+import sharp from 'sharp'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {frames} from './field-stills.mjs'
@@ -15,20 +16,20 @@ try{
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,260))})
  await page.goto(pathToFileURL(release).href)
  const snap=async tag=>page.screenshot({path:out+'/'+tag+'.jpg',quality:90,animations:'disabled'})
- for(const {id,key,capture} of frames){
+ for(const {id,key,path} of frames){
   const index=Number(key.split('-')[1])
   await page.locator('.sports button[data-id="'+id+'"]').click()
   await page.locator('#sites .site').nth(index).click()
   const src=await page.evaluate(async()=>{
    const el=document.querySelector('body.park #cityCovers img.shown,body:not(.park) #backdrop img.shown')
    await el.decode()
-   if(el.naturalWidth!==1440||el.naturalHeight!==900)throw Error('Wrong capture size')
+   if(el.naturalWidth!==1672||el.naturalHeight!==941)throw Error('Wrong artwork size')
    const thumb=document.querySelector('.site[aria-pressed=true]')
    if(!thumb.style.getPropertyValue('--pic').includes(el.src))throw Error('Thumbnail mismatch')
-   if(!document.querySelector('#stillLabel')?.innerText.includes('实机截图'))throw Error('No source')
+   if(document.querySelector('#home').innerText.includes('实机截图'))throw Error('Artwork mislabeled')
    return el.src
   })
-  const expected=await readFile('public/'+capture)
+  const expected=await sharp('public/'+path).webp({quality:88}).toBuffer()
   assert.ok(src==='data:image/webp;base64,'+expected.toString('base64'),key)
   checks.push({id:key,sha256:createHash('sha256').update(expected).digest('hex')})
   if(index)continue
@@ -46,7 +47,7 @@ try{
     return issues
    })
    if(problems.length)errors.push({key,width,problems})
-   if([1,3,7,9,10,11].includes(id))await snap(key+'-'+width)
+   if([1,3,5,7,9,10,11].includes(id))await snap(key+'-'+width)
   }
  }
  if(process.argv[3]){
@@ -58,6 +59,6 @@ try{
   await snap('comparison')
  }
  await writeFile(out+'/checks.json',JSON.stringify({checks,errors},null,2))
- console.log('Checked gameplay assets',checks.length,'Errors',JSON.stringify(errors))
+ console.log('Checked original covers',checks.length,'Errors',JSON.stringify(errors))
  assert.equal(errors.length,0)
 }finally{await browser.close()}
