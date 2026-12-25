@@ -22,7 +22,8 @@ function weld(frame){
 export function helicopter(scene){
  const hull=new T.Group()
  const ink=mat(0x172029,.38,.4),trim=mat(0x343b40,.4,.3),metal=mat(0xa5a9a9,.55,.25)
- const paint=mat(0xff5211,.16,.31),white=mat(0xf8f6e7),glass=mat(0x123044,.32,.16)
+ const paint=mat(0xff5211,.16,.31),white=mat(0xf8f6e7),glass=mat(0x102939,.24,.29)
+ const webbing=mat(0xc35722,.12,.74),seat=mat(0x435966,.06,.87),safety=mat(0xfeb636,.26,.47)
  const red=new T.MeshBasicMaterial({color:0xff2400}),light=new T.MeshBasicMaterial({color:0xfff6bb})
  // Door sill at z = 0.15, skid immediately under the boots.
  block(hull,ink,0,.42,1.06,3.24,.3,1.93)
@@ -36,11 +37,25 @@ export function helicopter(scene){
    block(hull,ink,x,1.41,1,.13,1.55,1.89)
    block(hull,paint,x,1.45,.089,.095,1.62,.087)
    rod(hull,metal,.024,[x,.8,.02],[x,2.11,.02])
+   // Boarding handles, latches and inset headliner.
+   for(const y of [1.02,1.66])rod(hull,trim,.023,[x,y,.057],[x*.94,y,-.066])
+   rod(hull,safety,.021,[x*.94,1.02,-.066],[x*.94,1.66,-.066])
+   block(hull,ink,x*.72,2.096,.7,.125,.055,.815)
+   block(hull,light,x*.72,2.064,.7,.071,.013,.65)
+   for(let j=0;j<5;j++)block(hull,metal,x*.91,.682,.26+.142*j,.045,.014,.083)
    const chair=group(hull,side*.398,.75,1.45)
    block(chair,trim,0,.54,.04,.67,.96,.18).rotation.x=.096
    block(chair,trim,0,.23,-.17,.68,.21,.59)
    block(chair,ink,0,1,.07,.48,.28,.22)
-   for(const s of [-1,1])block(chair,ink,s*.135,.66,-.076,.06,.59,.025).rotation.z=s*.24
+   oval(chair,seat,0,1.01,-.009,.243,.154,.072)
+   for(let j=0;j<4;j++)oval(chair,seat,0,.38+.142*j,-.056,.307,.089,.054)
+   for(const s of [-1,1]){
+    rod(chair,ink,.027,[s*.28,.09,-.4],[s*.28,.217,-.4])
+    block(chair,webbing,s*.117,.622,-.139,.05,.609,.017).rotation.z=-s*.29
+    block(chair,metal,s*.15,.734,-.155,.066,.041,.017)
+    block(chair,ink,s*.131,.364,-.21,.22,.041,.07)
+   }
+   block(chair,metal,0,.355,-.221,.089,.075,.037)
  }
  for(let i=0;i<9;i++)block(hull,ink,i*.19-.76,.538,.061,.093,.16,.012).rotation.z=-.41
  // The nose and engine bulkhead terminate flush with the cabin walls.
@@ -103,6 +118,29 @@ export function helicopter(scene){
    }
    block(hull,ink,-1.072,1.129,z,.199,.042,.036)
    block(hull,white,-1.46,.667,z-s*.243,.88,.058,.051)
+ }
+ // Cabin seams follow the windshield rather than intersecting the nose.
+ for(const a of [-.334,Math.PI+.334]){
+  const points=nose.slice(0,-1).map(([x,y,h,w])=>new T.Vector3(x,y+(h+.023)*Math.sin(a),1.05+(w+.023)*Math.cos(a)))
+  hull.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),32,.023,8),ink))
+ }
+ for(const s of [-1,1]){
+  const z=1.05+s*1.092
+  for(let j=0;j<5;j++){
+   oval(hull,metal,1.022+j*.158,1.23,z+s*.012,.013,.013,.008)
+   oval(hull,metal,1.022+j*.158,1.946,z+s*.012,.013,.013,.008)
+  }
+  for(const x of [1.18,1.54])block(hull,trim,x,.805,z-s*.23,.158,.057,.155)
+  rod(hull,ink,.021,[-1.58,1.08,z],[-1.33,1.08,z])
+  block(hull,metal,-1.455,1.08,z+s*.022,.118,.024,.014)
+ }
+ for(let i=0;i<2;i++){
+  const x=i?-.54:.54
+  block(hull,trim,x,.719,.085,.257,.079,.127)
+  block(hull,safety,x,.752,.036,.207,.021,.036)
+  block(hull,metal,x,2.084,.034,.154,.175,.053)
+  block(hull,ink,x,2.076,.002,.108,.118,.032)
+  oval(hull,i?red:light,x,2.082,-.024,.037,.037,.021)
  }
  oval(hull,trim,.27,2.373,1.05,1.533,.388,.768)
  oval(hull,paint,.14,2.432,1.05,1.216,.501,.871)

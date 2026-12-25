@@ -1,3 +1,4 @@
+import {detailRange} from '../detail-range.js'
 import * as T from 'three'
 import {mountainSky} from '../highlands.js'
 import {clamp,lerp,smooth} from '../physics.js'
@@ -132,6 +133,7 @@ export async function buildMoto(scene,site,quality){
  }))
  const sky=mountainSky(scene,{id:dry?'red':snow?'fjord':'ridge'},vista)
  terrain(scene,site,{stone,soil:soil||stone,pine,water},random,quality)
+ const details=detailRange(scene)
  raceway(scene,site)
  const pose=bike(scene),spray=effects(scene,site,random)
  return (s,camera,cam,time,motion,orbit,shutter)=>{
@@ -149,22 +151,23 @@ export async function buildMoto(scene,site,quality){
    const riderHeight=motion?.48*(body.y-1.08)-.12*(body.lean-.74):0
    camera.position.set(x-Math.sin(s.yaw)*.165+leanX*Math.cos(s.yaw),y+1.53+riderHeight-.64*s.susp+shake-1.3*(1-Math.cos(s.roll)),z+Math.cos(s.yaw)*.165+leanX*Math.sin(s.yaw))
    camera.rotation.set(-.195+(motion?.67:.32)*s.pitch,-a+(motion?.12*body.look:0),-roll*.42,'YXZ')
-   camera.fov=76
+   camera.fov=76+(motion?5*smooth(8,40,v):0)
   }else{
    const side=cam===2
    const a=yaw+orbit-(side?1.1+.39*Math.sin(.6*s.t):0)
-   const distance=side?4.12:5.04
-   const height=side?1.78:2.54-1.55*grade
+   const distance=side?3.76:4.28+.18*smooth(0,3,jump)
+   const height=side?1.38:2.13-1.35*grade+.12*smooth(0,2,jump)
    camera.position.set(x-Math.sin(a)*distance,y+height+shake,z+Math.cos(a)*distance)
-   const ahead=side?.32:Math.max(0,3.2*Math.cos(orbit))
+   const ahead=side?.32:Math.max(0,2.85*Math.cos(orbit))
    const lookX=lerp(x,center(site,d+ahead)+offset*.84,side?.4:1)
-   camera.lookAt(lookX,y+(side?.89:.56)+ahead*grade*.47-jump*(side?.02:.17),z-ahead)
+   camera.lookAt(lookX,y+(side?.89:.63)+ahead*grade*.47-jump*(side?.02:.17),z-ahead)
    camera.rotateZ(-roll*.084)
    camera.fov=side?43:54+(motion?4*smooth(6,33,v):0)
   }
   camera.updateProjectionMatrix()
   sky.position.copy(camera.position)
   if(water)water.offset.y=.011*s.t
+  details(camera)
   spray(s,camera)
  }
 }

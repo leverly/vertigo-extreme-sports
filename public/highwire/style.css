@@ -1,0 +1,54 @@
+/* Give the four aerial disciplines contiguous places in the shared picker. */
+#home .sports [data-id="11"]{order:4}
+@media(min-width:831px),(orientation:landscape){
+ .highwire #backdrop img{top:8vh;height:100%;-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
+ .highwire #home header{top:max(25px,3.2vh)}
+}
+body.highwire #runInfo{display:flex}
+.highwire .metrics{margin:21rem 0 27rem}
+.highwire .site:before{background-position:86% 31%;background-size:152% auto}
+.highwire #backdrop img{object-position:68% top}
+@media(max-height:540px) and (orientation:landscape){
+ .highwire #home header{top:2.5vh}
+ .highwire #backdrop img{top:11vh}
+}
+body:not(.highwire) #hw,.highwire #track,.highwire #tele,.highwire #alt,.highwire #toast,body:not([data-mode=fly]) #hwHelp{display:none}
+.highwire #ready{bottom:3.8%}
+.highwire #ready p,#hwHelp,#hwGust:not(:empty){background:linear-gradient(120deg,#05121cda,#071927b0);border:1px solid #eefaff42;border-radius:6rem;padding:8rem 16rem}
+#hw{font-size:15rem;letter-spacing:.75rem;font-variant-numeric:tabular-nums;text-shadow:0 1rem 5rem #06182a;pointer-events:none}
+#hwCross,#hwGust{position:absolute;left:50%;top:4.2%;transform:translateX(-50%);text-align:center;filter:drop-shadow(0 1rem 4rem #03142966)}
+#hwCross{font:700 15rem Inter;width:298rem}
+#hwDistance{font-size:33rem}
+#hwLine{position:relative;background:#fff6;margin-top:6rem;height:5rem;transform:skewX(-14deg)}
+#hwLine b{display:block;height:100%;background:#72f6db;border-right:3rem solid white}
+#hwLine i{position:absolute;top:-2rem;width:4rem;height:9rem;background:var(--accent)}
+#hwGust{top:14%;letter-spacing:2rem;font-size:17rem;font-weight:800;color:#ffbb79}
+#hwLeft,#hwRight{position:absolute;top:33%;padding:0 14rem 13rem;background:linear-gradient(125deg,#051423b8,#09192c77);border-left:3rem solid var(--accent);border-radius:2rem;min-width:126rem}
+#hwLeft{left:var(--gut)}
+#hwRight{right:var(--gut);text-align:right;border-left:0;border-right:3rem solid #72f6db}
+#hwLeft small,#hwRight small{display:block;font-size:14rem;margin:12rem 0 4rem;letter-spacing:1.3rem}
+#hwLeft strong,#hwRight strong{font-size:36rem}
+#hwHelp{bottom:3%;gap:10rem;min-width:380rem;padding:10rem 21rem 14rem;pointer-events:auto}
+#hwHelp .controls{gap:9rem;font-size:15rem}
+#hwHelp button:nth-of-type(n+3){margin-left:12rem}
+#hwCue{font-size:16rem;font-weight:700;letter-spacing:1.5rem}
+#hwBalance{position:relative;width:96%;height:9rem;background:linear-gradient(90deg,#ff512a 13%,#fff4 13% 39%,#54e5bf 39% 61%,#fff4 61% 87%,#ff512a 87%);margin:2rem 0 7rem}
+#hwBalance b,#hwBalance span,#hwBalance i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white}
+#hwBalance i{height:100%;width:2rem;background:#09625a}
+#hwBalance b{width:5rem;height:22rem;box-shadow:0 1rem 6rem #0008}
+#hwBalance span{width:8rem;height:8rem;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1rem #273a47}
+#hw.danger #hwHelp{border-color:#ff663b;background:#44190feb}
+#hw.danger #hwCue{color:#ffb985}
+.highwire #sheet h2{font-size:32rem}
+@media(max-width:830px) and (orientation:portrait){
+ .highwire #backdrop img{top:calc(80px + 8vh);height:calc(100% - 80px - 8vh);object-position:58% 50%;-webkit-mask-image:linear-gradient(transparent,#000 8%);mask-image:linear-gradient(transparent,#000 8%)}
+ .highwire #home h1{font-size:min(12.8vw,8vh)}
+ .highwire #runInfo{gap:6rem;font-size:13rem}
+ .highwire #runInfo svg{width:72rem}
+ #hwCross{top:11%;width:210rem}
+ #hwGust{top:18%}
+ #hwLeft,#hwRight{top:24%;font-size:12rem;min-width:96rem;padding-inline:8rem}
+ #hwLeft strong,#hwRight strong{font-size:27rem}
+ #hwHelp{min-width:min(96vw,380rem);padding-inline:9rem}
+ #hwHelp button:nth-of-type(n+3){margin:0}
+}

@@ -34,11 +34,11 @@ export function cloudCover(){
 // can then spend its entire dynamic shadow map on a few metres of athlete.
 export function bakeSun(scene,site,renderer,dir,quality,blockers){
  const wing=site.wing
- const radius=wing?site.length*.54+324:site.sky?735:site.park||site.moto?site.length*.7+75:408
+ const radius=wing?site.length*.54+324:site.sky?735:site.park||site.moto||site.snow?site.length*.7+75:408
  const center=new T.Vector3(0,0,0)
  if(wing)center.set(0,site.height*.46,-site.length*.5)
  else if(site.sky)center.set(site.x,0,-site.d)
- else if(site.park||site.moto)center.set(0,-(site.drop||0)*.5,-site.length*.5)
+ else if(site.park||site.moto||site.snow)center.set(0,-(site.drop||0)*.5,-site.length*.5)
  else center.set(0,-site.height*.46,-42)
  const camera=new T.OrthographicCamera(-radius,radius,radius,-radius,1,6*radius)
  camera.position.copy(center).addScaledVector(dir,radius*3)

@@ -1,0 +1,66 @@
+/* Avoid the athlete, approach and landing zone in tall windows. */
+@media (max-aspect-ratio: 4/5) {
+ #hud #tele,#hud #alt{top:26%;font-size:11px;letter-spacing:0;filter:drop-shadow(0 1px 3px #061829)}
+ #hud #tele div{margin:4px 0 0;font-size:10px;letter-spacing:1px}
+ #hud #tele strong{font-size:19px}
+ #hud #tele #speed,#hud #alt strong{font-size:28px}
+ #hud #ruler{height:clamp(50px,10vh,120px)}
+ #hud #runStats,#hud #runChain,#hud #mxGauge,#hud #mxNotes,#hud #sbSpeedo,#hud #sbScore{top:29%}
+ #hud #skyMap{bottom:18%;font-size:11px}
+ #hud #dropPlot{width:clamp(52px,15vw,84px);height:auto;aspect-ratio:1;margin-bottom:4px}
+ #hud #advice{font-size:max(11px,14rem);max-width:92vw}
+}
+/* Use real button elements and retain the desktop shortcut above its verb. */
+@media (orientation:portrait) and (max-width:830px), (pointer:coarse) {
+ body[data-mode=fly] #hud .lower:has(.controls){width:96vw;bottom:max(2.4%,env(safe-area-inset-bottom));gap:6px}
+ body[data-mode=fly] #hud .lower .controls{
+   display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;
+   font-size:0;letter-spacing:0;gap:0;background:none;box-shadow:none;border:0;
+   width:min(96vw,580px);padding:0;backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+ #hud .controls span:not(#tuckbox,#spinCommands){display:none}
+ body[data-mode=fly].sky #hud .controls #spinCommands,#hud .controls #tuckbox{display:contents;font-size:0;letter-spacing:0}
+ body[data-mode=fly] #hud .lower .controls button[data-caption]{
+   flex:1 1 44px;min-width:44px;max-width:96px;height:50px;margin:2px;padding:0;
+   border-radius:9px;border:1px solid #ccedf783;background:#061320d9;
+   box-shadow:inset 0 -2px #061320a8,0 1px 5px #04121a4d;
+   color:#a6c9dd;font:700 11px/1 Inter,'PingFang SC',sans-serif;
+   flex-direction:column;gap:5px;letter-spacing:0;
+   touch-action:none;transition:none
+ }
+ body[data-mode=fly] #hud .lower :is(#sbCue.pop+.controls #sbPop,#mx.pop #mxPop,#kayHud.hot #kaySpace),body[data-mode=fly] #hud :is(#mx.pop #mxPop,#kayHud.hot #kaySpace){background:#d8490a;color:white}
+ #hud .controls button[data-caption]::after{content:attr(data-caption);color:white;font:700 13px/1 'PingFang SC',sans-serif}
+ body[data-mode=fly] #hud .lower .controls button[data-caption]:is(.go,.held,:active){background:#e04a0c;color:white;border-color:#ffd3b3}
+ body[data-mode=fly] #hud header{top:2.8%}
+ body[data-mode=fly] #hud nav{gap:3px}
+ body[data-mode=fly] #hud header button{min-width:38px;min-height:40px}
+}
+@media (orientation:portrait) and (max-width:359px){
+ body[data-mode=fly]:is(.sky,.snow) #hud .lower .controls button[data-caption]{flex-basis:21%;height:44px}
+ .sky #hud #skyMap{bottom:23%}
+}
+@media (max-width:420px) and (orientation:portrait){
+ #hud .hudtitle{gap:2px}
+ #hud .hudtitle #place{font-size:clamp(12px,3.6vw,15px);white-space:nowrap;letter-spacing:0}
+ #hud .hudtitle #phase{font-size:10px;letter-spacing:0;margin-top:2px}
+ #hud nav b{display:none}
+ #hud #fine{padding:0 3px}
+ #hud #runStats,#hud #runChain{top:26%}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ body[data-mode=fly] #hud .lower .controls{width:94vw}
+ body[data-mode=fly] #hud .lower .controls button[data-caption]{max-width:clamp(56px,9vw,84px);height:46px}
+ #hud .controls :is(#left,#right,#port,#starboard,#down,#mxL,#mxR,#gpLeft,#gpRight,#sbLeft,#sbRight,#jetL,#jetR,#hwL,#hwR,#runL,#runR,#kayA,#kayD,#surfUp,#surfDown){order:-2}
+ body[data-mode=fly] #hud .controls::before{content:'';order:-1;flex:1 0 20vw}
+ body[data-mode=fly] #hud :is(#hwHelp,#surfHelp){padding:2px 0;min-width:0}
+ #hud :is(#surfLane,#hwBalance){max-width:46vw}
+ body[data-mode=fly] #hud :is(#gpMap,#gpDash){bottom:calc(3% + 54px)}
+ body[data-mode=fly].sky #hud #skyMap{bottom:calc(3% + 54px)}
+ .sky #hud #dropPlot{width:clamp(46px,11vh,90px);height:clamp(46px,11vh,90px);margin-bottom:3px}
+ .sky #hud #tele{top:39%}
+ .sky #hud #tele div{margin:5rem 0 0}
+ .sky #hud #tele #speed{font-size:44rem}
+ #hud nav :is(#cam,kbd,b){display:none}
+ #hud #phase{letter-spacing:.5px}
+ #hud #advice{max-width:57vw;white-space:normal;text-align:center}
+}

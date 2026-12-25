@@ -26,6 +26,7 @@ export function descend(s,side=0,drive=0,event=0){
  const {site,vx,vy,vz}=s,t=s.t=++s.n*dt
  const phase=s.seed*1.754
  s.wind=site.wind*(.81+.24*sin(.64*t+phase)+.19*sin(1.29*t-phase)+.13*cos(s.y*.021))
+ s.driftX=(s.driftX??0)+s.wind*dt
  if(!s.opened){
    if((event===1&&s.y<=limit)||s.y<=reserve){
      s.opened=t;s.openAt=s.y;s.initialSink=-s.vy;s.auto=event!==1
@@ -78,11 +79,11 @@ export function descend(s,side=0,drive=0,event=0){
    s.reason=s.y>0?'飞出跳区':!s.landed?'偏离靶区':s.dist<5?'命中靶心':'定点着陆'
  }
 }
-export function forecast(s){
+export function forecast(s,side=0,drive=0){
  const projected={...s}
  while(!projected.end){
    const trigger=!projected.opened?projected.y<=optimum:!projected.brake&&projected.y<=4.4
-   descend(projected,0,0,trigger?1:0)
+   descend(projected,side,drive,trigger?1:0)
  }
  return {dx:s.site.x-projected.x,dz:s.site.d+projected.z,miss:projected.dist}
 }

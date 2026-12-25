@@ -1,3 +1,4 @@
+import {windTab} from './wind-tab.js'
 import * as T from 'three'
 import {group,rod,athlete,parachutePack} from './athlete.js'
 import {harness} from './air-motion.js'
@@ -7,11 +8,16 @@ const fabric=color=>new T.MeshStandardMaterial({color,roughness:.64,side:T.Doubl
 const orange=0xff4d0b, ink=0x1d232b, white=0xfff6e9
 // Tailored ribbed membranes. Points are evaluated in the changing pilot pose.
 function skin(group,U,V,color){
- const geo=new T.PlaneGeometry(1,1,U,V),rgb=[]
- for(let j=0;j<=V;j++)for(let i=0;i<=U;i++)rgb.push(...new T.Color(color(i/U,j/V)).toArray())
+ const geo=new T.PlaneGeometry(1,1,U,V),rgb=[],indices=[]
+ for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){
+  const dye=color(i/U,j/V)
+  if(dye===orange)indices.push(rgb.length/3)
+  rgb.push(...new T.Color(dye).toArray())
+ }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  const material=fabric(0xffffff);material.vertexColors=true
  const sheet=new T.Mesh(geo,material)
+ sheet.userData.kitFabric={indices,base:new T.Color(orange)}
  sheet.frustumCulled=false;group.add(sheet)
  const p=geo.attributes.position
  return fn=>{
@@ -96,6 +102,7 @@ export function holdToggles({arm,elbow,hand,side},f,roll,flare){
 export function pilot(scene){
  const {root,head,arms,legs,body,link,ring}=athlete(scene)
  link.visible=ring.visible=false
+ const tabs=legs.map(({boot,side})=>windTab(boot,[side*.057,.05,.03],.22,.034,side*2))
  const back=parachutePack(body)
  const fabricRoot=group(root)
  const wings=arms.map(()=>skin(fabricRoot,48,32,(u,v)=>v<.102||v>.958||u>.961?ink:v<.15||u<.064?white:orange))
@@ -176,6 +183,7 @@ export function pilot(scene){
     holdToggles(arms[i],f,roll,brake)
    }
    if(!first)spread(f,phase)
+   if(!first)for(const tab of tabs)tab(s,motion)
    root.visible=!first
    fabricRoot.visible=f<.57
    canopy(f,s.yaw,bank*.6,brake,first)

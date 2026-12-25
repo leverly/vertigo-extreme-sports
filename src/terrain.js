@@ -66,10 +66,11 @@ export async function environment(scene,site){
    return t
  }))
  const sky=mountainSky(scene,site,vista)
- platform(scene)
- const center=z=>(sin(z*.022)*30+sin(z*.011)*43+sin(z*.052)*7)*smooth(20,180,abs(z))
+ if(!site.wire)platform(scene)
+ const center=z=>(sin(z*.022)*30+sin(z*.011)*43+sin(z*.052)*7)*smooth(site.wire?85:20,180,abs(z))
  const width=z=>halfWidth(site,z)
  const cascades=falls?[[-1,-94,18,77],[1,-125,22,69],[-1,-215,29,89],[1,89,17,75],[1,-54,9,73],[-1,52,13,68]]:[]
+ if(site.wire&&falls)cascades.splice(0,5,[-1,-47,73,h-6],[1,-108,55,h+4],[-1,-129,38,h-12],[1,7,42,h-19])
  function lip(side,z){return center(z)+side*(width(z)+10)}
  function wall(z,u,side){
    const b=side*2+site.seed,top=h*(.93+.13*cos(.024*z+b)+.04*sin(z*.065+b)+.23*sin(z*.011+side)) + 8
@@ -90,6 +91,7 @@ export async function environment(scene,site){
  const flock=seabirds(scene,[[-18,-17,-112,17,5],[18,-.51*h,87,18,3]])
  if(red){
    const outcrops=[]
+   if(site.wire)outcrops.push([-43,-h,-90,16,h+13],[53,-h,-71,14,h-29],[36,-h,26,13,h+10],[-54,-h,-35,14,h-63])
    for(const [z,side] of [[-181,-1],[-246,1],[-353,1],[146,-1],[212,1]]){
      for(const [offset,rise,size] of [[0,94,19],[24,65,15],[-19,74,11]]){
        const [x,y,d]=wall(z+offset,1.015,side)

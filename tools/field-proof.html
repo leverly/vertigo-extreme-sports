@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极境 · 33 个场地实机对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081218;color:#f2f8fc;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1420px;margin:auto;padding:28px 4.3vw}header,.row,.modes,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+mark{background:none;color:#ff8045;font:italic 950 19px system-ui;letter-spacing:1px}
+header{color:#9db1bd;border-bottom:1px solid #273640;padding-bottom:15px;font-size:13px}
+h1{font-size:clamp(24px,3.1vw,40px);margin:.48em 0;letter-spacing:-.02em}button,select{font:inherit;color:#fff;border:1px solid #364954;background:#11242e;border-radius:6px;padding:7px 13px;cursor:pointer;min-height:40px}
+button[aria-pressed=true]{background:#b63b0c;border-color:#fa733b}button:hover,select:hover{border-color:#91d8e6}button:focus-visible,select:focus-visible{outline:2px solid #72ffdf}
+section{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:26px;align-items:start}
+#shot{position:relative;overflow:hidden;aspect-ratio:1.6;border-radius:10px;background:#182e3a;--cut:50%}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#line{position:absolute;top:0;bottom:0;width:2px;left:var(--cut);background:white;box-shadow:0 0 10px #000}
+#line:after{content:'‹  ›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#f4fafd;color:#102029;border-radius:100%;height:38px;width:38px;text-align:center;font:bold 22px/37px system-ui;box-shadow:0 1px 7px #0005}
+input{margin:0;position:absolute;width:100%;height:100%;inset:0;cursor:ew-resize;opacity:0}#shot:focus-within{outline:2px solid #8affec}
+.tag{position:absolute;top:12px;background:#031319d9;padding:4px 9px;font-size:13px;border-radius:4px}
+#old{left:12px}#now{right:12px;color:#79ffdf}
+.modes{justify-content:flex-start;margin-top:12px}.modes button{font-size:14px}
+aside{padding:4px 0}aside small{color:#79e1ca;font-weight:600;letter-spacing:1px}h2{font-size:22px;margin:7px 0 12px}p{margin:6px 0 15px;color:#c4d4dc}
+#guide{padding:15px;background:#11242d;border-left:3px solid #ff7541}
+footer{border-top:1px solid #314148;margin:24px 0 12px;padding:16px 0;color:#a4b8c3;font-size:13px}#counts{color:#9bdfdb}
+table{font-size:14px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px;border-bottom:1px solid #27404b}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;min-height:42px;color:#d6f4f8}
+@media(max-width:960px){section{grid-template-columns:1fr;gap:13px}main{padding:14px}button,select{padding:6px 9px}h1{margin-bottom:3px}.row{margin-bottom:10px}.tag{font-size:11px;top:7px}#old{left:7px}#now{right:7px}.modes{gap:5px}.modes button{font-size:13px}th,td{padding:6px 2px;font-size:12px}}
+</style>
+<main><header><mark>VERTIGO　/　极境</mark><span>11 项运动　·　33 个场地　·　实机复盘</span></header>
+<div class="row"><h1 id="title"></h1><div class="row"><select id="sport" aria-label="选择运动"></select><select id="site" aria-label="选择场地"></select></div></div>
+<section><div>
+<div id="shot"><img id="right" alt="更新后的实机截图"><img id="left" alt="旧版对照图"><span id="line"></span><span class="tag" id="old">更新前</span><span class="tag" id="now">当前实机</span><input id="cut" aria-label="左右拖动对比" type="range" min="0" max="100" value="50"></div>
+<div class="modes"><button id="before">旧实机对比</button><button id="poster">旧海报对比</button><button id="full">只看新实机</button><button id="next">下一场地 →</button></div></div>
+<aside><small id="counts"></small><h2 id="focus"></h2><p id="note"></p><p id="guide"></p><small id="time"></small><p>在画面上左右拖动，或用方向键调整对照线。旧海报为概念美术，机位和动作与实机不同。</p></aside></section>
+<footer>实机采用本机 WebKit 的均衡画质、跟随视角，固定输入和采样时刻，直取 1440 × 900 游戏画布。此页等比压缩，未叠加操作界面。截图可检查构图和遮挡，手感还需在游戏中验证。</footer>
+<details><summary>查看渲染耗时和复测边界</summary>
+<p>各运动第一场地，同一台电脑分轮抽样，后台负载不同。每次预热 20 帧，再采 60 帧。数值为第 95 百分位耗时，单位为毫秒，越小越好。含模拟推进、渲染与一个像素的同步回读。系统负载会影响结果。没有采集显示器扫描、手柄延迟或真人评分。</p>
+<table><thead><tr><th>运动</th><th>修改前</th><th>调优前抽测</th><th>优化后复测</th></tr></thead><tbody id="bench"></tbody></table></details></main>
+<script>
+const {data,notes,meta}=/*FIELD*/
+const el=id=>document.getElementById(id)
+let source='before',index=0
+for(const [id,name] of new Map(data.map(s=>[s.id,s.sport]))){
+ el('sport').add(new Option(name,id))
+ const row=document.createElement('tr')
+ for(const value of [name,...['before','stress','after'].map(k=>meta[k][id+'-0'].p95)])row.insertCell().textContent=value
+ el('bench').append(row)
+}
+function show(i){
+ index=(i+data.length)%data.length
+ const item=data[index]
+ el('sport').value=item.id
+ el('site').replaceChildren(...data.filter(s=>s.id===item.id).map(s=>new Option(s.site,s.key)))
+ el('site').value=item.key
+ el('title').textContent=item.site
+ el('counts').textContent=String(index+1).padStart(2,'0')+' / 33　'+item.sport
+ el('time').textContent='模拟时间　'+item.time.toFixed(2)+' 秒'
+ ;[el('focus').textContent,el('note').textContent,el('guide').textContent]=notes[item.id]
+ el('right').src=item.after
+ el('left').src=item[source]
+}
+function split(){
+ const x=+el('cut').value
+ el('shot').style.setProperty('--cut',x+'%')
+ el('old').hidden=x<28
+ el('now').hidden=x>75
+ el('line').hidden=x===0||x===100
+ for(const m of ['poster','before','full'])el(m).setAttribute('aria-pressed',String((x===0?'full':source)===m))
+}
+for(const mode of ['before','poster','full'])el(mode).onclick=()=>{
+ if(mode!=='full')source=mode
+ el('old').textContent=source==='before'?'旧版实机':'旧概念海报'
+ el('left').src=data[index][source]
+ el('cut').value=mode==='full'?0:50
+ split()
+}
+el('sport').onchange=()=>show(data.findIndex(s=>s.id===+el('sport').value))
+el('site').onchange=()=>show(data.findIndex(s=>s.key===el('site').value))
+el('next').onclick=()=>show(index+1)
+el('cut').oninput=split
+show(data.findIndex(s=>s.key==='3-1'));split()
+</script></html>

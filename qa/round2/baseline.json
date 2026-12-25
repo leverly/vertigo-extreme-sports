@@ -1,0 +1,641 @@
+[
+  {
+    "id": 0,
+    "site": "内维斯峡谷",
+    "idle": [
+      true,
+      "B",
+      609,
+      18.42,
+      false
+    ],
+    "pro": [
+      true,
+      "B",
+      681,
+      18.43,
+      true
+    ],
+    "focus": "拉绳 · 0.00 周"
+  },
+  {
+    "id": 0,
+    "site": "云瀑峡湾",
+    "idle": [
+      true,
+      "B",
+      745,
+      14.57,
+      false
+    ],
+    "pro": [
+      true,
+      "A",
+      815,
+      14.57,
+      true
+    ],
+    "focus": "拉绳 · 0.00 周"
+  },
+  {
+    "id": 0,
+    "site": "赤岩峡谷",
+    "idle": [
+      true,
+      "C",
+      474,
+      24.23,
+      false
+    ],
+    "pro": [
+      true,
+      "C",
+      541,
+      24.24,
+      true
+    ],
+    "focus": "拉绳 · 0.00 周"
+  },
+  {
+    "id": 1,
+    "site": "雪峰山谷",
+    "idle": [
+      true,
+      "D",
+      168,
+      37.38,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      996,
+      46.73,
+      true
+    ],
+    "focus": "漏过第 2 个光环"
+  },
+  {
+    "id": 1,
+    "site": "晨雾峡湾",
+    "idle": [
+      false,
+      "—",
+      85,
+      47.56,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      988,
+      53.78,
+      true
+    ],
+    "focus": "漏过第 2 个光环"
+  },
+  {
+    "id": 1,
+    "site": "燃岩天门",
+    "idle": [
+      false,
+      "—",
+      66,
+      20.8,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      993,
+      71.35,
+      true
+    ],
+    "focus": "漏过第 2 个光环"
+  },
+  {
+    "id": 2,
+    "site": "碧海环礁",
+    "idle": [
+      false,
+      "—",
+      0,
+      34.65,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      989,
+      48.92,
+      true
+    ],
+    "focus": "自动开伞 · 160 m"
+  },
+  {
+    "id": 2,
+    "site": "冰川湖谷",
+    "idle": [
+      false,
+      "—",
+      0,
+      41.41,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      54.45,
+      true
+    ],
+    "focus": "自动开伞 · 160 m"
+  },
+  {
+    "id": 2,
+    "site": "赤金沙海",
+    "idle": [
+      false,
+      "—",
+      0,
+      48.36,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      976,
+      60.12,
+      true
+    ],
+    "focus": "自动开伞 · 160 m"
+  },
+  {
+    "id": 3,
+    "site": "滨海天台",
+    "idle": [
+      false,
+      "—",
+      null,
+      245,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      84.44,
+      true
+    ],
+    "errors": 62,
+    "focus": "未翻越 · 在橙线处按空格"
+  },
+  {
+    "id": 3,
+    "site": "吊塔工区",
+    "idle": [
+      false,
+      "—",
+      null,
+      310,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      115.14,
+      true
+    ],
+    "errors": 87,
+    "focus": "碰到移动吊箱，提前移到空隙一侧"
+  },
+  {
+    "id": 3,
+    "site": "云端中环",
+    "idle": [
+      false,
+      "—",
+      null,
+      390,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      145.08,
+      true
+    ],
+    "errors": 115,
+    "focus": "沿箭头移到右侧通道"
+  },
+  {
+    "id": 4,
+    "site": "松湖林道",
+    "idle": [
+      true,
+      "C",
+      null,
+      74.68,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      59.9,
+      true
+    ],
+    "errors": 5,
+    "focus": "飞坡落地失衡 · 损失 103 km/h"
+  },
+  {
+    "id": 4,
+    "site": "赤沙飞坡",
+    "idle": [
+      false,
+      "—",
+      null,
+      132,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      81.57,
+      true
+    ],
+    "errors": 15,
+    "focus": "飞坡落地失衡 · 损失 106 km/h"
+  },
+  {
+    "id": 4,
+    "site": "雪脊速降",
+    "idle": [
+      false,
+      "—",
+      null,
+      144,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      95.13,
+      true
+    ],
+    "errors": 16,
+    "focus": "车头过低 · 腾空时松油并轻点 S · 损失 43 km/h"
+  },
+  {
+    "id": 5,
+    "site": "粉雪松林",
+    "idle": [
+      false,
+      "F",
+      120,
+      47.73,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      7822,
+      49.3,
+      true
+    ],
+    "errors": 0,
+    "focus": "漏过第 2 道旗门"
+  },
+  {
+    "id": 5,
+    "site": "冰川飞台",
+    "idle": [
+      false,
+      "F",
+      0,
+      58.77,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      10149,
+      60.57,
+      true
+    ],
+    "errors": 0,
+    "focus": "漏过第 1 道旗门"
+  },
+  {
+    "id": 5,
+    "site": "极光刃脊",
+    "idle": [
+      false,
+      "F",
+      0,
+      122,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      13819,
+      73.25,
+      true
+    ],
+    "errors": 17,
+    "focus": "漏过第 1 道旗门"
+  },
+  {
+    "id": 6,
+    "site": "落日滨湾",
+    "idle": [
+      true,
+      "D",
+      null,
+      136.82,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      73.98,
+      true
+    ],
+    "errors": 39,
+    "focus": "T1 · 未提前制动 · 入弯 311 km/h"
+  },
+  {
+    "id": 6,
+    "site": "雪峰之巅",
+    "idle": [
+      true,
+      "D",
+      null,
+      174.93,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      106.02,
+      true
+    ],
+    "errors": 51,
+    "focus": "赛车接触　·　损失车速"
+  },
+  {
+    "id": 6,
+    "site": "霓虹雨港",
+    "idle": [
+      true,
+      "D",
+      null,
+      204.08,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      139.68,
+      true
+    ],
+    "errors": 72,
+    "focus": "赛车接触　·　损失车速"
+  },
+  {
+    "id": 7,
+    "site": "翡翠浪湾",
+    "idle": [
+      false,
+      "D",
+      80,
+      14.38,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      45.75,
+      true
+    ],
+    "focus": "错过第 1 个转向点"
+  },
+  {
+    "id": 7,
+    "site": "熔金海岸",
+    "idle": [
+      false,
+      "D",
+      99,
+      14.95,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      55.24,
+      true
+    ],
+    "focus": "错过第 1 个转向点"
+  },
+  {
+    "id": 7,
+    "site": "风暴断崖",
+    "idle": [
+      false,
+      "D",
+      40,
+      10.76,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      65.37,
+      true
+    ],
+    "focus": "错过第 1 个转向点"
+  },
+  {
+    "id": 9,
+    "site": "翡翠潟湖",
+    "idle": [
+      true,
+      "C",
+      380,
+      57.53,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      52.49,
+      true
+    ],
+    "focus": "漏过第 3 道浮门"
+  },
+  {
+    "id": 9,
+    "site": "落日岩门",
+    "idle": [
+      true,
+      "C",
+      188,
+      82.21,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      66.82,
+      true
+    ],
+    "focus": "漏过第 2 道浮门"
+  },
+  {
+    "id": 9,
+    "site": "黑沙风暴",
+    "idle": [
+      true,
+      "C",
+      95,
+      108.42,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      1000,
+      79.9,
+      true
+    ],
+    "focus": "漏过第 2 道浮门"
+  },
+  {
+    "id": 10,
+    "site": "长风岬",
+    "idle": [
+      false,
+      "D",
+      null,
+      141,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      106.34,
+      true
+    ],
+    "focus": "横浪打偏　·　修正方向"
+  },
+  {
+    "id": 10,
+    "site": "玄岩水道",
+    "idle": [
+      false,
+      "D",
+      null,
+      139,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      91.96,
+      true
+    ],
+    "focus": "横浪打偏　·　修正方向"
+  },
+  {
+    "id": 10,
+    "site": "蓝冰峡湾",
+    "idle": [
+      false,
+      "D",
+      null,
+      420,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      null,
+      327.13,
+      true
+    ],
+    "focus": "横浪打偏　·　修正方向"
+  },
+  {
+    "id": 11,
+    "site": "曼哈顿双塔",
+    "idle": [
+      false,
+      "—",
+      157,
+      13.45,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      998,
+      38.18,
+      true
+    ],
+    "focus": "重心失稳"
+  },
+  {
+    "id": 11,
+    "site": "雷鸣瀑布",
+    "idle": [
+      false,
+      "—",
+      25,
+      3.82,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      998,
+      56.98,
+      true
+    ],
+    "focus": "重心失稳"
+  },
+  {
+    "id": 11,
+    "site": "赤壁深渊",
+    "idle": [
+      false,
+      "—",
+      15,
+      3.08,
+      false
+    ],
+    "pro": [
+      true,
+      "S",
+      998,
+      78.18,
+      true
+    ],
+    "focus": "重心失稳"
+  }
+]

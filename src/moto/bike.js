@@ -1,3 +1,6 @@
+import {team} from '../kit.js'
+import {armour,gripGlove} from '../riding.js'
+import {reach} from '../reach.js'
 import * as T from 'three'
 import {wheel} from './wheel.js'
 import {wheelbase,riderPose} from './dynamics.js'
@@ -32,21 +35,6 @@ function shell(p,m,sections){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals()
  m.side=T.DoubleSide;add(p,geo,m)
-}
-// Two-link solver in chassis coordinates. The pole keeps elbows wide and
-// knees ahead of the pegs as the rider stands or absorbs a landing.
-const downward=vec(0,-1,0)
-function reach(upper,lower,origin,goal,pole,l1,l2,parent){
- const ray=goal.sub(origin),dist=clamp(ray.length(),.001,l1+l2-.001)
- ray.normalize()
- const along=(dist*dist+l1*l1-l2*l2)/(2*dist)
- pole.addScaledVector(ray,-pole.dot(ray)).normalize()
- const first=ray.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-along*along)))
- const second=ray.multiplyScalar(dist).sub(first)
- const q=new T.Quaternion().setFromUnitVectors(downward,first.normalize())
- upper.quaternion.copy(q)
- if(parent)upper.quaternion.premultiply(parent.clone().invert())
- lower.quaternion.setFromUnitVectors(downward,second.normalize()).premultiply(q.invert())
 }
 export function bike(scene,race=number()){
  const root=group(scene),chassis=group(root),fork=group(chassis,0,1,-.445)
@@ -90,6 +78,33 @@ export function bike(scene,race=number()){
   oval(fork,paint,side*.37,.169,-.04,.116,.045,.033)
   rod(fork,black,.008,[side*.28,.16,.04],[side*.346,.13,-.041])
  }
+ // Shape the air box, clutch cover, skid plate and shock around the swingarm pivot.
+ const bronze=mat(0xb57a43,.53,.38)
+ shell(chassis,black,[[.03,.62,.116,.089],[.18,.685,.143,.175],[.35,.742,.131,.111],[.56,.855,.09,.043]])
+ shell(chassis,steel,[[-.38,.48,.135,.047],[-.27,.394,.155,.072],[.04,.385,.152,.07],[.19,.433,.125,.041]])
+ block(chassis,black,0,.57,-.19,.286,.19,.25).rotation.x=-.28
+ rod(chassis,alloy,.036,[0,.39,.31],[0,.8,.14])
+ const coil=Array.from({length:100},(_,i)=>{
+  const u=i/99,a=u*15*Math.PI
+  return vec(.056*Math.cos(a),.445+.267*u,.292-.114*u+.056*Math.sin(a))
+ })
+ add(chassis,new T.TubeGeometry(new T.CatmullRomCurve3(coil),110,.012,6),gold)
+ for(const side of [-1,1]){
+  const x=side*.164
+  rod(chassis,black,.113,[x*.62,.498,-.103],[x,.498,-.103])
+  rod(chassis,bronze,.096,[x,.498,-.103],[x*1.085,.498,-.103])
+  rod(chassis,steel,.065,[x*1.085,.498,-.103],[x*1.1,.498,-.103])
+  for(let i=0;i<6;i++){
+   const a=Math.PI*i/3
+   oval(chassis,alloy,x*1.095,.498+.082*Math.sin(a),-.103+.082*Math.cos(a),.008,.011,.011)
+  }
+  rod(chassis,alloy,.023,[x*.81,.84,.39],[x*.86,.454,.12])
+  block(chassis,paint,x*.9,.51,-.291,.038,.273,.072).rotation.x=-.39
+  for(let j=0;j<4;j++)block(chassis,alloy,x*.88,.58+j*.03,-.197,.022,.012,.138).rotation.x=-.16
+  const header=[[-.292,.614],[-.362,.52],[-.317,.423],[-.16,.382],[.134,.422],[.313,.587],[.495,.716]]
+  if(side>0)add(chassis,new T.TubeGeometry(new T.CatmullRomCurve3(header.map(([z,y])=>vec(x*1.04,y,z))),32,.025,9),bronze)
+  rod(chassis,ivory,.013,[x,.836,.11],[x,.897,.424])
+ }
  const swing=group(chassis,0,.45,.106)
  for(const side of [-1,1])rod(swing,alloy,.036,[side*.109,0,0],[side*.094,-.10,.612])
  for(const i of [-1,1])rod(swing,steel,.009,[-.107,i*.036,0],[-.107,-.10+i*.097,.612])
@@ -122,6 +137,8 @@ export function bike(scene,race=number()){
   oval(hand,black,-side*.05,.001,.014,.027,.027,.051)
  }
  const rider=athlete(chassis)
+ team(paint);armour(rider,paint)
+ const raceGloves=[-1,1].map(side=>gripGlove(fork,side,.38,.162,.052,paint))
  chassis.name="sprung frame";fork.name="steering head"
  const {head,body,arms,legs}=rider
  for(const {side,hand} of arms)hand.name=side>0?'right glove':'left glove'
@@ -135,7 +152,11 @@ export function bike(scene,race=number()){
  }
  bib.computeVertexNormals()
  add(body,bib,race,0,.288,.17)
- for(const {knee,boot} of legs){
+ for(const {knee,boot,side} of legs){
+  oval(knee,black,0,-.047,-.058,.087,.12,.055)
+  oval(knee,paint,0,-.041,-.094,.069,.079,.024)
+  for(const y of [-.25,-.33])block(knee,paint,.078*side,y,-.025,.012,.031,.046)
+  for(const y of [-.24,-.35])rod(knee,black,.012,[side*.067,y,-.046],[side*.044,y,-.075])
   tailor(knee,ivory,[[-.417,.06,.068],[-.378,.066,.073],[-.29,.076,.081],[-.202,.082,.09],[-.16,.077,.087]],0)
   for(const y of [-.244,-.325])tailor(knee,steel,[[y,.081,.09],[y+.015,.081,.09]],0)
   oval(boot,ivory,0,-.034,-.063,.073,.049,.152)
@@ -164,6 +185,9 @@ export function bike(scene,race=number()){
   front.rotate(frontSpin,s.frontRate,shutter)
   const p=riderPose(s,clock,motion)
   rider.root.visible=!first;gloves.visible=first
+  for(const hand of raceGloves)hand.visible=!first
+  raceGloves[1].rotation.x=p.wrist*.64
+  raceGloves[0].rotation.x=-.093*s.brace
   if(first){
    for(const {hand,side} of wrists){
     hand.rotation.x=side>0?p.wrist*.64:-.093*s.brace

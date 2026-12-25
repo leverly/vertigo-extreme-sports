@@ -7,6 +7,7 @@ const {current,onSide}=classic
 const kinds={V:'vault',S:'slide',L:'pass',R:'pass',G:'gap',WL:'wall',WR:'wall',M:'load',PL:'pad',PR:'pad'}
 const sizes={vault:.64,slide:1.66,pass:2.5,load:2.4}
 const gravity=11.2,takeoff=5.65
+export const vaultLast=.72
 export const airTime=drop=>(takeoff+Math.sqrt(takeoff*takeoff+2*gravity*drop))/gravity
 // Each tuple starts with *clear deck* after the previous obstacle, then
 // obstacle code, optional span, vertical drop and safe landing half-width.
@@ -89,13 +90,14 @@ export function runStep(s,steer=0,slide=false,jump=false,sprint=false){
  s.t=++s.n*dt;s.event=''
  if(s.t>=s.site.limit){s.end=true;return}
  const o=current(s),age=s.t-s.since,pressS=slide&&!s.heldS
+ if(!slide&&s.heldS)s.releaseAt=s.t
  s.heldS=slide
  if(s.move==='miss'){
    if(age>=1.12){
      const cp=s.site.checks[s.section]
      s.i=cp.i;s.d=cp.d;s.floor=cp.floor;s.perfect=s.bank;s.rolls=s.rollBank
      s.v=s.site.pace*.79;s.x=s.vy=s.y=s.slide=s.edge=0;s.land=s.rollAt=-1
-     s.armed=false;s.lastClear=0;s.resumeAt=s.t
+     s.slideGate=-1;s.armed=false;s.lastClear=0;s.resumeAt=s.t
      start(s,'run');s.event='resume'
    }
    return
@@ -109,13 +111,15 @@ export function runStep(s,steer=0,slide=false,jump=false,sprint=false){
  s.buffer=jump?.12:Math.max(0,s.buffer-dt)
  if(grounded&&s.buffer>0){
    s.buffer=0;s.edge=0;s.slide=0
-   if(o?.kind==='vault'&&left<=4.65&&left>=.72)start(s,'vault')
+   if(o?.kind==='vault'&&left<=4.65&&left>=vaultLast)start(s,'vault')
    else if(o?.kind==='wall'&&onSide(s,o)&&left<=windowSize(s,o)+.07)start(s,'wall')
    else{start(s,'jump');s.vy=takeoff+lift(s,o);s.armed=false}
    s.event=s.move
  }else if(grounded&&pressS){
+   s.slideGate=s.i;s.slideStart=s.d;s.slideAt=s.t;s.releaseAt=0;s.slideEnd=''
    start(s,'slide');s.event='slide'
  }else if(s.move==='slide'&&((!slide&&age>.6)||age>1.08)){
+   s.slideEnd=age>1.08||o?.d-s.slideStart>5?'起滑太早 · 离横梁 3 米再按 S':'松手太早 · 滑过横梁后再松 S'
    start(s,'run')
  }
  s.slide=clamp(s.slide+(s.move==='slide'?8:-6)*dt)
@@ -169,8 +173,14 @@ export function runStep(s,steer=0,slide=false,jump=false,sprint=false){
    }else if(s.d>=o.d-.18&&before<=o.end+.18){
      if(o.kind==='pass'&&!onSide(s,o))return fail(s,'沿箭头移到'+(o.side===1?'右':'左')+'侧通道')
      if(o.kind==='load'&&Math.abs(s.x-loadX(o,s.t))<2.55)return fail(s,'碰到移动吊箱，提前移到空隙一侧')
-     if(o.kind==='slide'&&s.slide<.58)return fail(s,'到青线时按下 S，滑过横梁')
-     if(o.kind==='vault'&&s.move!=='vault'&&s.y<.91)return fail(s,'在橙色标线按空格翻越')
+     if(o.kind==='slide'&&s.slide<.58){
+       const reason=s.slideGate!==s.i?'未起滑 · 到青线按住 S':
+         s.slideEnd||'起滑太晚 · 在青线前准备按 S'
+       const detail=s.slideGate===s.i?' · 按下 '+s.slideAt.toFixed(2)+' / '+(s.releaseAt?'松开 '+s.releaseAt.toFixed(2):'未松开')+' / 撞梁 '+s.t.toFixed(2)+' s':''
+       return fail(s,reason+detail)
+     }
+     if(o.kind==='vault'&&s.move!=='vault'&&s.y<.91)return fail(s,
+       s.move==='jump'?(s.takeD<o.d-4.65?'起跳太早 · 靠近橙线再翻越':'起跳太晚 · 提前按空格'):'未翻越 · 在橙线处按空格')
      if(s.d>o.end+.18&&s.move!=='vault'){
        clear(s,o.kind==='pass'?s.x*o.side>=1.72:o.kind==='load'?Math.abs(s.x-loadX(o,s.t))>=2.95:
          o.kind==='slide'?s.takeD>=o.d-3.65:s.takeD>=o.d-3.6)

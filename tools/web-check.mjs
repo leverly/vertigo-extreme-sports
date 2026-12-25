@@ -9,7 +9,7 @@ const home=pathToFileURL(resolve('极境网页版.html')).href
 const output='.build/web-check'
 await mkdir(output,{recursive:true})
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
-const names=['高空蹦极','翼装飞行','直升机跳伞','城市跑酷','越野摩托车']
+const names=['高空蹦极','翼装飞行','直升机跳伞','城市跑酷','越野摩托车','单板滑雪']
 try{
  for(const url of [process.argv[2],home].filter(Boolean)){
   const local=url===home,kind=local?'offline':'online'
@@ -38,7 +38,7 @@ try{
    await page.setViewportSize({width:1152,height:720})
   }
   try{
-   for(const i of [4,3,2,1,0]){
+   for(const i of [5,4,3,2,1,0]){
     await page.locator('.sports button[data-id="'+i+'"]').click()
     assert.equal(await text('sportTitle'),names[i])
     for(const n of local?[0]:[0,1,2]){

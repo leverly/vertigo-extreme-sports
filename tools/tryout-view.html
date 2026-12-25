@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极境 · 实机复盘与回访</title>
+<style>
+:root{color-scheme:dark;--ink:#eff7f8;--dim:#a2b3bc;--line:#2d3a42;--sea:#78ecd5;--sun:#ff692e;font:15px/1.65 system-ui,"PingFang SC",sans-serif;color:var(--ink);background:#081017}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}button,a,input,select,textarea{font:inherit}a{color:var(--sea);text-underline-offset:4px}button,select,textarea{border:1px solid var(--line);border-radius:5px;background:#121e27;color:inherit;padding:7px 13px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#153733;border-color:var(--sea);color:var(--sea)}
+main{width:min(1300px,94%);margin:auto;padding:24px 0 50px}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:0 0 14px}header b{font:italic 1000 23px/1 Arial;letter-spacing:-.8px}header b i{color:var(--sun)}header span,small,footer,.note,.muted{color:var(--dim);font-size:13px}h1{font-size:clamp(25px,3.2vw,44px);letter-spacing:-.035em;line-height:1.25;margin:24px 0 12px}
+p{color:#c4d2d9}nav{justify-content:start;gap:6px;margin:20px 0 12px}nav button{padding:6px 11px;font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(286px,28%);align-items:start;gap:24px}
+figure{margin:0;position:relative;overflow:hidden;border-radius:7px;background:#16222b}
+img,video{display:block;width:100%;aspect-ratio:1.6;object-fit:contain;background:#050a0e}
+[hidden]{display:none!important}.row{padding:9px 0}.row strong{font-size:18px}
+.switch{display:flex;flex-wrap:wrap;gap:5px}.switch button{font-size:13px}
+.note{padding:8px 0 12px}.action{font-weight:700;text-decoration:none;padding:8px 14px;color:#fff;background:#c6400e;border-radius:4px}
+aside{border-left:1px solid var(--line);padding:4px 0 0 20px}h2{font-size:21px}aside p{font-size:14px;margin:8px 0 16px}
+form label{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:14px;margin:6px 0}select{font-size:14px;max-width:100%;padding:7px}
+textarea{resize:vertical;cursor:text;width:100%;min-height:75px;margin:6px 0;font-size:14px}#export{width:100%;font-weight:650;color:var(--sea)}
+#export:disabled{opacity:.55;cursor:default}.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:28px 0;border-block:1px solid var(--line);padding:22px 0}
+h3{color:var(--sea);font-size:15px;margin-bottom:6px}.findings p{font-size:14px}footer{justify-content:start;gap:18px}
+@media(max-width:900px){.stage,.findings{grid-template-columns:1fr}aside{padding:16px 0 0;border:0;border-top:1px solid var(--line)}main{width:92%}nav{overflow-x:auto;flex-wrap:nowrap}nav button{flex-shrink:0}header span{font-size:11px}.switch button{padding:7px 9px}}
+</style>
+<main>
+<header><b><i>///</i> VERTIGO</b><span>本地复测　/　11 项运动　·　33 个场地　/　BUILD_ID</span></header>
+<h1>从选场到上手，落差在哪里？</h1>
+<p>旧选场图把特写、光影和动作放在了一起。实际游玩时，还要看见下一道障碍、仪表和落点。现在，选场用同场地的实机帧，操作手感可以直接接管试。</p>
+<nav id="sports" aria-label="运动"></nav>
+<div class="stage"><section>
+<div class="row"><select id="site" aria-label="选择场地"></select><div class="switch" id="views"><button>选场原帧</button><button>带界面实机</button><button>动作片段</button></div></div>
+<figure><img id="picture" alt=""><video id="film" controls playsinline muted preload="none" hidden src="../production/tryout/极境-11项实机动作.mp4"></video></figure>
+<div class="note" id="caption"></div>
+<div class="row"><a class="action" target="_blank" rel="noopener" id="play">进入项目 ↗</a><span class="muted" id="guide"></span></div>
+</section><aside>
+<h2>试玩后再记录</h2>
+<p id="question"></p>
+<form id="response">
+<label>设备与输入<select name="device"><option value="">未选择</option><option>电脑键盘</option><option>电脑手柄</option><option>手机触屏</option><option>平板触屏</option><option>其他</option></select></label>
+<label>画面符合预期<select name="visual"></select></label>
+<label>操作可预判<select name="feel"></select></label>
+<label>愿意再玩一局<select name="again"><option value="">未选择</option><option>愿意</option><option>不确定</option><option>不愿意</option></select></label>
+<label>眩晕或不适<select name="comfort"><option value="">未选择</option><option>没有</option><option>轻微</option><option>需要停止</option></select></label>
+<textarea name="detail" aria-label="具体反馈" placeholder="哪个场地、几秒时？做了什么，实际发生了什么？请勿填写姓名等个人信息。" maxlength="1000"></textarea>
+</form><button id="export" disabled>导出本次记录</button>
+<div class="note">1 分代表完全不符合，5 分代表完全符合。记录只保留在当前页面，刷新后清空。导出文件留在本机，不会自动发送。</div>
+</aside></div>
+<section class="findings">
+<div><h3>01　先校准预期</h3><p>原画特写与跟随视角的主体大小、场景密度差异很大。三张场地卡和大图已改用对应实机截图。演示按玩家设置实时运行，可暂停、切镜头或从当前时刻练习。</p></div>
+<div><h3>02　让动作更好读</h3><p>快速点按在两帧之间也会进入模拟。风中细粒随气流漂移，转弯和着水会留下轨迹。小屏重排了触控区。手柄振动可在设置中单独启用。</p></div>
+<div><h3>03　把结论留给玩家</h3><p>程序检查能找出错场、回放错位和存档污染。它不能判断真实延迟、晕动和退玩意愿。请分别记录曾经退玩的玩家与新玩家的体验，不要合成一个总分。</p></div>
+</section>
+<footer><a href="实机一致性验收.html">查看旧版落差</a><a href="../design/实机体验验收规范.md">开发验收规范</a><a href="tryout/实机取样.json">33 场取样记录</a><a href="../production/tryout/极境-11项实机动作.mp4">完整 44 秒实机片段</a></footer></main>
+<script>
+const games=/*GAMES*/
+const $=id=>document.getElementById(id),notes=new Map(),form=$('response'),clip=$('film')
+let active=10,idx=2,view=1
+for(const el of [form.elements.visual,form.elements.feel])for(const i of ['',1,2,3,4,5])el.add(new Option(i?i+' 分':'未选择',i))
+const course=()=>games[active].courses[idx]
+function paint(){
+ const g=games[active],s=course(),t=active*4
+ clip.pause()
+ $('picture').hidden=view===2;clip.hidden=view!==2
+ $('picture').src=view?s.live:s.cover
+ $('picture').alt=g.name+' · '+s.name+(view?'带界面实机':'选场原帧')
+ $('play').href='../极境网页版.html#'+g.link
+ $('guide').textContent='选择「'+s.name+'」后按 T 看 '+s.length+' 秒演示，再按 T 接管。'
+ $('question').textContent=g.prompt
+ $('caption').textContent=['均衡画质 · 跟随视角 · 选场截图已隐藏操作界面，与实机示例取自不同时间。','均衡画质 · 1280 × 800 · 出发 '+s.time.toFixed(2)+' 秒 · 录入按键驱动，保留界面。','本项目片段为第 '+t+' 至 '+(t+4)+' 秒 · '+g.courses[g.videoIndex].name+' · 1 倍速、静音，按模拟时钟逐帧导出。'][view]
+ for(const [bar,k] of [['sports',active],['views',view]])Array.from($(bar).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ if(view===2){clip.currentTime=t;clip.play().catch(()=>{})}
+ for(const el of form.elements)el.value=notes.get(s.key)?.[el.name]||''
+}
+function openSport(k){
+ const g=games[k];active=k;idx=g.videoIndex
+ $('site').replaceChildren(...g.courses.map((s,i)=>new Option(s.name,i,i===idx,i===idx)))
+ paint()
+}
+games.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g.name;b.onclick=()=>openSport(i);$('sports').append(b)})
+Array.from($('views').children).forEach((b,i)=>b.onclick=()=>{view=i;paint()})
+$('site').onchange=e=>{idx=+e.target.value;view=Math.min(1,view);paint()}
+clip.ontimeupdate=()=>{if(!clip.paused&&clip.currentTime>=active*4+3.97)clip.pause()}
+form.oninput=()=>{
+ const s=course(),values=Object.fromEntries(new FormData(form))
+ if(Object.values(values).some(x=>x.trim()))notes.set(s.key,{...values,site:s.name,sport:games[active].name})
+ else notes.delete(s.key)
+ $('export').disabled=!notes.size
+ $('export').textContent='导出本次记录'+(notes.size?' · '+notes.size+' 场':'')
+}
+$('export').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({build:'BUILD_ID',responses:[...notes.values()]},null,2)],{type:'application/json'}))
+ link.download='极境试玩反馈.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+openSport(active)
+</script></html>

@@ -4,6 +4,12 @@ import {riverMirror,waterGLSL} from './reflections.js'
 
 // Each panorama has its own time of day. Values are linear-light intensities.
 const lighting={
+  towers:  [[-.88,.18,-1],0xffc18a,5.1,465],
+  cascade: [[.39,.68,-1],0xffefce,4.6,196],
+  rift:    [[.52,.36,-1],0xffb56a,5.45,345],
+  powder:  [[.71,.52,-.83],0xffe2bc,4.3,365],
+  serac:   [[.9,.85,-.34],0xfff6ec,3.6,520],
+  aurora:  [[-.64,.68,-.7],0x93bcff,2.27,445],
   timber:  [[-.78,.72,-.37],0xffe4b8,4.1,465],
   badlands:[[.80,.43,-.92],0xffc082,5.4,610],
   summit:  [[-.75,.59,-.53],0xffe7cc,4.25,560],
@@ -98,11 +104,11 @@ const glassFinish=`
  }
 `
 
-function lightSurface(m,kind,uniforms,quality,planar){
+function lightSurface(m,kind,uniforms,quality,planar,wing){
  const isWater=kind==='water',lit=kind==='pbr'||kind==='rock'
  const scatter=kind==='rock'||kind==='pine'||isWater
- const steps=kind==='pine'?3:quality===2?12:7
- decorate(m,kind+'-'+quality+'-'+planar,shader=>{
+ const steps=kind==='pine'?3:quality===2?12:wing?5:7
+ decorate(m,kind+'-'+quality+'-'+planar+'-'+steps,shader=>{
    Object.assign(shader.uniforms,uniforms)
    shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>',`
      #include <project_vertex>
@@ -140,7 +146,9 @@ function lightSurface(m,kind,uniforms,quality,planar){
    // Keep some ridgeline detail through the longest sightlines. The normal
    // exponential fog otherwise paints a solid cutout in front of the panorama.
    const fog=scatter?T.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','fogColor, fogFactor * .81')+
-     '\ngl_FragColor.rgb=sunAir(gl_FragColor.rgb,worldP);':'#include <fog_fragment>'
+     (quality?
+       '\ngl_FragColor.rgb=sRGBTransferEOTF(vec4(sunAir(sRGBTransferOETF(gl_FragColor).rgb,worldP),1.)).rgb;':
+       '\ngl_FragColor.rgb=sunAir(gl_FragColor.rgb,worldP);'):'#include <fog_fragment>'
    shader.fragmentShader=head+shaderCode.replace('#include <opaque_fragment>',
      finish+film+'\n#include <opaque_fragment>').replace('#include <fog_fragment>',
      fog)
@@ -181,7 +189,7 @@ function surroundings(renderer,scene,site,sky,ground,sun,hemi,dir,quality){
 }
 
 export function daylight(scene,renderer,site,quality){
- const night=site.id==='spire'
+ const night=site.id==='spire'||site.id==='aurora'
  const [direction,tone,power,range]=lighting[site.id]||lighting.sky
  const dir=new T.Vector3(...direction).normalize()
  scene.userData.trackingShadow=!site.park&&quality>0
@@ -193,7 +201,7 @@ export function daylight(scene,renderer,site,quality){
  sun.position.copy(dir).multiplyScalar(38)
  sun.color.setHex(tone);sun.intensity=power
  if(!night){
-   const dry=['red','mesa','dunes','badlands'].includes(site.id)
+   const dry=['red','mesa','dunes','badlands','rift'].includes(site.id)
    hemi.color.setHex(dry?0xa5c1ff:site.id==='fjord'?0x97d4ff:0xb5dbff)
    hemi.groundColor.setHex(dry?0xe69492:0x8baccd)
    hemi.intensity=site.park?1.33:1.36
@@ -243,7 +251,7 @@ export function daylight(scene,renderer,site,quality){
  const {env,dome,probe}=surroundings(renderer,scene,site,sky,ground,sun,hemi,dir,quality)
  const mirror=river&&riverMirror(renderer,env,dome,river.userData.level,site.sky||site.park?0:quality)
  if(mirror)Object.assign(uniforms,mirror.uniforms)
- for(const [m,kind] of materials)lightSurface(m,kind,uniforms,quality,!!mirror?.uniforms.mirrorTex.value)
+ for(const [m,kind] of materials)lightSurface(m,kind,uniforms,quality,!!mirror?.uniforms.mirrorTex.value,site.wing)
  const tracking=scene.userData.trackingShadow
  if(tracking){
    renderer.shadowMap.enabled=true

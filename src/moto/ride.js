@@ -62,7 +62,8 @@ function land(s,slopeY){
   if(s.boost)s.v=Math.min(34,s.v+2.4)
   message(s,s.boost?'完美飞坡 · 加速':'平稳落地')
  }else{
-  s.v*=.72;message(s,'重落地 · 减速')
+  s.v*=s.site.classic?.72:.57
+  message(s,s.pitch<Math.atan(slopeY)?'车头过低 · 腾空时松油并轻点 S':'重落地 · 提前压低车头')
  }
  s.boost=false
 }
@@ -91,7 +92,7 @@ export function rideStep(s,steer=0,drive=0,pop=false){
   // Trail-following assistance leaves the outside drift and racing line to the rider.
   const input=s.steer*Math.min(21,3.4*s.v)
   const lateral=s.air?input*.26-s.vx*1.1-turn*.19:
-    (input-2.75*s.vx-.88*offset)*grip-turn*(.45+.07*site.rank)
+    (input-2.75*s.vx-(site.classic?.88:.52)*offset)*grip-turn*((site.classic?.45:.59)+.07*site.rank)
   s.vx=clamp(s.vx+lateral*dt,-8,8)
   s.offset+=s.vx*dt
   const run=s.v/Math.hypot(1,heading(site,d))
@@ -140,5 +141,6 @@ export function rideStep(s,steer=0,drive=0,pop=false){
 }
 export function rideScore(s){
  const {site,won,t}=s
- return {time:t,won,grade:!won?'—':t<=site.goal&&!s.faults&&s.clean>=.7*site.jumps.length?'S':t<=site.goal*1.12&&s.faults<3?'A':t<=site.goal*1.3?'B':'C'}
+ const control=Math.min(s.clean/site.jumps.length,s.cleared/site.gates.length)
+ return {rules:2,time:t,won,grade:!won?'—':t<=site.goal&&!s.faults&&s.clean>=.7*site.jumps.length?'S':t<=site.goal*1.12&&s.faults<3&&control>=.5?'A':t<=site.goal*1.3&&control>=.33?'B':'C'}
 }

@@ -10,7 +10,7 @@ final class Resources: NSObject, WKURLSchemeHandler {
         }
         let file = root.appendingPathComponent(url.path).standardizedFileURL
         let types = ["html":"text/html", "css":"text/css", "js":"application/javascript",
-                     "png":"image/png", "woff2":"font/woff2"]
+                     "png":"image/png", "webp":"image/webp", "woff2":"font/woff2"]
         guard file.path.hasPrefix(root.path + "/"), let mime = types[file.pathExtension],
               let data = try? Data(contentsOf: file) else {
             task.didFailWithError(URLError(.fileDoesNotExist)); return
@@ -92,7 +92,7 @@ final class GameApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WK
         window.makeFirstResponder(game)
         NSApp.activate(ignoringOtherApps:true)
         #endif
-        let sports = ["bungee", "wingsuit", "skydive", "parkour", "moto"]
+        let sports = ["jetski", "highwire", "kayak", "bungee", "wingsuit", "skydive", "parkour", "moto", "snowboard", "f1", "surf"]
         let entry = sports.first { CommandLine.arguments.contains("--" + $0) }
         let fragment = entry.map { "#" + $0 } ?? ""
         game.load(URLRequest(url:URL(string:"vertigo://game/index.html" + fragment)!))

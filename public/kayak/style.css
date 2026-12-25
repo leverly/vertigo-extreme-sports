@@ -1,0 +1,74 @@
+#home .sports [data-icon=kayak]{font-size:23rem}
+#home .sports [data-id="10"]{order:10}
+.kayak #backdrop img{object-position:66% 43%}
+body.kayak #runInfo{display:flex}
+.kayak .metrics{margin:21rem 0 27rem}
+.kayak .site:before{background-size:146% auto;background-position:87% 47%}
+.kayak[data-mode=home] nav{background:#06152684;border-radius:5rem;padding:0 9rem;backdrop-filter:blur(12px)}
+.kayak:not([data-mode=home]) #shade{background:linear-gradient(180deg,#04122294,transparent 22%,transparent 73%,#03101cb3),radial-gradient(ellipse 79% 72%,transparent 48%,#03142569)}
+body:not(.kayak) #kayHud,.kayak #tele,.kayak #alt,.kayak #track,.kayak #toast,body:not([data-mode=fly]) #kayHelp{display:none}
+#kayHud{font-size:14rem;letter-spacing:.7rem;font-variant-numeric:tabular-nums;text-shadow:0 1rem 5rem #001526}
+#kayLeg,#kayFeedback{position:absolute;top:4.4%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;filter:drop-shadow(0 1rem 4rem #08152194)}
+#kayLeg{width:280rem;font:700 15rem Inter}
+#kayDist{font-size:32rem}
+#kayRail{position:relative;margin-top:6rem;height:5rem;transform:skew(-15deg);background:#ffffff66}
+#kayRail b{height:100%;display:block;background:var(--accent);border-right:3rem solid white}
+#kayRail i{position:absolute;width:2rem;height:8rem;top:-1rem;background:white}
+#kayFeedback{top:14.5%;font-size:20rem;font-weight:800;font-style:italic}
+#kayTarget{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4rem;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2rem 4rem #051d30b3)}
+#kayTarget b{font:700 14rem Inter;letter-spacing:.3rem;background:#081e31a6;padding:3rem 7rem;border-radius:3rem}
+#kayTarget svg{width:32rem;height:14rem}
+#kayChart,#kayData{position:absolute;top:48%;transform:translateY(-50%);background:linear-gradient(120deg,#061d30cc,#04152587);border:1px solid #c3faff48;border-radius:7rem;padding:16rem;backdrop-filter:blur(7px)}
+#kayChart{right:4vw;text-align:center;padding:11rem 6rem}
+#kayChart svg{width:148rem;height:167rem;margin:6rem 0}
+#kayData{left:4vw;width:171rem;letter-spacing:.4rem}
+#kaySpeed{font-size:60rem}
+#kayPace{margin:5rem 0}
+#kayTank{height:6rem;background:#ffffff42;transform:skewX(-14deg)}
+#kayTank i{display:block;height:100%;background:#5df7d9}
+#kayTank.low i{background:var(--accent)}
+#kayWind{font-size:13rem;margin:11rem 0 19rem}
+#kayTime{font-size:36rem}
+#kayLimit{font-size:13rem;color:#cce1eb}
+.kayak #ready,#kayHelp{bottom:3.3%;gap:10rem}
+.kayak #ready p,#kayHelp .controls,#kayCue{padding:8rem 15rem;border-radius:5rem;border:1px solid #fff4;background:#021627b8;letter-spacing:.7rem;gap:10rem}
+#kayHelp button:nth-of-type(n+3){margin-left:9rem}
+#kayHud.hot #kayCue,#kayHud.hot #kaySpace{background:#e45415}
+#kayCue{font-size:16rem}
+.kayak #sheet .total strong{font-size:68rem}
+.kayak #sheet .results strong{font-size:26rem}
+@media(max-width:830px) and (orientation:portrait){
+ .kayak #backdrop img{object-position:77% center}
+ #kayLeg{top:11%;width:215rem}
+ #kayFeedback{top:17%}
+ #kayData,#kayChart{padding:7rem;top:43%;font-size:12rem}
+ #kayChart svg{width:106rem;height:120rem}
+ #kayData{width:122rem}
+ #kayWind{margin:8rem 0;font-size:11rem}
+ #kaySpeed{font-size:43rem}
+ #kayTime{font-size:28rem}
+ #kayHelp .controls{padding:6px 3px}
+ #kayHelp button:nth-of-type(n+3){margin:0}
+ #kayHelp .controls button{min-width:31px}
+ .kayak #runInfo{font-size:13rem;gap:7rem}
+ .kayak #runInfo svg{width:62rem}
+ #home header .sports:has(button:nth-child(9)):has([data-icon=kayak]){
+  position:absolute;top:calc(100% + 1.5vh);left:50%;width:100%;padding:3px;
+  transform:translateX(-50%) skewX(-5deg);grid-template-columns:repeat(4,minmax(0,1fr))
+ }
+ .kayak #home .intro{top:34%;width:90vw}
+ .kayak #home h1{font-size:min(15vw,8.4vh)}
+ .kayak #home .pick{width:90vw}
+ .kayak #home .site{min-width:0}
+ .kayak #home .metrics{margin-block:2.6vh}
+}
+
+/* Balance the two rows after adding the ocean events. */
+@media(min-width:831px),(orientation:landscape){
+ #home header .sports:has(button:nth-child(10)) button{flex:0 1 16%;padding:7rem 3rem;white-space:nowrap}
+ #home header .sports:has(button:nth-child(10)) i{display:none}
+ #home header .sports:has(button:nth-child(10)) [aria-pressed=true] i{display:inline-flex;font-size:17rem}
+}
+@media(max-width:1080px) and (orientation:landscape){
+ #home header .sports:has(button:nth-child(10)) [aria-pressed=true] i{display:none}
+}

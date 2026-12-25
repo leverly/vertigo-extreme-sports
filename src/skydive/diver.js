@@ -1,3 +1,4 @@
+import {windTab} from '../wind-tab.js'
 import * as T from 'three'
 import {athlete,parachutePack} from '../athlete.js'
 import {parachute,holdToggles} from '../pilot.js'
@@ -10,6 +11,7 @@ const {PI,cos,sin}=Math
 export function jumper(scene){
  const {root,head,arms,legs,body,ring,link}=athlete(scene)
  ring.visible=link.visible=false
+ const tabs=legs.map(({boot,side})=>windTab(boot,[side*.057,.05,.03],.22,.034,side*2))
  const rig=parachute(scene,root,body,arms),back=parachutePack(body)
  return (s,clock,first,motion=true)=>{
    const {t,opening:f,roll,pitch,spin,flare}=s
@@ -51,6 +53,7 @@ export function jumper(scene){
      holdToggles(limb,f,roll,brake)
    }
    rig(f,s.yaw,bank*.85,brake,first)
+   if(!first)for(const tab of tabs)tab(s,motion)
    root.visible=!first
    return head
  }
@@ -75,12 +78,12 @@ export function skydiveCamera(s,head,camera,cam,clock,motion,orbit){
      (-.92+.45*perspective+.077*amp*sin(t*.51))*(1-fill)*(1-.82*lift)
    const angle=az+lerp(orbiting?-2.36:-2.66,sweep,exit)
    const far=orbiting?9.8:4.72
-   const dist=lerp(lerp(far,orbiting?6.72:3.06,exit),orbiting?11.85:10.87,.45*lift+.55*fill)
+   const dist=lerp(lerp(far,orbiting?4.46:2.83,exit),orbiting?11.85:10.87,.45*lift+.55*fill)
    const pitch=lerp(.214,orbiting?lerp(.56+.17*sin(.44*t),.26,lift):lerp(1.29-.21*perspective,.37+.23*fill,lift),exit)
    const target=y+lerp(1.05,.31,exit)+.96*lift+1.37*fill
    camera.position.set(x+sin(angle)*cos(pitch)*dist,target+sin(pitch)*dist+.028*amp*sin(clock*2.36),z+cos(angle)*cos(pitch)*dist)
    camera.lookAt(x,target+(orbiting?0:.23*exit+.39*fill),z)
-   camera.rotateZ(amp*(-roll*.124+.004*sin(clock*52)*(1-exit)))
+   camera.rotateZ(amp*(-roll*.104+.002*sin(clock*28)*(1-exit)))
    camera.fov=orbiting?49:54+amp*10*rush
  }
  camera.updateProjectionMatrix()

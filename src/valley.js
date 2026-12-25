@@ -231,7 +231,11 @@ export async function valley(scene,site){
  if(!red)settlement(scene,site,rng)
  for(const g of arches(site))bridge(scene,g,rock)
  finishField(scene,site)
- const rings=site.gates.map(g=>gateModel(scene,g))
+ const rings=site.gates.flatMap((gate,index)=>[gate,...(gate.low?[gate.low]:[])].map(g=>{
+  const ring=gateModel(scene,g),low=g!==gate
+  if(low)ring.glow.color.setHex(0x12ffd2)
+  return {...ring,index,low,fork:!!gate.low}
+ }))
  const landing=group(scene),teal=basic(0x64ffe2)
  const locator=basic(0x183e42)
  // Keep the projected touchdown indicator visible through the canopy.
@@ -291,15 +295,16 @@ export async function valley(scene,site){
    shadow.scale.set(4+s.y*.026,1.28+s.y*.041,1)
    sky.position.copy(camera.position);flowClock.value=s.t
    for(const [o,x] of vapour)o.position.x=x+13*sin(.15*s.t+x)
-   for(let i=0;i<rings.length;i++){
-    const {center,rim,glow,white}=rings[i],ahead=site.gates[i].d+s.z
+   for(const {center,rim,glow,white,index:i,low,fork} of rings){
+    const ahead=site.gates[i].d+s.z
     center.visible=ahead>-22&&ahead<720&&!s.opened
     if(!center.visible)continue
     const current=i===s.gate,past=i<s.gate
     // A near miss should never cover the flight path with a wall of orange.
     const fade=cam===2?1:smooth(-1,17,ahead)
     rim.opacity=white.opacity=fade
-    rim.color.setHex(past?(s.mask&(1<<i)?0x62ffbf:0xff4330):current?0xff5312:0xffc57b)
+    const unused=fork&&past&&(s.mask&(1<<i))&&low!==s.lowLine
+    rim.color.setHex(unused?0x879aab:past?(s.mask&(1<<i)?0x62ffbf:0xff4330):low?0x00e7ce:current?0xff5312:0xffc57b)
     white.color.setHex(current?0xffffff:0xffdeb5)
     glow.opacity=fade*(current?.21+.08*sin(s.t*6):.05)
    }

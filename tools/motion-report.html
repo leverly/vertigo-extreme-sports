@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极境 · 画面与体感复盘</title>
+<style>
+:root{color-scheme:dark;--ink:#edf3f5;--muted:#afbeca;--mint:#84f0d8;--accent:#ff804e;--rule:#304050}
+*{box-sizing:border-box}body{margin:0;background:#0a131d;color:var(--ink);font:16px/1.74 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1220px;width:92%;margin:0 auto 5em}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding:18px 0;letter-spacing:.09em}header b{font-size:20px;font-weight:900;font-style:italic}header b:before{content:'/// ';color:var(--accent)}a{color:var(--mint);text-underline-offset:5px}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}h1,h2,h3{line-height:1.27}h1{font-size:clamp(30px,4.5vw,60px);margin:34px 0 14px}h2{font-size:clamp(23px,2.6vw,32px);margin:0}
+h3{margin:.3em 0;font-size:19px}p{margin:.6em 0;color:var(--muted)}.lead{max-width:52em;font-size:1.08em}.lead b,strong,em{color:var(--ink)}em{font-style:normal;color:var(--accent)}
+section{border-top:1px solid var(--rule);padding:26px 0 0;margin:38px 0 0}video{width:100%;display:block;aspect-ratio:1920/680;background:#020508}
+figure{margin:24px 0 0;background:#101f2e;border:1px solid var(--rule);border-radius:10px;overflow:hidden}figcaption{padding:14px 20px;color:#d3dee6}figcaption b{color:var(--mint);margin-right:.8em}
+small{color:var(--muted);font-size:14px}button{cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:inherit;border:1px solid var(--rule);border-radius:5px;min-height:44px;padding:6px 10px;background:#142332}
+button:hover{border-color:var(--mint)}button[aria-pressed=true]{color:#0b1721;background:var(--mint);border-color:var(--mint)}button span{font:12px ui-monospace,monospace;opacity:.78;margin-right:.65em}button:focus-visible,a:focus-visible{outline:3px solid var(--accent)}
+#picks{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:22px 0 0}
+article{border-top:2px solid var(--rule);padding-top:11px}article span{color:var(--accent);font:700 14px ui-monospace,monospace}article p{font-size:15px}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);background:#122333;margin:20px 0;padding:19px;gap:14px;border-radius:8px}
+.stat b{display:block;font-size:clamp(20px,2.2vw,28px);font-variant-numeric:tabular-nums;color:var(--mint)}.stat div:last-child b{color:var(--accent)}
+details{margin:1.2em 0}summary{cursor:pointer;color:var(--mint)}.scroll{overflow:auto;max-height:62vh;margin-top:10px}table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:9px 12px;border-bottom:1px solid var(--rule)}thead th{background:#25394c;position:sticky;top:0}tbody tr:nth-child(3n+1){background:#132333}tbody th{text-align:left}footer{margin:32px 0;padding-top:24px;border-top:1px solid var(--rule)}li{margin:.55em 0;color:var(--muted)}
+@media(max-width:760px){body{font-size:15px}.grid{grid-template-columns:1fr;gap:10px}.stat{grid-template-columns:1fr 1fr;padding:12px}figcaption{padding:10px}#picks{display:grid;grid-template-columns:1fr 1fr}#picks button{text-align:left}nav{gap:10px}section{margin-top:26px}h1{margin-top:22px}}
+</style>
+<main>
+<header><b>VERTIGO</b><nav><a href="#cause">问题复盘</a><a href="#cost">实测数据</a><a href="#action">改进计划</a><a href="../极境网页版.html">进入游戏 ↗</a></nav></header>
+<h1>从选场到落地，玩家看到了什么？</h1>
+<p class="lead"><b>11 项运动，33 个场地。</b> 旧选场图用独立绘制的画面承诺了人物细节和镜头效果。新版以默认跟随镜头实拍，允许在本机看演示、随时接管。下面用相同操作查看改动，玩家是否愿意留下仍需回访。</p>
+<nav><a href="field/极境实机对照.html">拖动对比旧海报与实机 ↗</a><a href="../design/画面与操控落差复盘.md">完整复盘与改进方案 ↗</a><a href="../design/实机体验验收规范.md">开发验收规范 ↗</a></nav>
+<figure>
+<video id="film" controls playsinline preload="metadata" poster="motion/封面.jpg" aria-label="11 项运动画面对照，左侧调整前，右侧调整后，无声录像"><source src="motion/实机动作对照.mp4" type="video/mp4"></video>
+<figcaption><b id="current"></b><span id="note"></span></figcaption>
+</figure>
+<div id="picks" aria-label="跳转到对应的运动"></div>
+<div class="row"><small>左为调整前，右为调整后。每项 4 秒，按模拟时间原速采样。单侧 960 × 600，30 帧/秒，隐藏界面，无声。</small><button id="repeat" aria-pressed="false">循环本项</button></div>
+<section id="cause"><h2>落差出现在哪里</h2>
+<div class="grid">
+<article><span>01　素材</span><h3>选场和实玩用了两套画面</h3><p>人物大小、环境细节和动作瞬间缺少共同来源。33 张选场背景与缩略图现已对应到各自场地的真实渲染。试玩使用游戏内录制的有效输入，可切换视角、拖动时间和接管练习。</p></article>
+<article><span>02　操控</span><h3>按键、动作和画面不同步</h3><p>过去只显示上一个完整物理步，快速按放可能落在两帧之间。现在保留短按，并对连续位置与角度做分数步采样。计分、碰撞和声音以已完成的模拟步为准。</p></article>
+<article><span>03　空间感</span><h3>动作在环境里缺少痕迹</h3><p>增加风带、落地微屑、车辙、雪沟与沿真实路径展开的水沫。动作跨越空隙时断开痕迹。优化跟随构图，减少边缘遮挡。低动态镜头保留方向和危险信号。</p></article>
+</div>
+<p>本次能核对的是本地选场与实机版本。没有外部广告素材清单、投诉样本和分设备留存数据，暂时无法判断每个问题对退玩的影响。</p>
+</section>
+<section id="cost"><h2>流畅度、渲染量和首帧开销分开看</h2>
+<div class="stat"><div><small>33 帧三角形提交总量</small><b>{{tri}}</b></div><div><small>各项最慢 P95 帧间隔 · ms</small><b>{{tail}}</b></div><div><small>超过 33.5 ms 的次数</small><b>{{drops}}</b></div><div><small>切场首帧提交中位数 · ms</small><b>{{loads}}</b></div></div>
+<p>越野和雪道按投影大小与距离裁掉远处碎石、草丛。跳伞高空远景简化椰树枝叶，下降时逐棵切回。<strong>几何提交量减少，不能由此推算帧率提升。</strong> 单独运行引擎时，部分场地首帧提交变慢。这项计时包括测试工具提供本地纹理的等待，受并行任务、缓存和资源解码影响。目前无法单独归因到材质、后处理或某一项改动。</p>
+{{entry}}
+<details><summary>展开 33 个场地的前后记录</summary><div class="scroll"><table>
+<thead><tr><th>场地</th><th>采样秒数</th><th>旧三角形</th><th>新三角形</th><th>变化</th><th>绘制调用</th><th>首帧提交 ms</th><th>P95 ms</th></tr></thead>
+<tbody>{{table}}</tbody></table></div></details>
+<small>测试环境为 Chromium {{browser}}，{{renderer}}。均衡画质，1600 × 1000，固定视角。每场在同一模拟步读渲染器计数，包含阴影及反射等绘制。每项首场预热后记录 120 次浏览器绘制回调间隔，P95 取排序后的第 115 个样本，其余场地以横线表示未测。首帧从载入场景开始计至首次提交绘制，不含首页和实际显示延迟。此处仅测场景，不含完整界面和音频。对照视频在本轮渲染改进期间逐帧采集，之后均衡档又调整了抗锯齿采样和缓冲复用。视频不能用于评估机器帧率。</small>
+</section>
+<p><strong>交付版覆盖。</strong> 196 项自动测试通过。Mac 采用隔离存档的 WebKit 测试包，Game 资源与交付应用逐项比对一致。离线网页使用临时浏览器配置。两端均跑完 33 个场地的试玩、切镜、接管和恢复流程。真实手机触控与长期留存仍待验证。</p>
+<section id="action"><h2>改进顺序和验收责任</h2>
+<ol>
+<li><strong>立即执行 · 内容和美术</strong>　以实机图、原速演示作为游戏内入口。对外投放前逐项追溯素材版本，无法复现的素材暂停使用。保留一段含界面、失败和重试的实际操作。</li>
+<li><strong>候选版 · 开发与测试</strong>　画质、动作或相机变化后重跑 33 场和三视角。出现黑屏、接管改写成绩、重生拉线或视角遮挡判定点时暂停放行。单独排查首帧最慢的场地。</li>
+<li><strong>小范围验证 · 产品与体验研究</strong>　建议每档真机冷启动三轮，测输入至显示、连续游玩帧时间和发热。邀请受影响玩家与新玩家交叉体验两版，记录预期符合度、动作可控性、眩晕与退出时刻。</li>
+<li><strong>放量前 · 运营</strong>　按设备和渠道比较首局退出、首次失败后重试、次日复玩。建议符合度和可控性中位数均达到 4/5 后再评估扩大范围。尚无真实回访和线上结果。</li>
+</ol>
+</section>
+<footer><nav><a href="motion/动态验收.md">动作与渲染复测方法</a><a href="实机一致性验收.html">逐场核对选场图</a><a href="极境-实机画面与操控对照.html">查看界面与操作</a><a href="../design/实机体验验收规范.md">开发验收规范</a><a href="motion/实机动作对照.mp4">打开完整影片</a></nav></footer>
+</main>
+<script>
+const {chapters,notes}={{data}}
+const el=id=>document.getElementById(id),v=el('film'),repeat=el('repeat')
+el('picks').innerHTML='{{buttons}}'
+let selected=-1,loop=false
+function select(i){
+ if(i===selected)return
+ selected=i
+ const row=chapters[i]
+ el('current').textContent=row.sport+' · '+row.name
+ el('note').textContent=notes[i]
+ Array.from(el('picks').children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+}
+function play(i){select(i);v.currentTime=i*4;v.play().catch(()=>{})}
+el('picks').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.id)}
+repeat.onclick=()=>{loop=!loop;repeat.setAttribute('aria-pressed',String(loop));if(loop)play(selected)}
+v.ontimeupdate=()=>{
+ if(loop&&v.currentTime>=(selected+1)*4){v.currentTime=selected*4;return}
+ if(!loop)select(Math.min(10,Math.floor(v.currentTime/4)))
+}
+v.onended=()=>{if(loop)play(selected)}
+select(0)
+</script>
+</html>

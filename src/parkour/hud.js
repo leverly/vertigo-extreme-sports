@@ -1,6 +1,6 @@
-import {current,windowSize,onSide,rollWindow,toLand,loadSide,jumpMargin,runScore} from './run.js'
+import {vaultLast,current,windowSize,onSide,rollWindow,toLand,loadSide,jumpMargin,runScore} from './run.js'
 import {icon} from '../icons.js'
-import {imageURL} from '../images.js'
+import {coverURL} from '../images.js'
 const $=id=>document.getElementById(id)
 function put(id,text){if($(id).textContent!==String(text))$(id).textContent=text}
 const covers=['rooftop','yard','spire']
@@ -39,12 +39,12 @@ export function parkHome(active,sites){
  put('heightLabel','赛道长度');put('midLabel','障碍数量');put('midUnit','个');put('siteLabel','选择赛道')
  $('midLabel').previousElementSibling.innerHTML=icon('hurdle')
  document.querySelectorAll('.pickerTitle button').forEach((b,i)=>b.setAttribute('aria-label',(i?'下一条':'上一条')+'赛道'))
- $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${imageURL('parkour/'+covers[i]+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
+ $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${coverURL('parkour/'+covers[i]+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
 }
 export function pickCourse(site){
  const i=site.rank-1
  ;[...$('cityCovers').children].forEach((el,j)=>{
-   if(i===j&&!el.hasAttribute('src'))el.src=imageURL(el.dataset.src)
+   if(i===j&&!el.hasAttribute('src'))el.src=coverURL(el.dataset.src)
    el.classList.toggle('shown',i===j)
  })
  const line=['M0 2']
@@ -81,7 +81,7 @@ export function parkHUD(s,mode){
  const remaining=(site.limit??180)-t,cp=site.checks?.[s.section]
  put('runSector',cp?(s.section+1)+' / '+site.checks.length+'　'+cp.name+'　↓ '+Math.round(-s.floor-Math.min(0,s.y))+' / '+site.totalDrop+' m':'旧版赛道')
  let reply=''
- if(miss)reply=s.reason
+ if(miss)reply=s.reason.split(' · 按下')[0]
  else if(t-s.resumeAt<.87)reply='返回检查点 · '+cp.name
  else if(t-s.impactAt<.94)reply='重落地 · 掉速断连'
  else if(t-s.rollAt<.69)reply='翻滚卸力  × '+s.chain
@@ -117,6 +117,8 @@ export function parkHUD(s,mode){
      if(pad&&!active&&Math.abs(offset)>o.radius*.8){
        key=offset>0?'D':'A';hint='微调落点';active=true;cyan=false
      }
+   }else if(kind==='vault'&&left<vaultLast){
+     active=false;hint='已错过翻越时机';dist=''
    }else if(kind==='load'){
      key=side>0?'D':'A';hint='靠'+direction+'避开吊箱';active=s.x*side<3
      if(!active){key='✓';hint='保持靠'+direction}
@@ -125,7 +127,7 @@ export function parkHUD(s,mode){
      active=!onSide(s,o)
      if(!active){key='✓';hint='保持位置'}
    }else if(kind==='slide'){
-     key='S';cyan=true;hint=move==='slide'?'保持滑铲':active?'按下滑铲':'准备 · 滑铲'
+     key='S';cyan=true;hint=move==='slide'&&s.t-s.since+(o.end-s.d)/Math.max(1,s.v)>1.17?'起滑偏早':move==='slide'?'保持滑铲':active?'按下滑铲':'准备 · 滑铲'
    }else if(pad&&Math.abs(offset-s.vx*.07)>.42&&left>4){
      key=offset>0?'D':'A';hint='对准'+direction+'侧窄台';active=true
    }else if(o.hole&&jumpMargin(s,o)<.76&&left>1){
@@ -145,7 +147,7 @@ export function parkHUD(s,mode){
 }
 export function runReport(s,personal,best){
  const tile=(label,v,u='')=>`<div>${label}<strong>${v}<small> ${u}</small></strong></div>`
- const message=personal?'个人新纪录'+(best?'　快了 '+(best-runScore(s).time).toFixed(2)+' 秒':''):best?'个人最佳 '+best.toFixed(2)+' s':'尚无完赛纪录'
+ const message=personal?(best?'个人新纪录':'首次完赛')+(best?'　快了 '+(best-runScore(s).time).toFixed(2)+' 秒':''):best?'个人最佳 '+best.toFixed(2)+' s':'尚无完赛纪录'
  const tip=!s.won?'超时。看到左右提示先移动，再根据标线按键。':s.faults||s.hard?'提前按住 W 助跑，飞降时等提示变青再按 S 翻滚。':runScore(s).grade==='S'?'全程无失误，达成目标时间。可以挑战更快的个人纪录。':'挑战 S 级需要达成目标用时，且至少八成障碍完美通过。'
  return `<div class="total"><strong>${s.t.toFixed(2)}</strong><span>秒<small>${message}</small></span><em>${runScore(s).grade}</em></div>
    <div class="results">${tile('通过障碍',s.i+'/'+s.site.obstacles.length)}${tile('最高速度',s.peakV.toFixed(1),'km/h')}${tile('最长连过',s.longest)}${tile('失误次数',s.faults)}</div>

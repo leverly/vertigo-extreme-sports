@@ -1,3 +1,4 @@
+import {footfall} from './footfall.js'
 import * as T from 'three'
 import {clamp,smooth,lerp} from '../physics.js'
 import {runner} from './runner.js'
@@ -413,10 +414,12 @@ export async function buildCity(scene,site,renderer,prefs){
      }
    }else if(kind==='vault'){
      ao(0,mid,10,2.6)
+     beam=o
      box(black,0,.46,mid,7.72,.91,len)
      box(orange,0,.92,mid,7.84,.16,len+.088)
      for(const x of [-2.52,0,2.52])banner(chevs.vault,x,.498,d-.018,2.14,.52)
      for(const x of [-3.8,-1.26,1.26,3.8])box(steel,x,.46,mid,.09,.95,len+.07)
+     beam=null
      box(orange,0,.009,d-4.5,7.61,.015,.22)
      guide(0,d-3.14)
    }else if(kind==='slide'){
@@ -475,6 +478,7 @@ export async function buildCity(scene,site,renderer,prefs){
    }else if(m!==sea)chunks.push({mesh,chunk})
    scene.add(mesh)
  }
+ const groundContact=footfall(scene,site)
  const human=runner(scene)
  const shadow=new T.Mesh(quad,contact.clone());shadow.rotation.x=-PI/2;scene.add(shadow)
  const haze=new T.Sprite(new T.SpriteMaterial({map:texture(256,256,c=>{
@@ -485,6 +489,7 @@ export async function buildCity(scene,site,renderer,prefs){
  haze.scale.setScalar(39);haze.visible=!night;scene.add(haze)
  return (s,camera,cam,time,motion,orbit)=>{
    const {x,d,y,slide,t,speed}=s,amp=+motion,rush=clamp(speed/34),miss=s.move==='miss'
+   groundContact(s,motion)
    human.pose(s,motion?time:0);human.root.visible=cam!==1
    const floor=s.floor??0,prev=obstacles[s.i-1],next=current(s)
    human.root.position.y+=floor
@@ -504,8 +509,8 @@ export async function buildCity(scene,site,renderer,prefs){
    }else{
      const follow=cam===0
      const theta=follow?turn+.134:turn+.84+amp*.15*sin(t*.8)
-     const dist=follow?4.89:5.18
-     camera.position.set(x*.91+sin(theta)*dist, (follow?2.54:1.93)+fly-land+shake-slide*.39+dive*(follow?4.67:3.6), -d+cos(theta)*dist)
+     const dist=follow?3.86:4.12
+     camera.position.set(x*.91+sin(theta)*dist, (follow?2.28:1.73)+fly-land+shake-slide*.39+dive*(follow?4.67:3.6), -d+cos(theta)*dist)
      // Keep the camera on the runner side of the wall.
      for(const obstacle of [prev,next]){
        if(!obstacle)continue
@@ -515,8 +520,10 @@ export async function buildCity(scene,site,renderer,prefs){
        }
      }
      // Stay inside the course furniture, especially in the side view after a lane change.
-     camera.position.x=clamp(camera.position.x,-3.84,3.84)
-     camera.lookAt(x*.73,(follow?.46:1.04)+fly-slide*.21-dive*(follow?2.75:1.1),-d-(follow?3.78:1.1))
+     // Protect the shoulder camera from the yellow crane posts at x=±4.22.
+     const rail=follow?2.72:3.49
+     camera.position.x=clamp(camera.position.x,-rail,rail)
+     camera.lookAt(x*.73,(follow?.58:1.04)+fly-slide*.21-dive*(follow?2.75:1.1),-d-(follow?2.92:.52))
      camera.rotateZ(amp*(.006*s.vx+shake*.52));camera.fov=follow?54+amp*rush*6:53
    }
    // A trailing camera must never lose the runner behind the underside of a beam.

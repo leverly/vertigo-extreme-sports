@@ -24,16 +24,19 @@ export function advance(s,steer=0,tuck=false){
  const {site,length}=s, h=site.height
  const t=s.t=++s.n*dt, phase=s.seed*.618
  const gust=site.wind*(.75+.52*Math.sin(t*1.92+phase)+.45*Math.cos(t*3.46-phase))
+ s.gustNow=gust;s.driftX=(s.driftX??0)+gust*dt
  const dist=Math.hypot(s.x,s.y,s.z), ext=Math.max(0,dist-length)
  const radial=(s.x*s.vx+s.y*s.vy+s.z*s.vz)/dist
  if(ext>0&&!s.firstPull){
-   s.firstPull=t
+   s.firstPull=t;s.pullTurns=s.turn/tau;s.pullTuck=s.tuck
    s.flip=Math.round(s.turn/tau)
    s.turnError=Math.abs(s.turn/tau-s.flip)
    s.turnQuality=s.flip>0?clamp(1-s.turnError*2.55-s.tuck*.52):0
    s.locked=true
  }
  // Controlled rotation: a tuck increases rotation, extending brakes it.
+ if(!s.locked&&!tuck&&s.wasTucked)s.releaseAt=t
+ s.wasTucked=tuck
  s.tuck+=((tuck&&!s.locked?1:0)-s.tuck)*dt*11
  if(!s.locked) {
    s.spin+=(s.tuck*5.7-s.spin)*dt*8

@@ -1,5 +1,5 @@
 import {icon} from '../icons.js'
-import {imageURL} from '../images.js'
+import {coverURL} from '../images.js'
 import {bend,center,elevation,rough,rideScore} from './ride.js'
 const $=id=>document.getElementById(id)
 const put=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=value}
@@ -36,7 +36,7 @@ export function motoHome(sites){
  $('wind').previousElementSibling.innerHTML='<i>'+icon('time')+'</i>目标时间'
  $('wind').nextElementSibling.textContent='s'
  document.querySelectorAll('.pickerTitle button').forEach((b,i)=>b.setAttribute('aria-label',(i?'下一条':'上一条')+'赛道'))
- $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${imageURL('moto/'+s.id+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
+ $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${coverURL('moto/'+s.id+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.length} m</small></button>`).join('')
 }
 export function pickTrail(site){
  const profile=Array.from({length:111},(_,i)=>elevation(site,site.length*i/110))
@@ -54,7 +54,7 @@ export const motoGuide=`
  <div class="row"><div><kbd>W</kbd><kbd>S</kbd> 空中调姿</div><span>W 压低车头，S 抬头，双轮贴坡落地</span></div>
  <div class="row"><div><kbd>C</kbd> 镜头</div><span>拖动环顾　Esc 暂停　R 重来</span></div>
  <p>右侧显示前方 100 米。青色横线是飞坡，橙色箭头指向路障的通行侧。冲出赛道、撞上路障或落地失衡会停车复位，计时继续。</p>
- <p>在限时内冲线即完赛。达到目标时间、全程零失误且至少七成飞坡平稳落地可获 S 级。</p>`
+ <p>在限时内冲线即完赛。想拿 B，平稳落地和绕障都至少完成三分之一，用时不超过目标的 1.3 倍。达到目标时间、全程零失误且至少七成飞坡平稳落地可获 S 级。</p>`
 export function motoStart(site){
  put('action','发车')
  put('readyHint','按住 W 加速　·　A / D 转向　·　S 刹车　·　限时 '+site.limit+' 秒')
@@ -109,9 +109,9 @@ export function motoHUD(s,mode){
  paceNotes(s)
 }
 export function motoReport(s,personal,previous){
- const best=personal?'个人新纪录'+(previous?'　−'+(previous-s.t).toFixed(2)+' s':''):previous?'最佳 '+previous.toFixed(2)+' s':'尚未完赛'
+ const best=personal?(previous?'个人新纪录':'首次完赛')+(previous?'　−'+(previous-s.t).toFixed(2)+' s':''):previous?'最佳 '+previous.toFixed(2)+' s':'尚未完赛'
  const data=[['极速',Math.round(s.peak),'km/h'],['最长腾空',s.bestAir.toFixed(2),'s'],['平稳落地',s.clean+' / '+s.site.jumps.length,''],['顺利绕障',s.cleared+' / '+s.site.gates.length,''],['失误',s.faults,'次']]
- const tip=s.cleared<s.site.gates.length?'在路障前提前变线，向箭头指向的一侧绕行。':s.clean<s.site.jumps.length?'腾空后松开油门，车头下沉时短按 S，平稳落地能保留速度。':'试着在坡顶前点按空格压簧，平稳落地后能获得短暂加速。'
+ const tip=!s.clean&&s.jumps?'没有平稳落地。腾空先松 W，车头过低时轻点 S。评级 B 需平稳落地和绕障各完成至少三分之一。':s.cleared<s.site.gates.length?'在路障前提前变线，向箭头指向的一侧绕行。':s.clean<s.site.jumps.length?'腾空后松开油门，车头下沉时短按 S，平稳落地能保留速度。':'试着在坡顶前点按空格压簧，平稳落地后能获得短暂加速。'
  return `<div class="total"><strong>${s.t.toFixed(2)}</strong><span>秒　目标 ${s.site.goal} s<small>${best}</small></span><em>${rideScore(s).grade}</em></div>
  <div class="results">${data.map(([label,v,u])=>`<div>${label}<strong>${v} <small>${u}</small></strong></div>`).join('')}</div>
  <p>${s.won?'全程 '+s.site.length+' 米。':'已完成 '+Math.floor(s.d)+' 米。'}${tip}</p>`

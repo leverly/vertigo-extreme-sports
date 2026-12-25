@@ -7,11 +7,17 @@ function route(id,name,country,height,wind,rank,radius,layout){
  const gates=layout.map(([d,x,offset])=>({d,x,y:height-d/3+offset,r:radius}))
  return {wing:true,id,name,country,height,wind,rank,length,gates,level:['','入门','进阶','专家'][rank]}
 }
+export const oldValley=route('sky','雪峰山谷','瑞士',510,2.2,1,34,[[165,7,0],[388,37,-4],[606,-16,-13],[822,-39,-4],[1050,12,-12],[1200,0,-7]])
 export const routes=[
- route('sky','雪峰山谷','瑞士',510,2.2,1,34,[[165,7,0],[388,37,-4],[606,-16,-13],[822,-39,-4],[1050,12,-12],[1200,0,-7]]),
+ route('sky','雪峰山谷','瑞士',510,2.2,1,34,[[165,7,0],[388,58,-4],[606,-16,-13],[822,-39,-4],[1050,-4,-12],[1200,0,-7]]),
  route('fjord','晨雾峡湾','挪威',665,-4.7,2,28,[[195,-20,4],[435,-70,-20],[680,12,-6],[903,42,-24],[1150,-23,-13],[1395,-77,-35],[1630,8,-27]]),
  route('mesa','燃岩天门','美国',840,7.1,3,24,[[190,30,-5],[435,-21,-16],[700,-72,-40],[958,38,-22],[1220,113,-52],[1470,18,-62],[1710,-40,-48],[1960,59,-47],[2145,0,-20]])
 ]
+
+// Both rings at the fork count for one checkpoint. The low line converts
+// height into speed through the normal glide model, without a scripted boost.
+const fork=routes[0].gates[1]
+fork.low={d:fork.d,x:-28,y:fork.y-27,r:22}
 
 // A shared terrain height field drives both mesh generation and collision.
 export function axis(route,d){
@@ -73,6 +79,7 @@ export function flyStep(s,turn=0,dive=0,deploy=false){
  s.command+=(pitch-s.command)*dt*4.6
  const phase=s.seed*.91
  s.wind=site.wind*(.72+.36*sin(t*.71+phase)+.23*sin(t*1.33-phase))
+ s.driftX=(s.driftX??0)+s.wind*dt
  if(!s.opened&&(deploy&&openZone(s)||s.y<=43)){
    s.opened=t;s.openAt=s.y;s.openRange=site.length-prev;s.auto=!deploy
  }
@@ -97,11 +104,16 @@ export function flyStep(s,turn=0,dive=0,deploy=false){
  const gate=site.gates[s.gate]
  if(gate && -s.z>=gate.d){
    const frac=(gate.d-prev)/(-s.z-prev)
-   const r=hypot(lerp(px,s.x,frac)-gate.x,lerp(py,s.y,frac)-gate.y)
-   if(r<=gate.r&&!s.opened){
+   const cx=lerp(px,s.x,frac),cy=lerp(py,s.y,frac)
+   const low=gate.low&&hypot(cx-gate.low.x,cy-gate.low.y)<=gate.low.r
+   const ring=low?gate.low:gate,r=hypot(cx-ring.x,cy-ring.y)
+   if(gate.low)s.lowLine=!!low&&!s.opened
+   if(r<=ring.r&&!s.opened){
      s.hit++;s.mask|=1<<s.gate
-     s.precision+=1-.38*Math.pow(r/gate.r,2)
+     s.precision+=1-.38*Math.pow(r/ring.r,2)
    }
+   s.splitTime=t-(s.prevGateTime||0);s.prevGateTime=t
+   s.lostHeight=(s.prevGateY??site.height)-s.y;s.prevGateY=s.y
    s.gate++
  }
  const ground=terrainHeight(site,s.x,-s.z)
@@ -121,7 +133,7 @@ export function flightScore(s){
  const timing=s.opened&&!s.auto?Math.round(150*clamp(1-Math.max(0,abs(s.openAt-87)-13)/55)):0
  const landing=s.landed?Math.round(250*clamp(1-s.miss/90)):0
  const points=rings+timing+landing
- return {rings,timing,landing,points,grade:!s.landed?'—':points>=900?'S':points>=750?'A':points>=570?'B':points>=400?'C':'D'}
+ return {rules:2,rings,timing,landing,points,grade:!s.landed?'—':points>=900?'S':points>=750?'A':points>=570?'B':points>=400?'C':'D'}
 }
 
 // The two sandstone bridges are obstacles as well as visual landmarks.

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极境 · 从选场到第一局</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0c1217;color:#f5f7f9;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+body{margin:auto;max-width:1280px;padding:26px clamp(14px,4vw,60px) 50px}
+header,.tools,.tabs,nav,footer,.index,figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,figcaption,.tools{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid #31404a}
+.logo{font:italic 950 21px -apple-system,sans-serif;letter-spacing:-1px}
+.logo i{color:#ff662d;letter-spacing:-2px;padding-right:10px}
+.index,small,.meta{font-size:12px;letter-spacing:.05em;color:#a0b3bd}
+h1{font-size:clamp(29px,4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:26px 0 12px}
+h2{margin:0;font-size:20px;letter-spacing:.01em}
+p{margin:5px 0 14px;color:#c4cfd5}
+a{color:#93f4d9;text-underline-offset:4px}
+nav{padding:14px 0;gap:5px;border-bottom:1px solid #31404a}
+button,select{cursor:pointer;border:1px solid transparent;padding:8px 11px;color:#c6d2db;border-radius:6px;background:#19242c;font:inherit;font-weight:550;font-size:14px}
+button:hover,select:hover{border-color:#a1f0db}
+button[aria-pressed=true]{background:#bcf5e6;color:#072629}
+nav button[aria-pressed=true]{background:#ff6a2c;color:#171008}
+.tools{margin:14px 0}.tabs{gap:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0}figcaption{font-size:13px;margin-bottom:6px;color:#c2cdd2}
+figcaption b{font-size:14px}.good{color:#95f4da}figure button{display:block;width:100%;padding:0;border:0;overflow:hidden;cursor:zoom-in;background:#060b0e}
+figure img{display:block;width:100%;height:auto}
+.narrow .pair{gap:clamp(12px,2.5vw,36px);max-width:660px;margin:auto}
+.narrow figure{max-width:300px}
+@media(min-width:821px){.narrow .pair{max-width:min(660px,calc(93vh - 290px));justify-self:center;width:100%;min-width:410px}}
+.narrow .main{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}
+.narrow small{display:none}
+.panel{padding:18px 20px;margin:18px 0 0;background:#142029;border-radius:8px}
+.narrow .panel{margin:28px 0 auto}
+.panel p:last-child{margin-bottom:0}
+.marker{color:#9aeedb;font-size:12px;letter-spacing:.08em;font-weight:750}
+#note{font-size:14px}
+.measure{border-top:1px solid #304351;padding-top:15px;margin-top:15px}
+.data{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.data strong{font-size:25px;font-variant-numeric:tabular-nums}
+#rate{font-size:13px;padding:6px}
+summary{cursor:pointer;margin:22px 0 10px;color:#d2e3ee}
+li{margin:8px 0;color:#b8c8d1}
+footer{border-top:1px solid #31404a;margin-top:26px;padding-top:18px;font-size:13px}
+dialog{border:0;background:#0b161e;padding:8px;max-width:98vw}
+dialog::backdrop{background:#000d}
+dialog img{max-height:83vh;max-width:93vw;display:block}
+dialog form{text-align:right;margin-top:6px}
+@media(max-width:820px){.narrow .main{display:block}.narrow .pair{justify-items:center}.tabs{width:100%}.tabs button{flex:1;padding:7px 3px;font-size:12px}nav{flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}.narrow .panel{margin-top:14px}.index{font-size:11px}small{display:none}}
+@media(max-width:570px){.wide .pair{grid-template-columns:1fr}.panel{padding:14px}figcaption{font-size:11px}.pair{gap:8px}}
+</style>
+<header><span class="logo"><i>///</i>VERTIGO</span><div class="index">实机复核　/　11 项运动　·　33 个场地</div></header>
+<h1>从选场到第一局</h1>
+<p>选一个场地，先看封面承诺了什么，再对照同一动作在两个版本中的表现。点图可放大。</p>
+<nav id="sports" aria-label="选择运动"></nav>
+<div class="tools">
+<div class="tabs" id="sites" aria-label="选择场地"></div>
+<div class="tabs" id="modes" aria-label="查看内容"></div>
+</div>
+<section id="view">
+<div class="main">
+<div class="pair">
+<figure><figcaption><b id="la"></b><small id="ta"></small></figcaption><button aria-label="放大改进前"><img id="a" alt="改进前的截图"></button></figure>
+<figure><figcaption><b class="good" id="lb"></b><small id="tb"></small></figcaption><button aria-label="放大改进后"><img id="b" alt="改进后的截图"></button></figure>
+</div>
+<div class="panel">
+<div class="marker" id="pin"></div>
+<h2 id="title"></h2>
+<p id="tip"></p>
+<div class="measure">
+<div class="marker">运动采样复测　/　位置均方根偏差</div>
+<div class="data"><select id="rate" aria-label="理想显示刷新率"><option>60 Hz</option><option>90 Hz</option><option>120 Hz</option><option selected>144 Hz</option><option>165 Hz</option></select>
+<strong id="initial"></strong>→<strong class="good" id="revised"></strong>毫米</div>
+<p id="note"></p>
+</div>
+</div>
+</div>
+</section>
+<details><summary>这次测到了什么，还有哪些未知数</summary>
+<ul>
+<li>选场对照保留原插画和新实机帧，构图与时刻可以不同。其余三组使用同一输入、种子、物理时刻和跟随镜头，保留正常游玩界面。准备动作、动画和视觉效果会随版本变化。</li>
+<li>无头 Chromium 以触屏模式检查 320 × 640、390 × 844、667 × 375、844 × 390、1280 × 800 五个尺寸。33 个场地共 165 组检查，动作键至少 44 × 44 CSS 像素，未测到按钮中心被遮挡或超出屏幕。每个场地额外模拟两指按住与取消，33 次均通过。该方式无法验证手感、发热或真机延迟。</li>
+<li>采样偏差用连续动作片段计算。旧算法停留在上一个物理步，新算法用已提交的输入向前估计不足一个物理步。两者都与实际录像相邻物理步的线性插值比较。忽略复位和楼面坐标切换。不同运动使用不同坐标，只宜在同一场地内比较。60 和 120 Hz 的理想时钟与物理步整除，结果可相同。</li>
+<li>现有证据不能推断真实玩家满意度或退玩率。还需在目标设备测连续帧时间和按键到画面的延迟，并请原反馈玩家与新玩家分别试玩。</li>
+</ul></details>
+<footer><span>交付前复核　·　仅含本地证据</span><a href="../design/实机体验验收规范.md">复盘与开发规范</a><a href="../极境网页版.html">打开游戏试玩 ↗</a></footer>
+<dialog id="zoom"><img alt="放大查看"><form method="dialog"><button>关闭</button></form></dialog>
+<script>
+const rows=/*EVIDENCE*/
+const games={
+0:['高空蹦极','收身、展体和拉绳','关注脚下的绳索和谷底参照，留意拉紧时身体有没有被仪表遮挡。'],
+1:['翼装飞行','穿环时看得到下一步','关注两侧翼尖、脚部与下一道环。窄屏拉开取景，给路线留下空间。'],
+2:['直升机跳伞','伸展时不再切掉双臂','注意伸展的手脚、靶区与预测图。竖屏减少两侧遮挡，开伞后按钮随阶段变化。'],
+3:['城市跑酷','给起跳和滑铲留出判断时间','观察横梁底边、屋顶边缘与起跳提示。冲刺和过障键可配合方向操作。'],
+4:['越野摩托','在坡顶读清车头姿态','留意前轮与坡唇。腾空时油门和刹车的触屏标签切换到压低与抬头。'],
+5:['单板滑雪','接近旗门时保留整条雪线','观察两侧旗门、板刃和落点。窄屏将数据上移，转体键独立标方向。'],
+6:['F1 赛车','加力即时，视野渐变','观察前车、入弯点和速度表。加力标记随输入变化，视野渐宽，松开后逐渐恢复。'],
+7:['巨浪冲浪','看得见板头和浪壁','水雾按投影视野缩放，近镜大团浪花减淡。注意切线时身体和泡沫的分界。'],
+9:['花式摩托艇','看清艇底翻过来的时刻','观察腾空方向和落点刻度。竖屏给翻转留出横向空间，前后空翻分键标注。'],
+10:['海洋皮划艇','横浪到来前看清航道','关注桨叶、浮标与下一波浪峰。方向键、强划和压桨可同时响应。'],
+11:['高空走钢丝','调杆时保留稳定参照','保留按平衡杆宽度计算的镜头距离。关注脚下钢丝与平衡游标，收步操作独立标注。']
+}
+const dims={art:'选场素材','390x844':'手机竖屏','667x375':'手机横屏','1280x800':'平板横屏'}
+const el=id=>document.getElementById(id)
+let game=2,idx=0,mode='390x844'
+function tabs(id,items,pick,fn){
+ const host=el(id)
+ if(host.children.length!==items.length)host.replaceChildren(...items.map(()=>document.createElement('button')))
+ items.forEach(([key,name],i)=>{
+  const b=host.children[i]
+  b.textContent=name;b.setAttribute('aria-pressed',key===pick);b.onclick=()=>{fn(key);draw()}
+ })
+}
+function draw(){
+ const group=rows.filter(o=>o.key.split('-')[0]===String(game)),row=group[idx]
+ tabs('sports',[0,1,2,11,3,4,5,6,7,10,9].map(i=>[i,games[i][0]]),game,n=>{game=n;idx=0})
+ tabs('sites',group.map((v,i)=>[i,v.site]),idx,n=>idx=n)
+ tabs('modes',Object.entries(dims),mode,n=>mode=n)
+ const text=(k,v)=>el(k).textContent=v
+ const art=mode==='art'
+ el('view').className=mode==='390x844'?'narrow':'wide'
+ text('la',art?'原选场插画':'改进前');text('lb',art?'新选场实机帧':'改进后')
+ text('ta',art?'概念美术':'同一操作 · 跟随镜头');text('tb',art?'游戏画面':mode.replace('x',' × '))
+ for(const [i,k] of ['a','b'].entries())el(k).src=row.pairs[mode][i]
+ text('pin',games[game][0]+'　/　'+row.site+(art?'':'　·　'+row.time.toFixed(2)+' 秒'))
+ text('title',games[game][1]);text('tip',art?'原插画与新实机帧各自取景。切换到手机或平板，查看相同时间点的游玩对照。':games[game][2])
+ const rate=row.rates[el('rate').selectedIndex]
+ const mm=n=>n===0?'<0.1':n.toFixed(1)
+ text('initial',mm(rate.initialMM));text('revised',mm(rate.updatedMM))
+ text('note',row.seconds+' 秒输入片段，'+rate.n+' 次模拟显示采样。数值越小，运动位置越接近参考轨迹。这里衡量画面取样，不代表设备帧率或输入延迟。')
+}
+el('rate').onchange=draw
+for(const k of ['a','b'])el(k).parentNode.onclick=()=>{el('zoom').querySelector('img').src=el(k).src;el('zoom').showModal()}
+el('zoom').onclick=e=>{if(e.target===el('zoom'))el('zoom').close()}
+draw()
+</script></html>

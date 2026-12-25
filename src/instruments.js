@@ -40,7 +40,8 @@ const m=v=>Math.round(Math.abs(v))+' m'
 const lateral=(v,tol)=>Math.abs(v)<tol?'航向居中':(v>0?'向右  D  ':'向左  A  ')+m(v)
 export function instruments(s,mode,notice,expiry){
  const {site,gate,hit,t,y,z,x,opened,opening:f,wind}=s
- const next=site.gates[gate],range=site.length+z
+ const main=site.gates[gate],low=main?.low
+ const next=low&&x+s.vx*.8<0?low:main,range=site.length+z
  const ready=mode==='ready',replay=mode==='replay',green=y>=74&&y<=100
  const label=opened?(f<1?'伞衣展开':'定点着陆'):'翼装滑翔'
  put('phase',replay?'飞行回放':ready?'准备飞行':label)
@@ -58,7 +59,8 @@ export function instruments(s,mode,notice,expiry){
   put('checkpoint','航环  '+hit+' / '+site.gates.length+'　·　前方 '+m(d))
   const dx=next.x-x-(d/-s.vz)*wind-s.yaw*18,dy=next.y-y+d/3
   const threshold=next.r*.3
-  put('steering',ready?windText:lateral(dx,threshold)+'　·　'+(Math.abs(dy)<threshold?'保持俯仰':dy>0?'抬头  S':'俯冲  W'))
+  if(low)advice='左下青环 · 俯冲抢速　/　右侧橙环 · 高位稳飞'
+  put('steering',ready?windText:low&&d>135?'两环任选其一　·　'+windText:lateral(dx,threshold)+'　·　'+(Math.abs(dy)<threshold?'保持俯仰':dy>0?'抬头  S':'俯冲  W'))
  }else{
   put('checkpoint','着陆区　·　'+m(s.dist))
   const wx=(opened?.47:.65)*wind*y/(opened?5:9)

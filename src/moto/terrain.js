@@ -1,3 +1,4 @@
+import {detailSort} from '../detail-range.js'
 import * as T from 'three'
 import {center,road,hill,rough} from './ride.js'
 import {clamp,lerp,smooth} from '../physics.js'
@@ -75,7 +76,7 @@ function ribbon(scene,site,columns,material,sample){
  g.computeVertexNormals()
  return mesh(scene,g,material)
 }
-export function batch(scene,geo,material){
+export function batch(scene,geo,material,detailQuality){
  const groups=new Map(),temp=new T.Object3D()
  return {
   put(x,y,z,w,h,d,color,ry=0,rx=0,rz=0){
@@ -87,6 +88,7 @@ export function batch(scene,geo,material){
   finish(){
    for(const items of groups.values()){
     const instances=new T.InstancedMesh(geo,material,items.length)
+    if(detailQuality!=null)Object.assign(instances.userData,detailSort(items,scene.fog.density,detailQuality))
     items.forEach(([matrix,tint],i)=>{instances.setMatrixAt(i,matrix);instances.setColorAt(i,tint)})
     scene.add(instances)
    }
@@ -201,8 +203,8 @@ export function terrain(scene,site,textures,random,quality){
   }
   pinnacles(scene,stone,spires)
  }
- const rocks=batch(scene,new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial({map:stone}))
- const tufts=batch(scene,grass(random),new T.MeshLambertMaterial({side:T.DoubleSide}))
+ const rocks=batch(scene,new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial({map:stone}),quality)
+ const tufts=batch(scene,grass(random),new T.MeshLambertMaterial({side:T.DoubleSide}),quality)
  const forest=pine&&batch(scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:pine,alphaTest:.48,side:T.DoubleSide}))
  const density=[.6,.9,1.2][quality]
  for(let j=-24;j<site.length+82;j++)for(const side of [-1,1]){

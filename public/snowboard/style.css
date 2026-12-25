@@ -1,0 +1,60 @@
+/* Keep all six disciplines between the brand and window controls. */
+#home .sports [data-id="5"]{order:7}
+@media(min-width:831px),(orientation:landscape){
+ #home .sports{position:static;transform:skewX(-9deg);margin-left:22rem}
+ #home .sports button{padding-inline:9rem;gap:5rem;font-size:14.5rem}
+ #home nav{gap:16rem}
+}
+@media(max-width:1060px) and (orientation:landscape){
+ #home .sports button{padding-inline:6rem;gap:4rem}
+ #home nav{gap:10rem}
+}
+.snow .metrics{margin:21rem 0 27rem}
+.snow[data-mode=home] nav{padding:0 10rem;border-radius:6rem;background:#09142388;backdrop-filter:blur(10px)}
+.snow #backdrop img{object-position:75% 43%}
+body.snow #runInfo{display:flex}
+.snow .site:before{background-size:140% auto;background-position:89% 42%}
+body:not(.snow) #sb,.snow #tele,.snow #alt,.snow #track,.snow #toast,body:not([data-mode=fly]) #sbHelp{display:none}
+.snow:not([data-mode=home]) #shade{background:linear-gradient(#04153190,transparent 21%,transparent 68%,#030d20a0),radial-gradient(ellipse 78% 67%,transparent 48%,#03142c6b)}
+.snow #ready{bottom:3%}
+.snow #ready p{padding:7rem 16rem;background:#06172cbe;border-radius:4rem}
+#sb{font-size:15rem;letter-spacing:1rem;text-shadow:0 1rem 5rem #061831}
+#sbProgress,#sbFeedback{position:absolute;top:4.4%;left:50%;transform:translateX(-50%);text-align:center;filter:drop-shadow(0 1rem 5rem #061836a6)}
+#sbProgress{width:286rem;font:700 15rem Inter}
+#sbDist{font-size:32rem}
+#sbTrack{margin-top:6rem;position:relative;height:5rem;background:#fff5;transform:skew(-16deg)}
+#sbTrack b{display:block;height:100%;background:var(--accent);border-right:3rem solid white}
+#sbTrack i{position:absolute;width:3rem;height:9rem;top:-2rem;background:#83fff6}
+#sbFeedback{top:15%;font-size:21rem;white-space:nowrap;font-weight:800;font-style:italic}
+#sb.fall #sbFeedback{background:#b13710ed;padding:6rem 12rem}
+#sbSpeedo,#sbScore{position:absolute;top:47%;transform:translateY(-50%);padding:13rem 18rem;background:linear-gradient(140deg,#07172ce0,#08213d96);border:1px solid #ffffff4d;border-radius:6rem;min-width:154rem}
+#sbSpeedo{left:4vw}
+#sbScore{right:4vw;text-align:right}
+#sbSpeedo small,#sbScore small{display:block;color:#ddf6ff;font-size:14rem;margin:5rem 0}
+#sbSpeed,#sbFlags{font-size:55rem}
+#sbFlags.met,#sbCombo{color:#77ffed}
+#sbClock,#sbPoints{font-size:38rem}
+#sbMeter{height:6rem;margin:2rem 0 15rem;background:#ffffff3b;transform:skew(-14deg)}
+#sbMeter i{display:block;height:100%;background:linear-gradient(90deg,#ffb035,#ff5016)}
+#sbHelp{bottom:3%;gap:9rem}
+#sbHelp .controls,#sbCue{padding:8rem 15rem;border-radius:6rem;letter-spacing:.7rem;gap:9rem;background:#061327cc;border:1px solid #ffffff52}
+#sbHelp button:is(#sbTuck,#sbBrake,#sbPop,#sbCCW){margin-left:10rem}
+#sbCue{text-align:center;font-size:17rem;min-width:282rem}
+#sbRange:not(:empty){margin-left:21rem;font:700 16rem Inter}
+#sbAim{height:7rem;margin:9rem auto 4rem;position:relative;background:#ffffff39}
+#sbAim i,#sbAim b{position:absolute;top:0;height:100%;background:#23e9d3}
+#sbAim b{width:4rem;height:17rem;transform:translate(-50%,-5rem);background:white;box-shadow:0 0 4rem #002139}
+#sbCue.pop,#sbCue.pop+.controls #sbPop{background:var(--accent)}
+#sbCue.safe{color:#80ffeb}
+#sbCue.warn{background:#b93409eb}
+.snow #sheet .results strong{font-size:26rem}
+@media(max-width:830px) and (orientation:portrait){
+ #hud #sbProgress{top:11%}
+ #hud #sbFeedback{top:19%}
+ #sbSpeedo,#sbScore{padding:7rem;min-width:0;font-size:12rem}
+ #sbSpeed,#sbFlags{font-size:36rem}
+ #sbClock,#sbPoints{font-size:27rem}
+ #sbSpeedo small,#sbScore small{font-size:12rem}
+ #sbHelp .controls{padding:6px}
+ #sbCue{white-space:normal;max-width:94vw}
+}

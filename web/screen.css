@@ -12,7 +12,7 @@ html,body{overscroll-behavior:none}
 @media(max-width:800px) and (orientation:landscape),(max-height:540px) and (orientation:landscape){
  :root{--unit:clamp(.5px,min(.092vw,.163vh),.8px)}
  #home header{top:4%}
- #home .sports button{font-size:17rem}
+ #home .sports button{font-size:16rem;padding-inline:5rem}
  #home .sports i{display:none}
  #home .intro{top:19%}
  #home h1{font-size:76rem;margin:6rem 0}
@@ -28,7 +28,7 @@ html,body{overscroll-behavior:none}
  :root{--gut:5vw;--unit:clamp(.72px,.18vw,1px)}
  #home header{top:3.2%}
  #home .sports{left:50%;top:calc(100% + 2vh);width:100%;padding:3px;transform:translateX(-50%) skewX(-6deg)}
- #home .sports button{flex:1;flex-direction:column;gap:5px;font-size:clamp(10px,2.85vw,15px);padding:8px 0;letter-spacing:0}
+ #home .sports button{flex:1;flex-direction:column;gap:5px;font-size:clamp(10px,2.57vw,15px);padding:8px 0;letter-spacing:0}
  #home .sports i{font-size:20px}
  #home .intro{top:32%;width:90vw}
  #home h1{font-size:min(15vw,9vh);margin:1.2vh 0}

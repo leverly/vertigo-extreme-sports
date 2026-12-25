@@ -1,7 +1,11 @@
+import {team,textile} from './kit.js'
 import * as T from 'three'
 import {smooth,clamp} from './physics.js'
 const mat=(color,metalness=.06,roughness=.68)=>new T.MeshStandardMaterial({color,metalness,roughness})
 const sphere=new T.SphereGeometry(1,24,16),box=new T.BoxGeometry(),bar=new T.CylinderGeometry(1,1,1,10)
+// These unit meshes live for the renderer’s lifetime. Multiple sports reuse
+// them, including the surfer's head, hands, feet and the pilot's helmet.
+export const sharedPrimitives=new Set([sphere,box,bar])
 const vec=(...v)=>new T.Vector3(...v)
 export function group(p,x=0,y=0,z=0){
  const g=new T.Group();p.add(g);g.position.set(x,y,z);return g
@@ -142,12 +146,14 @@ export function parachutePack(body){
  return pack
 }
 
-export function athlete(scene){
+export function athlete(scene,wearTeam=true){
  const root=group(scene),body=group(root),legs=[],arms=[]
  root.name='athlete'
  const orange=mat(0xff580d),red=mat(0xb4320d),pad=mat(0x253040),belt=mat(0x111923)
  const metal=mat(0xc6cbd2,.5,.3),rubber=mat(0x0d1319),white=mat(0xfff4e2),gold=mat(0xffa637,.24)
  belt.side=white.side=orange.side=T.DoubleSide
+ textile(orange,pad)
+ if(wearTeam)team(orange)
  oval(root,pad,0,-.014,0,.175,.122,.122)
  tailor(body,orange,[[-.045,.135,.1],[.028,.177,.127],[.1,.16,.121],[.143,.169,.131],
   [.166,.162,.124],[.232,.172,.12,-.006],[.34,.202,.139,-.004],[.393,.209,.131],
@@ -174,7 +180,8 @@ export function athlete(scene){
    block(adjuster,metal,0,0,0,.055,.042,.012)
    block(adjuster,belt,0,0,-.008,.044,.025,.01)
    const arm=group(body,x*1.99,.408,0),elbow=group(arm,0,-.308,0),hand=group(elbow,0,-.258,0)
-   arms.push({arm,elbow,hand,side})
+   const fingers=[]
+   arms.push({arm,elbow,hand,side,fingers})
    tailor(arm,orange,[[-.368,0,0],[-.339,.052,.056],[-.306,.065,.067],[-.267,.062,.066],[-.239,.068,.071],
      [-.207,.065,.072],[-.117,.077,.088],[-.055,.086,.092],[0,.083,.085],[.046,.063,.068],[.075,0,0]],.0024)
    tailor(arm,belt,[[-.169,.071,.079],[-.166,.077,.085],[-.125,.081,.091],[-.12,.076,.08]],.0005)
@@ -190,8 +197,13 @@ export function athlete(scene){
    }
    oval(hand,pad,0,-.052,0,.032,.071,.049)
    for(let i=0;i<4;i++){
-     const finger=oval(hand,rubber,-side*.009,-.117+Math.abs(i-1)*.008,(i-1.5)*.02,.019,.045,.012)
-     finger.rotation.z=-side*.25
+     const joint=group(hand,0,-.08+Math.abs(i-1)*.006,(i-1.5)*.02)
+     oval(joint,rubber,0,-.019,0,.016,.029,.012)
+     const tip=group(joint,0,-.04,0)
+     oval(tip,rubber,0,-.016,0,.014,.024,.011)
+     joint.rotation.z=-side*.19
+     tip.rotation.z=-side*.29
+     fingers.push({joint,tip})
    }
    oval(hand,belt,-side*.025,-.06,-.038,.019,.045,.021).rotation.x=.44
    const hip=group(root,x*.92,0,0),knee=group(hip,0,-.425,0),boot=group(knee,0,-.418,0)
@@ -246,7 +258,14 @@ export function athlete(scene){
      .104*(1-leave)+.135*balance+.063*drift*open,-.12*balance*open)
    head.rotation.set(-.28+.7*leave-.66*u-.27*tension+.093*rebound+.046*drift,
      (-.1+.16*Math.sin(clock*.87))*(1-leave)-.34*balance,.12*s.rate)
-   for(const {arm,elbow,hand,side} of arms){
+   const clench=clamp(.32*(1-leave)+.78*u+.49*tension+.19*rebound)
+   for(const {arm,elbow,hand,side,fingers} of arms){
+     for(let i=0;i<fingers.length;i++){
+       const {joint,tip}=fingers[i]
+       joint.rotation.z=-side*(.09+(.83+i*.09)*clench)
+       joint.rotation.x=(1.5-i)*open*.094*(1-clench)
+       tip.rotation.z=-side*(.14+.99*clench)
+     }
      const lag=(motion?1:.32)*Math.sin(t*4.1+side*.9)
      const spread=open*(1.27-.59*tension+.17*wind+.14*lag)+.17
      arm.rotation.set(-.18-1.56*push+.85*u-.21*wind+.33*rebound+.32*catchUp+.13*lag*open,0,

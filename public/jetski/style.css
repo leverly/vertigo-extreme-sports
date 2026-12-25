@@ -1,0 +1,48 @@
+#home .sports [data-id="9"]{order:11}
+body.jetski #runInfo{display:flex}
+.jetski .metrics{margin:21rem 0 27rem}
+.jetski .site:before{background-size:145% auto;background-position:84% 43%}
+.jetski #backdrop img{object-position:73% 45%}
+.jetski[data-mode=home] nav{background:#071b2b85;border-radius:5rem;padding:0 8rem;backdrop-filter:blur(12px)}
+body:not(.jetski) #jetHUD,.jetski #track,.jetski #alt,.jetski #tele,.jetski #toast,body:not([data-mode=fly]) #jetHelp{display:none}
+.jetski #ready{bottom:3.8%}
+.jetski #ready p,#jetPrompt,#jetHelp .controls,#jetNotice:not(:empty){padding:9rem 17rem;background:#06182bdd;border:1px solid #d6faff44;border-radius:6rem}
+#jetHUD{--sea:#6dffe4;font-size:14rem;font-variant-numeric:tabular-nums;letter-spacing:.65rem;text-shadow:0 2rem 6rem #001c31}
+#jetRoute,#jetNotice{position:absolute;left:50%;top:4.6%;transform:translateX(-50%);white-space:nowrap}
+#jetRoute{width:323rem;padding:10rem 15rem;background:linear-gradient(115deg,#061827bf,#0a1e32ab);border-radius:5rem}
+#jetRoute>div:first-child{display:flex;align-items:center;justify-content:space-between}
+#jetMeters{font:700 14rem Inter}
+#jetGap{color:#b1edff}
+#jetRail,.jetBar{position:relative;height:6rem;background:#ffffff46;transform:skew(-15deg);margin:10rem 0 4rem}
+#jetRail i,.jetBar i{display:block;height:100%;background:linear-gradient(90deg,#ff982e,#ff5210);border-right:3rem solid white}
+#jetRail b{position:absolute;top:-3rem;width:5rem;height:12rem;z-index:1;background:#11adff;box-shadow:0 0 0 1px #001729}
+#jetRail em{position:absolute;top:-2rem;width:2rem;height:10rem;background:var(--sea)}
+#jetNotice{top:15.5%;font-size:18rem;font-weight:800}
+#jetDash,#jetScore{position:absolute;top:47%;transform:translateY(-50%);border-radius:6rem;background:linear-gradient(105deg,#051324da,#041d3499);border-left:3rem solid var(--accent);padding:15rem 19rem}
+#jetDash{left:var(--gut);width:157rem}
+#jetScore{right:var(--gut);border-color:var(--sea);min-width:129rem}
+#jetDash small,#jetScore small{display:block;font-size:14rem;margin:14rem 0 3rem}
+#jetHUD strong{font-size:37rem}
+#jetHUD #jetSpeed{font-size:60rem}
+#jetScore strong{display:block;margin-top:4rem}
+#jetScore span,#jetDrive{color:var(--sea)}
+#jetHelp{gap:8rem;bottom:3%}
+#jetPrompt{font-size:16rem;text-align:center}
+#jetAim{position:relative;height:7rem;max-width:80vw;width:296rem;background:#ffffff47;margin:9rem auto 4rem}
+#jetAim i{position:absolute;background:#47e7b4;height:100%}
+#jetAim b{position:absolute;width:5rem;height:18rem;top:-5rem;margin-left:-2rem;background:white;box-shadow:0 1rem 5rem #082430}
+#jetPrompt.green{background:#006850;border-color:var(--sea)}
+#jetPrompt.hot{background:#c64009ed}
+#jetHelp .controls{gap:9rem}
+#jetHelp .controls button:nth-of-type(n+3){margin-left:10rem}
+.jetski #sheet .results strong{font-size:25rem}
+@media(max-width:830px) and (orientation:portrait){
+ #jetRoute{top:11.6%;width:min(315rem,86vw)}
+ #jetNotice{top:19%}
+ #jetDash,#jetScore{top:30%;padding:6rem 10rem;min-width:0}
+ #jetDash{width:120rem}
+ #jetHUD #jetSpeed{font-size:38rem}
+ #jetHUD strong{font-size:26rem}
+ .jetski #ready p{white-space:normal;text-align:center}
+ #jetHelp .controls button:nth-of-type(n+3){margin:0}
+}

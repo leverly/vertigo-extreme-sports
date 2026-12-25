@@ -1,0 +1,95 @@
+#home .sports [data-id="6"]{order:8}
+@media(min-width:831px),(orientation:landscape){
+ #home .sports button{padding-inline:6rem;gap:4rem;font-size:14rem}
+ #home nav{gap:13rem}
+}
+@media(max-width:1150px) and (orientation:landscape){
+ #home .sports button{padding-inline:5rem}
+ #home nav [data-action=history]{font-size:0;gap:0}
+}
+body.f1 #runInfo{display:flex;gap:8rem}
+.f1 #runInfo svg{width:56rem;height:42rem}
+.f1 #sportTitle{letter-spacing:2rem}
+.f1 .metrics{margin:19rem 0 25rem}
+.f1 .site:before{background-size:142% auto;background-position:86% 49%}
+.f1 #backdrop img{object-position:74% 47%}
+.f1[data-mode=home] nav{padding:0 8rem;background:#08162777;border-radius:4rem}
+.f1[data-mode=home] #shade{background:linear-gradient(90deg,#030710dd,#0609179c 25%,transparent 61%),linear-gradient(0deg,#050815bd,transparent 28%,transparent 78%,#0307185c)}
+.f1:not([data-mode=home]) #shade{background:linear-gradient(180deg,#020613a6,transparent 20%,transparent 73%,#0106159e),radial-gradient(ellipse 73% 70%,transparent 55%,#01050f70)}
+body:not(.f1) #gp,.f1 #tele,.f1 #alt,.f1 #track,.f1 #toast,body:not([data-mode=fly]) #gpHelp{display:none}
+#gp{--mint:#63ffdd;letter-spacing:1rem;font-size:15rem;font-variant-numeric:tabular-nums}
+#gpScore,#gpMap,#gpDash,#gpCenter,#gpRush{position:absolute;pointer-events:none;filter:drop-shadow(0 2rem 7rem #03071798)}
+#gpScore{left:4vw;top:14.5%;white-space:nowrap;width:212rem;font-size:14rem}
+#gpScore>div:first-child{display:flex;align-items:baseline;gap:5rem;background:linear-gradient(105deg,#101a29ed,#131f34ac);padding:5rem 12rem;border-left:4rem solid #ff5925;transform:skewX(-9deg)}
+#gpRank{font:italic 900 32rem Inter}
+#gpScore small{font:700 14rem Inter;color:#c1c6d2}
+#gpScore span{margin-left:auto}
+#gpLap{font:italic 900 20rem Inter}
+#gpClock{margin:5rem 0 0;font:700 23rem Inter}
+#gpGap{font-size:14rem}
+#gpCenter{top:5%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:10rem;white-space:nowrap}
+#gpLights{display:flex;padding:10rem 13rem;gap:10rem;border-radius:6rem;background:#0c0f1aed}
+#gpLights i{border-radius:50%;background:#39141d;width:32rem;height:32rem;border:2rem solid #5b3645}
+#gpLights .on{background:#ff2815;box-shadow:0 0 18rem #fe2815;border-color:#ff9887}
+#gpCue,#gpEvent{padding:10rem 25rem;font-size:17rem;background:#081527d9;border-bottom:3rem solid var(--mint);transform:skew(-8deg)}
+#gpCue.brake{background:#e52c11;border-color:#fff}
+#gpCue.boost{background:#007e80}
+#gpEvent{font-size:20rem;background:none;border:none;padding:2rem;text-shadow:0 1px 7px #131a36}
+#gpMap{bottom:6%;left:4vw;width:203rem;text-align:center}
+#gpMap svg{width:100%;height:150rem;filter:drop-shadow(1rem 2rem 3rem #02020d)}
+#gpMeters{font:700 15rem Inter,sans-serif}
+#gpDash{right:4vw;bottom:6%;width:224rem;transform:skew(-8deg);padding:9rem 16rem 14rem;background:linear-gradient(113deg,#080f1c75,#030817ed);border-right:4rem solid var(--accent)}
+#gpDash.boost{border-color:var(--mint)}
+#gpDisplay{display:flex;gap:7rem;align-items:baseline;font:700 15rem Inter}
+#gpSpeed{font-size:77rem;line-height:1.06;letter-spacing:0}
+#gpGear{font:italic 900 31rem Inter;margin-left:auto;align-self:center;background:#fff;color:#0b101e;width:40rem;text-align:center}
+#gpRevs,#gpPower>div{height:8rem;background:#ffffff29}
+#gpRevs{margin-top:7rem;mask-image:repeating-linear-gradient(90deg,#000 0 4%,transparent 4% 5%);-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 4%,transparent 4% 5%)}
+#gpRevs b,#gpPower b{display:block;height:100%;background:linear-gradient(90deg,#1cffa8,#fcdc5b 55%,#f11e24)}
+#gpPower{display:flex;align-items:center;gap:8rem;color:var(--mint);font:700 14rem Inter}
+#gpPower>div{flex:1}
+#gpPower b{background:var(--mint)}
+#gpStatus{text-align:right;font-size:14rem}
+#gpHelp,.f1 #ready{bottom:3.4%}
+#gpHelp .controls{padding:9rem 14rem;background:#070c1eac;border-radius:5rem;gap:8rem;font-size:14rem}
+#gpHelp button:nth-of-type(n+3){margin-left:11rem}
+#gpRush{inset:0;filter:none;box-shadow:inset 0 0 95rem #ffe5ce80}
+#gpRush.crash{box-shadow:inset 0 0 90rem #ff3108}
+#gpRush.boost{box-shadow:inset 0 0 85rem #18d6ff73}
+.f1 #sheet .total strong{font-size:68rem}
+.f1 #sheet .results strong{font-size:26rem}
+.f1[data-mode=replay] #gpDash,.f1[data-mode=replay] #gpMap{bottom:17%}
+@media(max-width:830px) and (orientation:portrait){
+ #home .sports button{font-size:clamp(9px,2.5vw,14px)!important}
+ .f1 #runInfo{margin-top:5rem}
+ #gpCenter{top:13%}
+ #gpScore{top:24%}
+ #gpDash,#gpMap{bottom:18%;width:40vw}
+ #gpMap svg{height:105rem}
+ #gpSpeed{font-size:48rem}
+ #gpCue{font-size:14rem}
+ .f1 #readyHint{font-size:12rem}
+ #gpHelp button:nth-of-type(n+3){margin-left:0}
+}
+@media(max-width:820px) and (orientation:landscape){
+ #gpDash,#gpMap{bottom:14%;width:174rem}
+ #gpMap svg{height:95rem}
+ #gpSpeed{font-size:46rem}
+ #gpCenter{top:4%}
+ #gpCue{font-size:14rem}
+ #gpScore{top:18%}
+ #gpHelp .controls{gap:5rem;padding-block:4rem}
+}
+/* Constrain the discipline picker when several expansions are installed. */
+@media(min-width:831px),(orientation:landscape){
+ #home header .sports:has(button:nth-child(8)){
+  flex-wrap:wrap;min-width:0;justify-content:center;margin:0 18rem 0 32rem
+ }
+ #home header .sports:has(button:nth-child(8)) button{padding:7rem 8rem;font-size:14rem}
+ #home header nav{flex-shrink:0}
+ #home header .brand{flex-shrink:0}
+}
+@media(max-width:830px) and (orientation:portrait){
+ #home header .sports:has(button:nth-child(9)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #home header .sports:has(button:nth-child(9)) button{padding:5px 1px}
+}

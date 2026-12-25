@@ -7,20 +7,37 @@
 <link rel="stylesheet" href="parkour/style.css">
 <link rel="stylesheet" href="skydive.css">
 <link rel="stylesheet" href="moto/style.css">
+<link rel="stylesheet" href="snowboard/style.css">
+<link rel="stylesheet" href="f1/style.css">
+<link rel="stylesheet" href="surf/style.css">
+<link rel="stylesheet" href="kayak/style.css">
+<link rel="stylesheet" href="highwire/style.css">
+<link rel="stylesheet" href="jetski/style.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="tryout.css">
+<link rel="stylesheet" href="viewport.css">
+<link rel="stylesheet" href="field.css">
 <script src="game.js" defer></script>
 </head>
 <body data-mode="home">
 <div id="backdrop"><img alt="" data-src="media/hero.png"><img alt="" data-src="media/falls.png"><img alt="" data-src="media/red.png"><img alt="" data-src="media/sky.png"><img alt="" data-src="media/fjord.png"><img alt="" data-src="media/mesa.png"><img alt="" data-src="media/lagoon.png"><img alt="" data-src="media/glacier.png"><img alt="" data-src="media/dunes.png"></div>
 <canvas id="world"></canvas><div id="shade"></div>
 <main id="home">
+ <div id="stillLabel"><span></span>实机截图 <b>／</b> 均衡画质 · 跟随视角</div>
  <header>
   <div class="brand"><svg viewBox="0 0 63 42" fill="currentColor"><path d="M0 2h14l11 24L47 2h15L25 42H17Z"/><path d="M19 2h21L26 17Z" fill="white"/></svg>VERTIGO</div>
   <div class="sports" role="group" aria-label="运动项目">
    <button data-action="sport" data-id="0" title="空中 · 高空蹦极 (1)"><i data-icon="bungee"></i>高空蹦极</button>
    <button data-action="sport" data-id="1" title="空中 · 翼装飞行 (2)"><i data-icon="wings"></i>翼装飞行</button>
    <button data-action="sport" data-id="2" title="空中 · 直升机跳伞 (3)"><i data-icon="skydive"></i>直升机跳伞</button>
+   <button data-action="sport" data-id="11" title="空中 · 高空走钢丝 (H)"><i data-icon="wire"></i>高空走钢丝</button>
    <button data-action="sport" data-id="3" title="陆地 · 城市跑酷 (4)"><i data-icon="runner"></i>城市跑酷</button>
    <button data-action="sport" data-id="4" title="陆地 · 越野摩托车 (5)"><i data-icon="moto"></i>越野摩托车</button>
+   <button data-action="sport" data-id="5" title="雪上 · 单板滑雪 (6)"><i data-icon="board"></i>单板滑雪</button>
+   <button data-action="sport" data-id="6" title="陆地 · F1 赛车 (7)"><i data-icon="f1"></i>F1 赛车</button>
+   <button data-action="sport" data-id="7" title="海洋 · 巨浪冲浪 (8)"><i data-icon="surf"></i>巨浪冲浪</button>
+   <button data-action="sport" data-id="10" title="海洋 · 海洋皮划艇 (K)"><i data-icon="kayak"></i>海洋皮划艇</button>
+   <button data-action="sport" data-id="9" title="海洋 · 花式摩托艇 (J)"><i data-icon="jetski"></i>花式摩托艇</button>
   </div>
   <nav>
    <button data-action="history"><i data-icon="trophy"></i>挑战记录</button><b></b>
@@ -40,20 +57,22 @@
   </div>
   <div class="actions">
    <button data-action="start" class="primary"><span>开始挑战</span><i data-icon="go"></i></button>
+   <button data-action="tryout" class="secondary" title="观看实机演示，随时接管练习 (T)"><i data-icon="play"></i>实机试玩</button>
    <button data-action="guide" class="secondary"><i data-icon="keys"></i>操作指南</button>
   </div>
  </section>
  <section class="pick">
-  <div class="pickerTitle"><div id="siteLabel">选择航线</div><span></span><button aria-label="上一个跳点" data-action="prev"><i data-icon="left"></i></button><button aria-label="下一个跳点" data-action="next"><i data-icon="right"></i></button></div>
+  <div class="pickerTitle"><div id="siteLabel">选择航线</div><span></span><button data-action="tour" id="tour">巡回赛</button><button data-action="passport" id="passport"></button><button aria-label="上一个跳点" data-action="prev"><i data-icon="left"></i></button><button aria-label="下一个跳点" data-action="next"><i data-icon="right"></i></button></div>
   <div id="sites"></div>
  </section>
 </main>
 <section id="hud" hidden>
  <header>
   <div class="hudtitle">
-   <button data-action="back" title="返回" aria-label="返回"><i data-icon="left"></i></button><div><span id="place"></span><em id="phase"></em></div>
+   <button data-action="back" title="返回" aria-label="返回"><i data-icon="left"></i></button><div><span id="place"></span><em id="phase"></em><small id="dailyCue" hidden></small></div>
   </div>
   <nav>
+   <button id="fine" title="按住微调方向 (Shift)" aria-label="按住微调方向"><kbd>Shift</kbd>微调 <span id="fineValue"></span></button>
    <button data-action="camera" title="切换镜头 (C)"><i data-icon="camera"></i><span id="cam"></span><kbd>C</kbd></button>
    <b></b>
    <button data-action="sound" title="声音 (M)" aria-label="声音"><i data-icon="sound"></i></button>
@@ -81,7 +100,7 @@
   <div id="checkpoint"></div><div id="gates"></div><div id="steering"></div>
  </div>
  <div id="skyMap" hidden>
-   <div id="dropPlot"><i id="landingRing"></i><b id="impactDot"></b></div>
+   <div id="dropPlot"><svg id="reachPlot" viewBox="0 0 100 100" aria-label="持续操伞的预计落点范围"><polygon/></svg><i id="landingRing"></i><b id="impactDot"></b></div>
    <div id="deviation"></div><div id="correction"></div>
  </div>
  <div id="airControls" class="lower" hidden>
@@ -93,6 +112,20 @@
     <button id="deploy">空格</button><span id="deployLabel">开伞</span>
    </div>
  </div>
+ <div id="split" hidden></div><div id="paceMarker" hidden>PB</div>
+ <div id="moments" hidden>
+  <div id="replayInputs" role="group" aria-label="录像中的操作">
+   <button data-action="prevInput" aria-label="上一次操作变化" title="上一次操作变化 (Z)">‹</button>
+   <span id="replayKeys" title="原局操作，按 Z / X 逐次查看"></span>
+   <button data-action="nextInput" aria-label="下一次操作变化" title="下一次操作变化 (X)">›</button>
+  </div>
+  <button data-action="prevMoment" aria-label="上一处">‹</button>
+  <button data-action="jumpMoment" id="momentText"></button>
+  <button data-action="nextMoment" aria-label="下一处">›</button>
+  <span id="trialTip" hidden></span>
+  <button data-action="practice">从这里练 · T</button>
+  <button data-action="startTrialRace" hidden>正式挑战</button>
+ </div>
  <div class="lower" id="replay" hidden>
   <button data-action="play" aria-label="暂停或继续回放"></button>
   <span id="clock"></span><input type="range" min="0" step=".01" id="scrub" aria-label="回放进度">
@@ -101,6 +134,7 @@
  </div>
 </section>
 <div id="modal" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<div id="saveWarning" role="alert" hidden>存储空间不足或不可用，本次更改未保存。</div>
 <div id="loading" hidden><div class="stripes"></div><span id="loadingText">正在载入峡谷</span></div>
 </body>
 </html>

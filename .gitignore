@@ -4,3 +4,24 @@ dist/
 *.app/
 .DS_Store
 /极境网页版.html
+
+# Independent local development copy
+/实机体验版/
+
+# Local playtest reports and captures. Keep test code and fixtures versioned.
+/qa/**/*.html
+/qa/**/*.jpg
+/qa/**/*.mp4
+/qa/**/*.docx
+/qa/**/*.pdf
+/qa/**/*.md
+/qa/*review.json
+/qa/实机帧间隔.json
+/qa/field/*.json
+/qa/motion/*.json
+/qa/tryout/*.json
+/qa/viewport/*.json
+/qa/round2/after.json
+/production/**/*.jpg
+/production/**/*.mp4
+/production/*/VERIFICATION.md

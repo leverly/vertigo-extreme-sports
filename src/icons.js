@@ -1,4 +1,10 @@
 const shapes={
+ jetski:'<path d="M2 14h8l4-3h8l-5 6H6zM2 21q2-3 5-1t5 0q2-2 5 0t5 0M7 12l3-5 3 2h4l2 2M10 7l-3 1"/><circle cx="12" cy="3.5" r="1.9"/>',
+ wire:'<circle cx="12" cy="3.4" r="1.9"/><path d="M12 6v7l-2 7m2-7 3 3-1 2M6 11l3-4 3 1 3-1 3 4M1 12q11-2 22 0M2 20q10 2 20 0"/>',
+ kayak:'<circle cx="11.6" cy="5" r="2"/><path d="M9 14l1-5 4 1 3-3M2 14q10 2 20 0-2 5-10 5T2 14ZM5 15 19 4m-2 2 3-3M3 21l2-1 2 1m10 0 2-1 2 1"/>',
+ surf:'<path d="M2 18c6-2 5-13 14-13 3 0 5 2 6 5-6-4-10 5-3 7M2 21c5 0 7-4 10-4s5 4 10 1M4 19c6-2 5-10 11-11"/>',
+ f1:'<path d="M4 21V4m0 1c5-5 11 4 16 0v10c-6 4-11-5-16 0"/><path d="M4 5h5v5H4zm10 2h6v4h-6zM9 10l5 1v5l-5-2z" fill="currentColor" stroke="none"/>',
+ board:'<circle cx="14" cy="4" r="2"/><path d="M3 10l6-3 6 3 6-2M12 8l-4 5 5 1-1 4M8 13l-3 4m-3 0q0 2 3 2l14 2q2 0 3-2"/>',
  moto:'<circle cx="5" cy="16.5" r="3.6"/><circle cx="19" cy="16.5" r="3.6"/><path d="M2 8.5 11 11l3-3h2m-3-3h2l4 11.5m-14 0 5-6 2 6H5m7 0 5-6 4-1"/>',
  skydive:'<path d="M2 11a10 9 0 0 1 20 0Q19 8 17 11Q12 8 7 11Q5 8 2 11ZM7 11q1-7 5-9 4 2 5 9M2 11l8 7m12-7-8 7m-7-7 3 7m7-7-3 7M10 18h4v3h-4z"/>',
  bullseye:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',

@@ -1,10 +1,22 @@
+import {windTab} from './wind-tab.js'
+import {airflow} from './airflow.js'
+import {surfaceTrace} from './surface-trace.js'
+import {framing} from './viewport.js'
+import {bufferRatio} from './frame-budget.js'
+import {optics} from './optics.js'
+import {buildWire} from './highwire/course.js'
+import {buildSnow} from './snowboard/course.js'
+import {buildKayak} from './kayak/scene.js'
+import {buildJet} from './jetski/scene.js'
+import {buildSurf} from './surf/scene.js'
+import {buildGP} from './f1/world.js'
 import {buildMoto} from './moto/course.js'
 import {daylight} from './sunlight.js'
 import * as T from 'three'
 import {skydiveScene} from './skydive/diver.js'
 import {buildCity} from './parkour/city.js'
 import {environment} from './terrain.js'
-import {athlete} from './athlete.js'
+import {athlete,sharedPrimitives} from './athlete.js'
 import {clamp,smooth,lerp} from './physics.js'
 import {imageURL} from './images.js'
 
@@ -52,24 +64,37 @@ export class World{
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
    this.camera=new T.PerspectiveCamera(60,1,.035,1700)
  }
- resize(quality){
-   const maxPixels=[1.1e6,2.5e6,5.5e6][quality]
-   this.renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight))))
-   this.renderer.setSize(innerWidth,innerHeight,false)
-   this.camera.aspect=innerWidth/innerHeight
+ resize(quality,scale=1){
+   const w=Math.max(innerWidth,1),h=Math.max(innerHeight,1)
+   const ratio=bufferRatio(w,h,devicePixelRatio,quality,scale)
+   const canvas=this.renderer.domElement
+   if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||this.renderer.getPixelRatio()!==ratio){
+     this.renderer.setDrawingBufferSize(w,h,ratio)
+   }
+   this.camera.aspect=w/h
  }
  async load(site,prefs){
    this.resize(prefs.quality)
    if(this.site===site&&this.lightQuality===prefs.quality)return
+   this.tick?.dispose?.()
+   // The composite contains no site-specific textures. Reuse its shader
+   // and multisampled buffers across stages at the same quality.
+   const composite=site.f1?0:prefs.quality
+   if(composite!==this.composite){
+     this.optics?.dispose()
+     this.optics=composite?optics(this.renderer,composite):null
+     this.composite=composite
+   }
    this.lighting?.dispose();this.lighting=null
    this.lightQuality=prefs.quality
    this.site=null
    if(this.scene){
      const resources=new Set()
+     if(this.scene.environment)resources.add(this.scene.environment)
      this.scene.traverse(o=>{
-       if(o.isInstancedMesh)o.dispose()
+       if(o.isInstancedMesh||o.isReflector)o.dispose()
        if(o.shadow)o.shadow.dispose()
-       if(o.geometry)resources.add(o.geometry)
+       if(o.geometry&&!sharedPrimitives.has(o.geometry))resources.add(o.geometry)
        if(o.material){
          resources.add(o.material)
          if(o.material.map)resources.add(o.material.map)
@@ -80,11 +105,34 @@ export class World{
      resources.forEach(r=>r.dispose())
    }
    this.scene=new T.Scene()
+   this.airflow=null
+   this.trace=surfaceTrace(this.scene,site)
    this.renderer.shadowMap.enabled=!!site.park
    this.camera.near=site.sky?.18:.035
-   if(site.moto||site.sky){
-     this.camera.far=site.moto?1700:12500
-     this.tick=site.moto?await buildMoto(this.scene,site,prefs.quality):await skydiveScene(this.scene,site)
+   if(site.wire){
+     this.camera.far=1700
+     this.tick=await buildWire(this.scene,site)
+     this.human=this.rope=null
+     this.lightScene(site)
+     return
+   }
+   if(site.kayak){
+     this.camera.far=1100
+     this.tick=await buildKayak(this.scene,site,prefs.quality,this.renderer)
+     this.human=this.rope=null
+     this.site=site
+     return
+   }
+   if(site.jetski||site.surf||site.f1){
+     this.camera.far=1700
+     this.tick=await (site.jetski?buildJet:site.surf?buildSurf:buildGP)(this.scene,site,prefs.quality)
+     this.human=this.rope=null
+     this.site=site
+     return
+   }
+   if(site.snow||site.moto||site.sky){
+     this.camera.far=site.snow||site.moto?1700:12500
+     this.tick=site.snow?await buildSnow(this.scene,site,prefs.quality):site.moto?await buildMoto(this.scene,site,prefs.quality):await skydiveScene(this.scene,site)
      this.human=this.rope=null
      this.lightScene(site)
      return
@@ -115,10 +163,30 @@ export class World{
    this.site=site
  }
  draw(s,cam,time,charge,motion,orbit,shutter){
+   this.camera.zoom=framing(s.site,cam,this.camera.aspect)
+   this.trace?.draw(s,this.replayFrames)
+   this.airflow??=airflow(this.scene,this.camera,s.site,this.lightQuality)
+   this.airflow(s,motion)
+   this.optics?.begin()
+   this.drawWorld(s,cam,time,charge,motion,orbit,shutter)
+   this.optics?.present(this.camera,s,cam,motion)
+ }
+ drawWorld(s,cam,time,charge,motion,orbit,shutter){
+   if(s.site.kayak)return this.tick.draw(s,this.camera,cam,time,motion,orbit)
+   if(s.site.f1){
+     this.tick(s,this.camera,cam,time,motion,orbit)
+     this.tick.render(this.renderer,this.scene,this.camera,s,cam,motion)
+     return
+   }
+   if(s.site.jetski||s.site.surf){
+     this.tick(s,this.camera,cam,time,motion,orbit)
+     this.renderer.render(this.scene,this.camera)
+     return
+   }
    this.lighting.update(s)
-   if(s.site.moto||s.site.sky){
+   if(s.site.wire||s.site.snow||s.site.moto||s.site.sky){
      this.tick(s,this.camera,cam,time,motion,orbit,shutter)
-     if(s.site.moto)this.lighting.reflect(this.camera)
+     if(s.site.moto||s.site.wire)this.lighting.reflect(this.camera)
      this.renderer.render(this.scene,this.camera)
      return
    }
@@ -126,6 +194,8 @@ export class World{
    if(s.site.wing)return flightView(this,s,cam,time,motion,orbit)
    const camera=this.camera,{x,y,z,t,speed,roll}=s
    const foot=this.human.pose(s,charge,t||time,motion)
+   this.human.ankleTag??=windTab(this.human.legs[0].knee,[-.06,-.339,.041],.29,.038,1)
+   this.human.ankleTag(s,motion)
    this.rope(foot,s)
    this.human.root.visible=cam!==1
    const dive=smooth(.16,2.4,t),stretch=smooth(s.length*.54,s.length,-y),rush=clamp(speed/129)
@@ -134,13 +204,13 @@ export class World{
     // Sweep sideways as the cord pulls taut, before the feet pass above the head.
     const swing=smooth(.05,1.26,t),pull=smooth(s.length*.29,s.length*1.04,-y)
     const az=.24+orbit+swing*(.77+.14*Math.sin(t*.64)+1.48*pull)+.71*s.tuck
-    const dist=3.21+1.17*dive+.25*stretch
+    const dist=3.09+.48*dive+.21*stretch+.22*amp*smooth(1,3.8,s.load)
     const elev=.3+(.62*rush+.11*dive)*(.72+.28*amp)*(1-pull)-.34*pull-.42*roll*swing-.19*s.tuck
     const dx=Math.sin(az)*Math.cos(elev)*dist,dz=Math.cos(az)*Math.cos(elev)*dist
     camera.position.set(x+dx+.039*sway,y+Math.sin(elev)*dist+.019*amp*Math.sin((t||time)*1.47),z+dz)
     camera.lookAt(x,y+.02+(1-dive)*.083,z)
     camera.rotateZ(roll*-.068*amp)
-    camera.fov=57+12*rush*amp
+    camera.fov=54+10*rush*amp
    }else if(cam===1){
     const p=this.human.head.getWorldPosition(new T.Vector3())
     camera.position.copy(p)
@@ -148,12 +218,12 @@ export class World{
     camera.fov=82+13*rush*amp
    }else{
     const az=1.68+orbit+Math.sin(t*.31)*(.93-.41*stretch)+.86*stretch
-    const d=5.2+6.8*dive
+    const d=4.28+2.32*dive
     camera.position.set(x+Math.sin(az)*d,y+1.21+2.48*Math.cos(t*.9)*dive-stretch*(3.8+3.1*roll),z+Math.cos(az)*d)
     camera.lookAt(x,y,z)
     camera.fov=43+5*rush
    }
-   if(motion&&s.load>1.6)camera.rotateZ((s.load-1.6)*Math.sin(t*31)*.005)
+   if(motion&&s.load>1.6)camera.rotateZ((s.load-1.6)*Math.sin(t*17)*.0028)
    camera.updateProjectionMatrix()
    this.tick(t||time,camera)
    this.lighting.reflect(camera)
@@ -172,11 +242,11 @@ function flightView(world,s,cam,time,motion,orbit){
  const breath=.016*amp*Math.sin(clock*2.5)
  const rush=clamp((s.speed-105)/108)
  if(cam===0){
-   const dist=lerp(3.77,11.4,f)
+   const dist=lerp(3.59,11.4,f)
    const pitch=lerp(.703+(s.gamma-.32)*.75,.44+smooth(55,12,s.y)*.28,f)
    const dx=Math.sin(turn)*Math.cos(pitch)*dist,dz=Math.cos(turn)*Math.cos(pitch)*dist
    camera.position.set(x+dx+.37*(1-f),y+.29+Math.sin(pitch)*dist+f*3.12+breath,z+dz)
-   camera.lookAt(x,y+1.23+f*2.05,z)
+   camera.lookAt(x+.11*s.roll*(1-f),y+.89+f*2.39,z)
    camera.rotateZ(-s.roll*.178*amp)
    camera.fov=58+6*rush*amp
  }else if(cam===1){
@@ -184,7 +254,7 @@ function flightView(world,s,cam,time,motion,orbit){
    camera.rotation.set(-lerp(s.gamma,.49,f),orbit-s.yaw,-roll*.53*amp,'YXZ')
    camera.fov=75+10*rush*amp
  }else{
-   const d=6.1+6*f,a=orbit-s.yaw+2.04+.86*Math.sin(.36*t)+.95*f
+   const d=4.15+7.95*f,a=orbit-s.yaw+2.04+.86*Math.sin(.36*t)+.95*f
    camera.position.set(x+Math.sin(a)*d,y+2.67+Math.sin(t*.69)*.71+f*3.4,z+Math.cos(a)*d)
    camera.lookAt(x,y+.34+f*3.22,z);camera.fov=46
  }

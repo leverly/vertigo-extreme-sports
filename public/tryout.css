@@ -1,0 +1,28 @@
+#home .intro .actions{gap:15rem}
+#home .intro .actions .primary{min-width:202rem}
+#home .intro .actions .secondary{min-width:149rem}
+#home [data-action=tryout]{border-color:#83edd9aa;background:#092528bd}
+#home [data-action=tryout] i{color:#82ffe9;font-size:17rem}
+#home [data-action=tryout]:hover{background:#115050de;border-color:#b7ffef}
+body[data-tryout] #phase{color:#8cfff3}
+body[data-tryout] #moments{border:1px solid #94ebdf54}
+body[data-tryout] #moments :is(#momentText,[data-action=prevMoment],[data-action=nextMoment]){display:none}
+#trialTip{margin:0 13rem;align-self:center;color:#e9f7ff;font-size:max(12px,14rem)}
+#moments [data-action=startTrialRace]{color:#fff;background:#c74212}
+#moments [data-action=startTrialRace]:hover{background:#ef591f}
+#moments [data-action=practice]:hover{background:#12605b}
+@media(max-width:740px){
+ #home .intro .actions{width:89vw;gap:2.4vw}
+ #home .intro .actions button:is(.primary,.secondary){padding:0;min-width:0;flex:1;white-space:nowrap;font-size:clamp(12px,3.5vw,17px);gap:3px;letter-spacing:0}
+ #home .intro .actions button.primary{flex:1.16}
+ #home .intro .actions button i{font-size:14px}
+ body[data-tryout] #moments{display:grid;width:94vw;grid-template-columns:1fr 1fr;white-space:normal}
+ body[data-tryout] #replayInputs,body[data-tryout] #trialTip{grid-column:1/-1;justify-content:center;text-align:center}
+ body[data-tryout] #trialTip{margin:3px 0;line-height:1.45}
+ body[data-tryout] #moments button{min-height:36px}
+}
+@media(max-width:368px){#home .intro .actions button i{display:none}}
+@media(max-height:540px) and (orientation:landscape){
+ body[data-tryout] #moments{display:flex;width:auto;max-width:96vw;white-space:nowrap}
+ body[data-tryout] #trialTip{display:none}
+}

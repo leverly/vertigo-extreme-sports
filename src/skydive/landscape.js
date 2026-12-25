@@ -36,6 +36,34 @@ function clouds(scene,site,rng){
  }
  return t=>{for(const [o,x] of clouds)o.position.x=x+site.wind*t*.51}
 }
+// Split the canopy by apparent height. Reverse order in the light mesh lets
+// us change just two instance counts on descent. Keep all original transforms,
+// all silhouettes, and the complete high-detail geometry for the shadow bake.
+export function palmDetail(field,trees){
+ const count=trees.count
+ const far=new T.InstancedMesh(palm(true),trees.material,count)
+ const sorted=Array.from({length:count},(_,i)=>{
+  const m=new T.Matrix4(),color=new T.Color()
+  trees.getMatrixAt(i,m);trees.getColorAt(i,color)
+  return {m,color,altitude:m.getMaxScaleOnAxis()*32}
+ }).sort((a,b)=>b.altitude-a.altitude)
+ for(const [i,{m,color}] of sorted.entries()){
+  trees.setMatrixAt(i,m);trees.setColorAt(i,color)
+  far.setMatrixAt(count-i-1,m);far.setColorAt(count-i-1,color)
+ }
+ trees.computeBoundingSphere();far.computeBoundingSphere()
+ far.visible=false;field.add(far)
+ return altitude=>{
+  let lo=0,hi=count
+  while(lo<hi){
+   const mid=(lo+hi)>>>1
+   if(sorted[mid].altitude>=altitude)lo=mid+1
+   else hi=mid
+  }
+  trees.count=lo;far.count=count-lo
+  trees.visible=lo>0;far.visible=lo<count
+ }
+}
 function airfield(scene,site,rng,pine){
  const field=group(scene,site.x,0,-site.d)
  const marking=color=>new T.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.42,side:T.DoubleSide})
@@ -96,6 +124,7 @@ function airfield(scene,site,rng,pine){
    }
  }
  stamps.count=k;trees.count=k*(alpine?2:1);field.add(trees,stamps)
+ const detail=island?palmDetail(field,trees):null
  const part=(x,y,z,w,h,d,color,tilt=0)=>{
    o.position.set(x,y,z);o.rotation.set(0,0,tilt);o.scale.set(w,h,d);o.updateMatrix()
    houses.setMatrixAt(n,o.matrix);houses.setColorAt(n++,shade.setHex(color))
@@ -130,6 +159,7 @@ function airfield(scene,site,rng,pine){
    block(edge,white,0,12.1,0,25,.86,2)
  }
  return (s,camera,t)=>{
+   detail?.(camera.position.y)
    sock.rotation.z=-Math.sign(s.wind)*(1.96+.08*sin(5*t))
    sock.rotation.x=sin(3*t)*.13
    shadow.visible=!scene.userData.trackingShadow&&s.opening>.7&&s.y<101

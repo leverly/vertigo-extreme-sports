@@ -1,0 +1,62 @@
+#home .sports [data-id="7"]{order:9}
+@media(min-width:831px),(orientation:landscape){
+ #home .sports button{gap:4rem;padding-inline:7rem;letter-spacing:0}
+ #home .sports i{font-size:18rem}
+ #home nav{gap:12rem}
+}
+@media(max-width:1080px) and (orientation:landscape){
+ #home .sports button{padding-inline:6rem}
+ #home .sports button:not([aria-pressed=true]) i{display:none}
+}
+@media(max-width:830px) and (orientation:portrait){
+ #home header .sports{display:grid;grid-template-columns:repeat(4,1fr)}
+ #home header .sports button{flex-direction:row;padding:8px 1px;gap:4px}
+ #home header .sports i{font-size:16px}
+}
+.surf #backdrop img{object-position:71% center}
+.surf .site:before{background-size:137% auto;background-position:83% 45%}
+.surf #track,.surf #alt,.surf #tele,.surf #toast,body:not(.surf) #surfHUD,body:not([data-mode=fly]) #surfHelp{display:none}
+.surf #ready{bottom:4%}
+#surfHUD{--aqua:#6bffe2;font-size:15rem;letter-spacing:.8rem;text-shadow:0 2rem 5rem #042137,0 0 16rem #04122290}
+#surfWash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 34%,#fa3814bd)}
+#surfWash.under{background:linear-gradient(#b7faffaa,#006178ef 38%,#031426);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#surfSpeedo,#surfStats{position:absolute;top:43%;background:linear-gradient(110deg,#031827d9,#0b243887);border-left:3rem solid var(--aqua);padding:12rem 18rem;border-radius:4rem}
+#surfSpeedo{left:var(--gut)}
+#surfSpeed{font-size:58rem}
+#surfSpeedo div,#surfStats div{display:flex;align-items:center;gap:5rem;margin-top:6rem}
+#surfSpeedo svg{color:var(--aqua);font-size:20rem}
+#surfStats{right:var(--gut);text-align:right;border-left:0;border-right:3rem solid var(--accent)}
+#surfStats b,#surfSpeedo b{font:700 16rem Inter}
+#surfPoints{display:inline-block;font-size:36rem;margin-top:9rem}
+#surfRoute,#surfCall{position:absolute;top:4.2%;left:50%;transform:translateX(-50%);text-align:center;filter:drop-shadow(0 2rem 6rem #071a32aa)}
+#surfRoute{width:284rem;font:700 14rem Inter}
+#surfDist{font-size:34rem}
+#surfTrace{position:relative;margin-top:6rem;height:5rem;background:#07192685;transform:skewX(-12deg)}
+#surfTrace b,#surfTrace i,#surfTrace em{position:absolute;left:0;top:0;height:100%;background:var(--aqua)}
+#surfTrace b{background:var(--accent);border-right:3rem solid white;z-index:1}
+#surfTrace em{width:4rem;height:9rem;top:-2rem;background:white}
+#surfCall{top:15%;font-size:21rem;font-style:italic;font-weight:800}
+#surfHelp{bottom:3%;gap:10rem;background:#031524bc;border:1px solid #ffffff50;border-radius:7rem;padding:9rem 19rem 12rem}
+#surfCue{font-size:17rem;letter-spacing:1rem}
+#surfLane{position:relative;width:100%;height:7rem;margin:2rem 0 5rem;background:linear-gradient(90deg,#ff6638 3%,#ffffff50 10% 90%,#ff6638 97%)}
+#surfLane i,#surfLane b{position:absolute;display:block;height:100%;background:var(--aqua)}
+#surfLane b{width:5rem;height:19rem;top:-6rem;transform:translateX(-50%);background:white;box-shadow:0 0 5rem #032338}
+#surfHelp .controls{gap:8rem;font-size:14rem}
+#surfHelp button+button{margin-left:10rem}
+#surfHUD.duck #surfLow{border-color:var(--aqua);box-shadow:0 0 10rem #71ffef99}
+#surfHUD.duck #surfLow.held{background:var(--aqua);color:#001d2a}
+#surfHUD.danger #surfCall{background:#d44010;padding:4rem 10rem}
+#surfHUD.danger #surfCue{color:#ffab76}
+.surf #sheet h2{font-size:31rem}
+.surf #sheet .results strong{font-size:29rem}
+@media(orientation:portrait){
+ #surfRoute{top:12%;width:55vw}#surfCall{top:19%}
+ #surfStats,#surfSpeedo{top:26%;padding:9rem}
+ #surfHelp{width:94vw}#surfHelp .controls{gap:5rem}
+ #surfHelp button+button{margin-left:3rem}
+ .surf #readyHint{white-space:normal;text-align:center}
+}
+@media(max-width:830px) and (orientation:portrait){
+ .surf #backdrop img{object-position:59% center}
+ .surf[data-mode=home] #shade{background:linear-gradient(0deg,#030c17e8,transparent 30%,transparent 70%,#08132199),linear-gradient(90deg,#05121bc7,transparent 89%)}
+}

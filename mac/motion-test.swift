@@ -4,8 +4,13 @@ import WebKit
 func verify(_ host:GameApp){
     let args=CommandLine.arguments
     let stride=args.contains("--quick") ? 12 : 1
+    #if QUALITY_TEST
+    let folder=".build/parity"
+    #else
+    let folder=".build/motion"
+    #endif
     let root=URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
-        .appendingPathComponent(".build/motion").appendingPathComponent(args.contains("--before") ? "before" : "after")
+        .appendingPathComponent(folder).appendingPathComponent(args.contains("--before") ? "before" : "after")
     func call(_ script:String,_ args:[String:Any],_ next:@escaping(Any)->Void) {
         host.game.callAsyncJavaScript(script,arguments:args,in:nil,in:.page){ result in
             switch result {

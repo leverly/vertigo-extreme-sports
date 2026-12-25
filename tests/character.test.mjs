@@ -77,12 +77,14 @@ test('翼装与蹦极 · 跟拍与环绕视角保留头盔轮廓',()=>{
  const noop=()=>{}
  for(const wing of [true,false]){
    const scene=new T.Scene(),human=wing?pilot(scene):athlete(scene)
-   const world={scene,human,camera:camera(),renderer:{render:noop},tick:noop,trails:noop,rope:noop,lighting:{reflect:noop,update:noop}}
+   const world=Object.assign(Object.create(World.prototype),{
+    scene,human,camera:camera(),renderer:{render:noop},tick:noop,trails:noop,rope:noop,lighting:{reflect:noop,update:noop}
+   })
    const s=wing?fly(routes[0]):jump(sites[0],.77)
    for(const t of wing?[0,2,9,14.5,16,27.4,28.6,30]:[0,1.4,2.25,4,4.6,5.2,10.9]){
      while(!s.end&&s.n<Math.round(120*t))wing?flyStep(s,0,0,s.y<87):advance(s)
      for(const view of [0,2]){
-       World.prototype.draw.call(world,s,view,t,0,true,0)
+       world.draw(s,view,t,0,true,0)
        scene.updateMatrixWorld()
        world.camera.updateMatrixWorld()
        assert.ok(visibleHelmet(scene,world.camera,human.head)>=3,`${s.site.name} 镜头 ${view} 在 ${t}s 遮挡`)

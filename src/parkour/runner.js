@@ -1,5 +1,6 @@
+import {team,textile} from '../kit.js'
 import * as T from 'three'
-import {group,block,oval,tailor,mat} from '../athlete.js'
+import {group,block,oval,tailor,mat,webbing} from '../athlete.js'
 import {clamp,lerp,smooth} from '../physics.js'
 import {current} from './run.js'
 const {sin,cos,PI,acos,atan2,hypot}=Math
@@ -58,16 +59,22 @@ export function runner(scene){
  const root=group(scene),chest=group(root),neck=group(chest,0,.543,-.022)
  const jacket=mat(0xff5007),seam=mat(0xa72b06),hem=mat(0x251e20),hair=mat(0x201b19),
    jogger=mat(0x222937),black=mat(0x12171c),sole=mat(0xf6ebe0),skin=mat(0xbe7651),reflect=mat(0xffb44c)
+ team(jacket);textile(jacket,jogger,seam)
+ const harness=mat(0x192633),tape=mat(0xf7ecd7)
+ harness.side=tape.side=T.DoubleSide
  oval(root,jogger,0,0,0,.185,.137,.139)
  tailor(chest,jacket,[[-.09,.09,.08],[-.052,.185,.144],[-.022,.202,.16],[.013,.202,.158],[.08,.183,.136],[.10,.19,.148],[.135,.176,.141],[.2,.179,.13],[.26,.199,.15],[.33,.213,.154],[.39,.216,.143],[.443,.205,.121],[.48,.17,.1],[.505,.105,.078]],.004)
  tailor(chest,hem,[[-.059,.178,.145],[-.052,.195,.149],[-.03,.199,.154]],.004)
  block(chest,hem,0,.255,-.145,.008,.458,.014)
  oval(chest,skin,0,.518,-.024,.073,.123,.077)
- // Bunched hood and reflective back chevron
- tailor(chest,seam,[[.304,.034,.027,.125],[.345,.117,.052,.14],[.41,.154,.061,.133],[.47,.142,.068,.096],[.505,.112,.063,.063]],.003)
- tailor(chest,jacket,[[.323,0,0,.137],[.35,.091,.043,.154],[.398,.147,.057,.151],[.435,.157,.068,.124],[.459,.157,.063,.109],[.494,.144,.079,.059],[.523,.11,.077,.028],[.527,.072,.061,.017]],.004)
- oval(chest,seam,0,.503,.094,.098,.022,.049)
+ // A soft hood lags behind the shoulders as the runner takes off.
+ const hood=group(chest,0,.46,.1),fold=group(hood,0,-.46,-.1)
+ tailor(fold,seam,[[.304,.034,.027,.125],[.345,.117,.052,.14],[.41,.154,.061,.133],[.47,.142,.068,.096],[.505,.112,.063,.063]],.003)
+ tailor(fold,jacket,[[.323,0,0,.137],[.35,.091,.043,.154],[.398,.147,.057,.151],[.435,.157,.068,.124],[.459,.157,.063,.109],[.494,.144,.079,.059],[.523,.11,.077,.028],[.527,.072,.061,.017]],.004)
+ oval(fold,seam,0,.503,.094,.098,.022,.049)
  for(const i of [-1,1]){
+   webbing(chest,harness,[[i*.14,.055,.101],[i*.146,.21,.101],[i*.163,.334,.113],[i*.159,.442,.087],[i*.147,.485,.019],[i*.155,.425,-.096],[i*.151,.291,-.106],[i*.169,.136,-.069]],.032)
+   webbing(chest,tape,[[i*.145,.209,.114],[i*.158,.289,.125],[i*.164,.345,.128]],.009)
    block(chest,reflect,i*.064,.257,.161,.135,.018,.01).rotation.z=i*.33
    block(chest,hem,i*.034,.196,.157,.074,.023,.011).rotation.z=i*.42
  }
@@ -110,9 +117,16 @@ export function runner(scene){
    tailor(lower,jacket,[[-.251,.039,.05],[-.219,.054,.059],[-.19,.053,.055],[-.167,.059,.063],[-.14,.061,.063],[-.093,.071,.072],[-.043,.069,.071],[.013,.067,.071],[.059,.033,.04]],.003)
    oval(lower,hem,0,-.247,0,.05,.042,.056)
    oval(lower,skin,0,-.316,0,.035,.081,.047)
-   for(let j=0;j<4;j++)oval(lower,skin,0,-.377+Math.abs(j-1)*.008,(j-1.5)*.019,.021,.045,.012)
+   const digits=[]
+   for(let j=0;j<4;j++){
+    const knuckle=group(lower,0,-.352+Math.abs(j-1)*.006,(j-1.5)*.019)
+    oval(knuckle,skin,0,-.018,0,.015,.029,.011)
+    const tip=group(knuckle,0,-.036,0)
+    oval(tip,skin,0,-.017,0,.012,.023,.01)
+    digits.push({knuckle,tip})
+   }
    oval(lower,skin,-side*.026,-.328,-.039,.021,.045,.021).rotation.x=.43
-   limbs.push({side,upper,lower,hip,knee,foot})
+   limbs.push({side,upper,lower,hip,knee,foot,digits})
  }
  root.traverse(o=>{if(o.isMesh)o.castShadow=true})
  function pose(s,time){
@@ -158,10 +172,19 @@ export function runner(scene){
      +jump*(-.24+.29*descent-.26*reach)-.14*take-.29*land+.98*slide+.23*miss,
      (idle?.11:.22*cos(phase)*(1-jump))*(1-slide)-vault*.49+.22*swingLead*jump*(1-2*reach),
      -turn*.09+.21*vault+.066*ground*sin(phase+.49)+jump*.11*turn)
-   neck.rotation.set(-chest.rotation.x*.81-.083-.17*jump*descent-.14*take-.15*land,idle?.15*sin(time*.81):-.23*turn-.116*ground*cos(phase),-.085*sideWall)
+   neck.rotation.set(-chest.rotation.x*.81-.083-.17*jump*descent-.14*take-.15*land,idle?.15*sin(time*.81):-.33*turn-.081*ground*cos(phase),-.125*sideWall+.075*turn)
    chest.rotation.x=lerp(chest.rotation.x,-1.14,tuck)
    neck.rotation.x=lerp(neck.rotation.x,-.68,tuck)
-   for(const {side,hip,knee,foot,upper,lower} of limbs){
+   hood.rotation.x=.16*take-.25*land+.16*jump+.065*ground*sin(phase*2-.83)
+   hood.rotation.z=.19*turn+.05*ground*cos(phase-.75)
+   for(const {side,hip,knee,foot,upper,lower,digits} of limbs){
+     const relaxed=braced?0:1-Math.max(vault,wall,jump,slide)
+     for(let i=0;i<digits.length;i++){
+      const {knuckle,tip}=digits[i]
+      knuckle.rotation.z=-side*(.36+.23*stridePower+.08*i)*relaxed
+      knuckle.rotation.x=(1.5-i)*.09*(1-relaxed)
+      tip.rotation.z=-side*(.55+.56*stridePower)*relaxed
+     }
      const a=side===1?0:.5,f=(steps*.5+a)%1
      let [fy,fz,toe]=footAt(f,s.v)
      const run=braced?0:stridePower
