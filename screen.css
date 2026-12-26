@@ -718,8 +718,16 @@ body[data-mode=fly][data-density="2"] #hud :is(#jetDash,#jetScore){display:none!
 #sheet .rewind{margin-top:16rem;border-radius:5rem;font-size:16rem;width:100%;padding:12rem;color:#a5ffec;background:#54f2cd17}
 #sheet .rewind:hover{background:#286775}
 #sheet .scoreline[role=button] b:after{content:" ›";color:#9bfbee}
-#saveWarning{position:fixed;z-index:999;top:0;left:50%;transform:translateX(-50%);padding:6rem 14rem;background:#932a0e;color:#fff;font-size:16rem;pointer-events:none}
-body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#advice:not(.alert)){display:none!important}
+#saveWarning:not([hidden]){
+ position:fixed;z-index:999;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:8px;width:max-content;max-width:94vw;pointer-events:none;
+ padding:6px 9px 6px 14px;border:1px solid #ffac765c;border-left:4px solid #ff7839;border-radius:7px;
+ background:#251813f7;box-shadow:0 6px 18px #0005;color:#fff1df;font-size:max(13px,16rem);line-height:1.45
+}
+#saveWarning button{flex:none;pointer-events:auto;color:white;padding:6px 12px;border:1px solid #ffdfc28c;border-radius:5px}
+#saveWarning button:last-child{background:#a83812;border-color:#ff9661}
+#saveWarning button:hover{background:#d04c18}
+body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#advice:not(.alert):not(.prepareFlare)){display:none!important}
 #sheet #drillHint{color:#a5ffec;font-weight:700}
 #hud #fine{touch-action:none;font-size:14rem;gap:6rem;white-space:nowrap}
 #hud #fine.held{background:#91f1d9;color:#071819}
@@ -806,6 +814,11 @@ body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#
 .tourTiming small{display:block;font-size:14rem}
 #split{max-width:calc(100vw - 2 * var(--gut));white-space:normal}
 #sheet #padResume{color:var(--mint);font-weight:700;background:#123f42;padding:9rem 13rem;border-left:3rem solid var(--mint);margin:10rem 0}
+
+.storageTools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.storageTools button{font-size:max(13px,14rem);color:#b6dedb;padding:8px 12px;border:1px solid #adcbd646;border-radius:6px}
+.runLog button:disabled{color:#a9b8bf;cursor:default}
+.touch #saveWarning button,.touch .storageTools button{min-height:40px}
 
 #home .intro .actions{gap:15rem}
 #home .intro .actions .primary{min-width:202rem}
