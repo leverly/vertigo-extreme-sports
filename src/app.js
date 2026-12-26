@@ -34,6 +34,20 @@ import {coverURL} from './images.js'
 import {Vector3} from 'three'
 import {Review,snapshot,earns,mission,ghostAt} from './training.js'
 import {practiceResult,practiceTicks,displayedTime,targetFor,replayInputs,inputIndex} from './practice.js'
+// Entry ratings in stars, by sport ID. Each venue rank adds one star.
+const entryRating={
+ 0:2.0, // 蹦极
+ 1:3.0, // 翼装
+ 2:2.0, // 跳伞
+ 3:2.5, // 跑酷
+ 4:2.5, // 越野摩托
+ 5:2.5, // 单板
+ 6:3.0, // F1
+ 7:2.5, // 冲浪
+ 9:2.5, // 摩托艇
+ 10:2.0, // 皮划艇
+ 11:3.0 // 走钢丝
+}
 const allSites={0:jumps,1:routes,2:zones,3:streets,4:trails,5:slopes,6:circuits,7:breaks,9:seas,10:passages,11:wires}
 const marker=new Vector3()
 let review,earned=false,moment=0,inputs=[],pinned=null,drill=null,recent=[]
@@ -119,7 +133,24 @@ function sport(id){
  $('sites').innerHTML=sites.map((s,i)=>`<button data-action="site" data-id="${i}" style="--pic:url(${coverURL('media/'+(air||i?s.id:'hero')+'.png')})" class="site"><i>${icon('check')}</i>${s.name}<small>${s.height} m</small></button>`).join('')
  select(career.site)
 }
+function showRatings(){
+ const row=$('sites')
+ if(row.querySelector('.siteRating'))return
+ all('.site').forEach((button,i)=>{
+  const score=entryRating[prefs.sport]+sites[i].rank-1
+  const value=score.toFixed(1)
+  const label=document.createElement('div')
+  label.className='siteRating'
+  label.id='rating-'+i
+  label.style.setProperty('--fill',score*20+'%')
+  label.innerHTML=`<span aria-hidden="true">★★★★★</span>${value}`
+  label.setAttribute('aria-label',`难度系数 ${value} 星，满分 5 星`)
+  button.setAttribute('aria-describedby',label.id)
+  row.append(label)
+ })
+}
 function select(n){
+ showRatings()
  const index=(n+sites.length)%sites.length
  career.site=index;site=sites[index]
  all('.site').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))

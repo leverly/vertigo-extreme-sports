@@ -37,7 +37,7 @@ html,body{overscroll-behavior:none}
  #home .actions button{min-height:44px}
  #home #runInfo{max-width:88vw}
  #home .pick{bottom:4.2%;width:90vw}
- #home #sites{gap:1.8vw}
+ #home #sites{column-gap:1.8vw;margin-bottom:-1.5vh}
  #home .site{padding:8px 6px;min-width:0;font-size:clamp(11px,2.9vw,15px);flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px}
  #home .site small{font-size:15px}
  #home .location{font-size:min(3.6vw,18px)}
