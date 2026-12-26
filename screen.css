@@ -321,6 +321,9 @@ body:not(.moto) #mx,.moto #tele,.moto #alt,.moto #track,.moto #toast,body:not([d
 #mxMode{border:1px solid #ffffff70;border-radius:5rem;background:#091828b8;padding:6rem 10rem;font:700 max(12px,14rem)/1.2 sans-serif;color:white;letter-spacing:0}
 #mxMode:hover,#mxMode:focus-visible{border-color:var(--accent)}
 #mxRail span{position:absolute;top:50%;width:10rem;height:10rem;border-radius:50%;border:1rem solid white;transform:translate(-50%,-50%);box-shadow:0 1rem 3rem #0009}
+#mxNearby{display:flex;justify-content:center;gap:6rem;margin-top:11rem;white-space:nowrap}
+#mxNearby span{padding:4rem 8rem;border-left:4rem solid var(--team);border-radius:3rem;background:#071728e3;font:700 max(11px,13rem)/1.15 Inter,sans-serif}
+.moto #mxProgress:has(#mxNearby span:not([hidden]))+#mxReply{top:max(19%,110rem)}
 
 @media(min-width:831px),(orientation:landscape){
  #home nav{gap:16rem}
@@ -456,6 +459,7 @@ body:not(.f1) #gp,.f1 #tele,.f1 #alt,.f1 #track,.f1 #toast,body:not([data-mode=f
  #home header nav{flex-shrink:0}
  #home header .brand{flex-shrink:0}
 }
+#gpCue.coast{color:#fff1c4;border-color:#ffd16b;background:#583e16eb}
 
 @media(min-width:831px),(orientation:landscape){
  #home nav{gap:12rem}
@@ -797,6 +801,11 @@ body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#
 }
 #hud #fine{position:relative}
 #hud #fine::after{content:"";position:absolute;bottom:0;height:3px;border-radius:2px;background:#ff9150;left:calc(50% + min(0%,var(--stick,0%)));right:calc(50% - max(0%,var(--stick,0%)))}
+.tourTiming{font-size:15rem;color:#bcd2da;line-height:1.55}
+.tourTiming b{color:#9bffed}
+.tourTiming small{display:block;font-size:14rem}
+#split{max-width:calc(100vw - 2 * var(--gut));white-space:normal}
+#sheet #padResume{color:var(--mint);font-weight:700;background:#123f42;padding:9rem 13rem;border-left:3rem solid var(--mint);margin:10rem 0}
 
 #home .intro .actions{gap:15rem}
 #home .intro .actions .primary{min-width:202rem}
@@ -1059,6 +1068,153 @@ body[data-density="2"] #trickNotice{display:none}
  #trickNotice{font-size:11px;max-width:45vw;white-space:normal;top:16%}
  #trickNotice strong{flex:none}
 }
+
+/* Short, repeatable lessons, one-handed access to the balance chord,
+   and a separate leaderboard for technical records. */
+#hwPivot,#coachRetry{
+ position:absolute;z-index:6;left:var(--gut);bottom:calc(12% + 50px);
+ min-height:46px;min-width:78px;padding:8px 14px;pointer-events:auto;touch-action:none;
+ font-size:15px;font-weight:800;letter-spacing:.04em;
+ border:1px solid #89ffdd9c;background:#082d37ed;color:#89ffdd;border-radius:10px
+}
+#hwPivot:active,#coachRetry:active{background:#036758}
+#hwPivot[hidden],#coachRetry[hidden],#surfDrift[hidden]{display:none}
+#surfDrift{position:absolute;top:-3px;bottom:-3px;width:3px;background:#ffb66d;transform:skewX(-14deg);border:1px solid #523412;pointer-events:none}
+#sheet .lessons,#sheet .techBest{background:#0b242de8;border:1px solid #4fb8b14a;border-radius:10px;padding:14rem;margin:14rem 0;color:#8effec;font-size:max(14px,16rem)}
+#sheet .lessons small{display:block;color:#bdd7df;line-height:1.6;margin:4px 0 10px;font-size:max(12px,13rem)}
+.lessons>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet .lessons button{display:grid;text-align:left;gap:6px;min-height:66px;background:#153d46;border-radius:8px;padding:10px;font-size:max(13px,15rem);color:white}
+#sheet .lessons button:hover,#sheet .lessons button:focus-visible{background:#205a63}
+.lessons button span{color:#c0d9e3;font-size:max(12px,13rem);line-height:1.55}
+#sheet .techBest>div,#sheet .favorite{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:5px}
+#sheet .techBest strong{color:#f2fafc;font:inherit}
+#sheet .techBest small{flex:0 0 100%;font-size:max(12px,13rem);color:#bdd5da}
+#sheet .techBest span{font-size:max(12px,14rem)}
+#sheet .favorite button,#sheet .retrySkill{color:#8cfce3;font-size:max(13px,15rem);min-height:44px}
+#sheet .runLog{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#sheet .history .bookmark{font-size:21px;width:44px;height:44px;justify-content:center;color:#8db2bf}
+#sheet .history .bookmark[aria-pressed=true],#sheet .podium{color:#ffd194}
+#sheet .podium{padding:8px 10px;margin-bottom:7px;border-left:3px solid #ff9f43;background:#3a2e26}
+#sheet .styleResult button{color:#9bf7de;min-height:32px}
+@media (pointer:coarse){#sheet .styleResult button{min-height:44px}}
+@media (max-height:480px){#hwPivot,#coachRetry{bottom:calc(4% + 54px);left:4%}}
+#sheet .lessons>strong{font:700 max(15px,18rem)/1.4 Inter,'PingFang SC',sans-serif;letter-spacing:.02em}
+#sheet .debrief .styleResult{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:10rem}
+#sheet .debrief .styleResult button{width:auto;font-size:max(12px,14rem);padding:8rem;margin:0}
+#sheet .debrief .styleResult button[data-action=highlight]{grid-column:1}
+#sheet .debrief .styleResult button[data-action=pin]{grid-column:2;grid-row:1/3;padding:10px}
+#sheet[data-panel="results"]>.actions{position:sticky;bottom:-1px;z-index:2;padding:10px 0;background:linear-gradient(#101920ee,#0a1117);border-radius:6px}
+@media(max-width:520px){#sheet .debrief .styleResult button[data-action=pin]{padding:6px;max-width:80px}}
+
+body button.padFocus:focus{outline:3px solid #60f8ec!important;outline-offset:-3px;box-shadow:inset 0 0 0 5px #092334}
+
+#rotate{display:none}
+html.touch{
+ --safe:max(3.5vw,env(safe-area-inset-left),env(safe-area-inset-right));
+ --foot:max(12px,env(safe-area-inset-bottom),3vh);
+ --key:clamp(48px,min(9.6vw,15vh),84px);
+ --space:clamp(6px,1vw,12px);
+ --gut:var(--safe)!important;
+ -webkit-touch-callout:none;overscroll-behavior:none
+}
+@media(orientation:portrait){
+ .touch #rotate{display:flex;position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at top,#173345,#070d14 70%);align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:15px;color:#bcd1dd;touch-action:none}
+ #rotate strong{font-size:26px;color:white}
+ #rotate i{width:82px;height:48px;border:3px solid var(--accent);border-radius:10px;margin-bottom:18px;align-items:center;justify-content:flex-end}
+ #rotate i:after{content:'';margin-right:5px;height:15px;border-right:3px solid var(--accent)}
+ .touch body>:not(#rotate){visibility:hidden}
+}
+.touch #home header,.touch #hud header{top:max(6px,env(safe-area-inset-top),2.5vh);z-index:10}
+.touch :is(#home,#hud,#sheet) button{min-height:44px;min-width:44px}
+.touch #home nav{gap:3px}
+.touch #home nav button,.touch #hud header button{min-width:44px;min-height:44px;font-size:16px}
+.touch #home nav [data-action=history]{font-size:0;gap:0}
+.touch #home nav button i,.touch #hud header button i{font-size:21px}
+.touch #hud kbd,.touch #fineValue,.touch #home [data-action=guide] i,.touch #hud #cam,.touch #hud nav b{display:none}
+.touch #sheet{width:min(600px,90vw);max-height:calc(100dvh - 2 * var(--foot));padding:18px 24px;font-size:15px;touch-action:pan-y}
+.touch #sheet button,.touch .sportList button{touch-action:pan-y;font-size:14px}
+.touch #sheet p,.touch #sheet .row,.touch #sheet .row span{font-size:14px}
+.touch #sheet .row{flex-wrap:wrap;gap:5px}
+.touch #sheet .actions{gap:6px}
+.touch #sheet .actions button{min-width:0;padding:0 8px;font-size:14px}
+.touch #sheet .close{top:6px;right:6px;font-size:22px}
+.touch #sheet .actions:last-child{position:sticky;bottom:-18px;z-index:3;background:#0b131a;padding:8px 0}
+.touch #home .pick{bottom:var(--foot);width:min(610px,75vw)}
+.touch #home #sites{margin-bottom:0}
+.touch #home .pickerTitle button{min-height:44px;font-size:14px}
+.touch #home .intro .actions button{min-height:48px;font-size:16px}
+.touch #hud #ready{bottom:var(--foot);gap:8px;width:90vw}
+.touch #hud #launch{height:clamp(48px,9vh,72px);font-size:19px;min-width:185px}
+.touch #hud #ready p{font-size:14px;white-space:normal;text-align:center}
+.touch #hud #readyHint{line-height:1.4}
+.touch #hud nav{gap:3px}
+.touch #hud #fine{font-size:14px}
+.touch #hud #replay,.touch #hud #moments{bottom:var(--foot);width:min(900px,90vw);padding:4px 8px;gap:5px;font-size:13px}
+.touch #hud #moments{bottom:calc(var(--foot) + 58px);display:flex;justify-content:center;align-items:center;white-space:normal}
+.touch #hud :is(#moments,#replay) button{font-size:14px;padding:4px 8px}
+.touch #hud #replayInputs{min-width:0;flex:1}
+.touch #hud #replayKeys{font-size:13px;white-space:normal;line-height:1.2}
+.touch #hud #scrub{height:44px;min-width:60px}
+.touch body[data-mode=fly] #hud .lower:has(.controls){bottom:var(--foot);width:calc(100vw - 2 * var(--safe));padding:0;gap:4px;pointer-events:none}
+.touch body[data-mode=fly] #hud .lower .controls{
+ position:relative;display:block;width:100%;height:var(--key);min-height:0;overflow:visible;
+ background:none;border:none;padding:0;margin:0;box-shadow:none;font-size:0;pointer-events:none;backdrop-filter:none
+}
+.touch #hud .controls::before,.touch #hud .controls button>*,.touch #hud .controls span:not(#tuckbox,#spinCommands){display:none!important}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control]{
+ position:absolute;bottom:0;right:0;pointer-events:auto;touch-action:none;margin:0;padding:0;display:flex;
+ width:var(--key);height:var(--key);max-width:none;border-radius:30%;font-size:0;gap:0;
+ background:#061624cf;border:1px solid #c6e6fb94;box-shadow:inset 0 -3px #00111e66,0 2px 6px #0003
+}
+.touch #hud .controls button[data-control]::after{content:attr(data-caption);color:white;font:700 clamp(13px,1.75vw,18px)/1.15 sans-serif}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control=KeyA]{left:0}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control=KeyD]{left:calc(var(--key) + var(--space))}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control=KeyS]{right:calc(var(--key) + var(--space))}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control=Space]{right:calc(2 * (var(--key) + var(--space)));background:#973917e6;border-color:#ffad75}
+.touch body[data-mode=fly] #hud .lower .controls button:is([data-control=KeyQ],[data-control=KeyE]){bottom:calc(var(--key) + var(--space));border-color:#80f4dc}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control=KeyQ]{right:calc(var(--key) + var(--space))}
+.touch body[data-mode=fly] #hud .lower .controls button[data-control]:is(.held,.go,:active){background:#f55816;border-color:white;transform:scale(.96)}
+.touch #hud #hwPivot,.touch #hud #coachRetry{bottom:calc(var(--foot) + var(--key) + var(--space))}
+.touch #hud :is(#sbCue,#mxCue,#advice,#jetPrompt,#runPrompt,#kayTarget,#hwCue,#surfCue,#trick,#balance){max-width:48vw;white-space:normal;text-align:center}
+@media(max-height:550px),(max-width:850px){
+ .touch #home .brand{font-size:0;gap:0}
+ .touch #home .sports{left:42%;width:42vw}
+ .touch #home .sports .category{font-size:14px;gap:4px;letter-spacing:0}
+ .touch #home .sports .category i,.touch #home nav b,.touch #home nav [data-action=full]{display:none}
+ .touch #home .sportList{max-height:calc(100dvh - 85px);overflow:auto}
+ .touch #home .intro{top:18vh;left:var(--safe)}
+ .touch #home .intro h1{font-size:clamp(32px,10vh,54px);margin:3px 0}
+ .touch #home .location,.touch #home .eyebrow{font-size:13px}
+ .touch #home .metrics{display:none}
+ .touch #home .intro .actions{width:auto;margin-top:10px;gap:7px;transform:none}
+ .touch #home .intro .actions button:is(.primary,.secondary){min-width:0;height:44px;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap;flex:auto}
+ .touch #home .pick{width:min(580px,90vw)}
+ .touch #home .pickerTitle{margin:0;gap:6px;font-size:13px}
+ .touch #home .site{height:clamp(44px,14vh,72px);font-size:13px;padding:6px}
+ .touch #home .site small{font-size:14px}
+ .touch #home #mxMode{position:absolute;left:100%;white-space:nowrap;top:0}
+ .touch #hud #phase{font-size:11px}
+ .touch #hud #place{font-size:15px}
+ .touch #hud #trialTip{display:none}
+ .touch #hud #moments{width:94vw}
+ .touch #hud #moments button{font-size:13px;padding:3px}
+}
+@media(max-height:365px){
+ .touch #home .intro .eyebrow #discipline,.touch #home .intro .eyebrow .stripes,.touch #home .location{display:none}
+ .touch #home .intro{top:60px}
+ .touch #home .intro .actions{margin-top:5px}
+}
+.touch #home .pickerTitle :is(#passport,#tour){min-height:44px;font-size:13px;padding:0 10px}
+.touch #hud :is(#sbScore,#mxNotes,#jetScore,#runChain,#alt){pointer-events:none}
+.touch body[data-mode=fly] #hud .lower:has(.controls){z-index:7}
+.touch #hud #trickPad button[hidden]{display:none!important}
+.touch #hud #hwPivot,.touch #hud #coachRetry{z-index:8}
+.touch body[data-mode=fly] #hud :is(#alt,#kayChart,#mxNotes,#sbScore,#jetScore,#surfStats){top:40%}
+.touch body[data-mode=fly] #hud #ruler{height:min(27vh,210px)}
+.touch body[data-mode=fly] #hud :is(#gpMap,#gpDash,#skyMap){bottom:calc(var(--foot) + var(--key) + 10px)}
+.touch body[data-mode=fly] #hud .lower .controls :is(#surfLow,#tuck){right:0}
+.touch #hud .controls :is(#tuckbox,#spinCommands){font-size:0}
+.touch #hud .controls button[data-control]{-webkit-tap-highlight-color:transparent}
 
 /* Browser windows can be considerably narrower than the native client. */
 #world,#hud{touch-action:none}

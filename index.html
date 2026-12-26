@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <title>VERTIGO · 极境</title>
 
 <meta name="theme-color" content="#080e12">
 <meta name="description" content="体验海洋皮划艇、花式摩托艇、高空走钢丝、巨浪冲浪、F1 赛车、单板滑雪、越野摩托车、城市跑酷、直升机跳伞、翼装飞行和高空蹦极，挑战不同场地。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080e12'/%3E%3Cpath d='M4 13h13l9 22 18-22h15L29 52H18Z' fill='%23ff581d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="screen.css?v=4cd54bc20d81">
-<script src="game.js?v=fd62222231f2" defer></script>
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="screen.css?v=1bc7a759047a">
+<script src="game.js?v=ede614338a23" defer></script>
 </head>
 <body data-mode="home">
+<div id="rotate" role="status"><i></i><strong>请横屏游玩</strong><span>将设备横过来，双手握住两侧</span></div>
 <div id="backdrop"><img alt="" data-src="media/hero.png"><img alt="" data-src="media/falls.png"><img alt="" data-src="media/red.png"><img alt="" data-src="media/sky.png"><img alt="" data-src="media/fjord.png"><img alt="" data-src="media/mesa.png"><img alt="" data-src="media/lagoon.png"><img alt="" data-src="media/glacier.png"><img alt="" data-src="media/dunes.png"></div>
 <canvas id="world"></canvas><div id="shade"></div>
 <main id="home">
@@ -90,6 +93,8 @@
   <div><span id="timeLabel">飞行时间</span></div><strong id="time">0.00</strong> s
  </div>
  <div id="alt"><span id="altLabel">相对高度</span><p><strong id="altitude"></strong> m</p><div id="ruler"><b></b></div><i data-icon="waves"></i></div>
+ <button id="hwPivot" hidden aria-label="收步后转身">转身</button>
+ <button id="coachRetry" data-action="practice" hidden>练这一处 · T</button>
  <div id="trickNotice" hidden><span></span><strong></strong></div>
  <div id="trickPad" hidden><button id="trickQ"><b>Q</b><span></span></button><button id="trickE"><b>E</b><span></span></button></div>
  <div id="toast"></div>
