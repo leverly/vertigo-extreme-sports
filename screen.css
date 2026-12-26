@@ -1016,6 +1016,50 @@ body[data-mode=home] :is(#backdrop,#cityCovers) img:not(.shown){
  .sports:after,.sports button,.category:after,.sportList{animation:none;transition:none}
 }
 
+#trickNotice{
+ position:absolute;z-index:4;left:50%;top:23%;transform:translateX(-50%);
+ display:flex;gap:12rem;align-items:center;white-space:nowrap;pointer-events:none;
+ background:linear-gradient(110deg,#051821f2,#091b29d9);
+ border-radius:4px 10px 10px 4px;border-left:4px solid #5fecd7;
+ padding:9rem 16rem;font:750 clamp(12px,17rem,20px)/1.35 Inter,'PingFang SC',sans-serif;
+ color:#fff;box-shadow:0 4px 16px #00121e33
+}
+#trickNotice strong{color:#7ffbe5;font-variant-numeric:tabular-nums}
+#trickNotice strong:empty{display:none}
+#trickNotice[data-kind=move]{border-color:#ff762f}
+#trickNotice[data-kind=move] strong,#trickNotice[data-kind=miss]{color:#ffc294}
+#trickNotice[data-kind=miss]{border-color:#ff8652}
+#trickNotice[data-kind=cue]{font-size:clamp(11px,14rem,17px);color:#c4fff9}
+#trickPad{display:contents}
+#hud #trickPad button{color:#7bf6de;border-color:#68e1c1a1;gap:5rem;touch-action:none;align-items:center}
+#hud #trickPad button span{margin:0;font:inherit;color:white;letter-spacing:0}
+#hud #trickPad button.held,#hud #trickPad button:active{background:#c94910;color:white}
+#hud #trickPad[hidden],#hud #trickPad button[hidden],#trickNotice[hidden],
+body[data-density="2"] #trickNotice{display:none}
+.trickGuide,.styleResult{font-size:max(13px,15rem);line-height:1.65;padding:11rem 15rem;color:#dceef3;background:#13303c;border-radius:9rem;margin:12rem 0}
+.trickGuide b,.styleResult{color:#8bffeb}
+.styleResult{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.styleResult button{font-size:inherit}
+#hud #trickNotice strong{font:inherit;color:#8efce2;letter-spacing:0;line-height:1.3}
+#hud #trickNotice[data-kind=move] strong{color:#ffbc75}
+@media (min-width:760px){
+ #trickNotice{left:auto;right:var(--gut);top:14%;transform:none;max-width:40vw;padding:9rem 13rem;white-space:normal}
+ #trickNotice strong{flex:none}
+}
+@media(max-width:759px){
+ #trickNotice{top:18%;max-width:84vw;font-size:11px;padding:5px 9px;gap:7px;white-space:normal;text-align:center}
+ #trickNotice strong{flex:none}
+}
+@media(orientation:portrait) and (max-width:830px),(pointer:coarse){
+ #hud #trickPad button span{display:none}
+ #hud #trickPad button[data-caption]::after{color:#8cfce5}
+ #hud #trickPad button b{font-size:inherit}
+}
+@media(max-height:480px){
+ #trickNotice{font-size:11px;max-width:45vw;white-space:normal;top:16%}
+ #trickNotice strong{flex:none}
+}
+
 /* Browser windows can be considerably narrower than the native client. */
 #world,#hud{touch-action:none}
 #sheet{max-width:94vw;overscroll-behavior:contain}
