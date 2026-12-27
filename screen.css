@@ -1308,7 +1308,27 @@ html.touch{
 .touch body[data-mode=fly] #hud.analog :is(#gpMap,#gpDash){bottom:calc(var(--foot) + 2.5 * var(--u, var(--key)))}
 
 @media(max-height:560px){
- .touch .wing #hud.analog #tele{top:46%;transform:translateY(-50%) scale(.85);transform-origin:left center}
+ .touch #hud.analog #tele{top:46%;transform:translateY(-50%) scale(.85);transform-origin:left center}
+}
+#thumbDeck .arc4{right:calc(var(--safe) + 3.1 * var(--u));bottom:calc(var(--foot) + .93 * var(--u))}
+.sky #thumbStick::after{content:'飞远\A\A\A飞近'}
+.touch #hud.analog #hwPivot{display:none}
+.touch #hud.analog #coachRetry{left:calc(var(--safe) + 2.6 * var(--key));bottom:var(--foot)}
+
+/* Keep the bottom gauges between the two thumbs and the map above the stick. */
+.touch body[data-mode=fly] #hud.analog :is(#hwHelp,#surfHelp){
+ min-width:0;width:clamp(150px,39vw,460px);padding:5px 10px
+}
+.touch body[data-mode=fly] #hud.analog #skyMap{
+ left:calc(var(--safe) + 2.6 * var(--key));bottom:calc(var(--foot) + 1.12 * var(--key))
+}
+@media(max-height:560px){
+ .touch body[data-mode=fly] #hud.analog #kayChart{top:36%;transform:translateY(-50%) scale(.88);transform-origin:right center}
+ .touch body[data-mode=fly] #hud.analog #kayData{top:44%;transform:translateY(-50%) scale(.9);transform-origin:left center}
+ .touch body[data-mode=fly] #hud.analog #skyMap{left:20vw;bottom:39%;font-size:11px}
+ .touch body[data-mode=fly] #hud.analog #skyMap #dropPlot{width:52px;height:52px}
+ .touch body[data-mode=fly] #hud.analog #skyMap #correction{font-size:10px}
+ .touch body[data-mode=fly] #hud.analog #hwRight{top:29%}
 }
 
 /* Browser windows can be considerably narrower than the native client. */
