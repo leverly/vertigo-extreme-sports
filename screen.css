@@ -186,7 +186,25 @@ h2{font-size:36rem;letter-spacing:1.5rem;font-weight:800;line-height:1.35;transf
 #gates .miss{background:#fe644a}
 #gates .current{background:white}
 #steering{letter-spacing:1.4rem;font-size:15rem;color:white;font-weight:600}
+#wingFork{pointer-events:none}
+#wingFork span{
+ --ring:#ff8a41;position:absolute;transform:translate(-50%,-50%);
+ display:flex;align-items:center;gap:.48em;white-space:nowrap;padding:.32em .65em;
+ color:white;background:#07131ceb;border:1px solid #fff3;border-radius:5px;
+ box-shadow:0 2px 7px #00111e55;font:750 clamp(11px,15rem,19px)/1.35 "PingFang SC",sans-serif
+}
+#wingFork span:last-child{--ring:#25f6de}
+#wingFork span:before{content:"";width:.6em;height:.6em;border:.17em solid var(--ring);border-radius:50%}
+#advice.forkCue{background:#07131ccf;border-radius:5px;padding:.32em .8em;color:#fff}
 .wing #toast{top:21%;font-size:21rem;color:#fffbdf}
+/* Keep elapsed times and previous-ring scores outside the aiming area. */
+.wing:not(.sky) #hud #toast{
+ left:var(--gut);top:16%;transform:none;font-size:clamp(11px,16rem,20px);letter-spacing:.4rem
+}
+@media(max-height:480px),(max-width:759px){
+ .wing:not(.sky) #hud #trickNotice{left:var(--gut);top:14%;right:auto;transform:none;max-width:29vw}
+ .wing:not(.sky) #hud #toast{top:22%;font-size:11px}
+}
 #airControls{bottom:4%;gap:10rem}
 #airControls .controls{gap:10rem;background:#040d188f;border:1px solid #ffffff33;border-radius:8rem;padding:10rem 18rem;font-weight:500}
 #airControls .controls span{margin:0}
@@ -727,7 +745,7 @@ body[data-mode=fly][data-density="2"] #hud :is(#jetDash,#jetScore){display:none!
 #saveWarning button{flex:none;pointer-events:auto;color:white;padding:6px 12px;border:1px solid #ffdfc28c;border-radius:5px}
 #saveWarning button:last-child{background:#a83812;border-color:#ff9661}
 #saveWarning button:hover{background:#d04c18}
-body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#advice:not(.alert):not(.prepareFlare)){display:none!important}
+body[data-mode=fly][data-density="2"] #hud :is(#course,#balance,#trick,#skyMap,#advice:not(.alert):not(.prepareFlare):not(.forkCue)){display:none!important}
 #sheet #drillHint{color:#a5ffec;font-weight:700}
 #hud #fine{touch-action:none;font-size:14rem;gap:6rem;white-space:nowrap}
 #hud #fine.held{background:#91f1d9;color:#071819}
