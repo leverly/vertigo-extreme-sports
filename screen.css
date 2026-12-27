@@ -4,6 +4,10 @@
 :root{--accent:#ff581d;--muted:#c2c8cb;--edge:rgba(255,255,255,.24);--gut:5.3vw;--unit:clamp(.72px,min(.073vw,.122vh),1.57px);color-scheme:dark;font-size:var(--unit)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+/* Cover gaps between controls, including touches targeting the root viewport. */
+html:has(body:is([data-mode="ready"],[data-mode="fly"],[data-mode="replay"]) #modal[hidden]){
+ touch-action:none
+}
 body{margin:0;overflow:hidden;background:#080e12;color:#fff;font:600 16rem/1.4 "PingFang SC","Heiti SC",sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
 button,input{font:inherit;color:inherit;cursor:pointer;outline:none;touch-action:none}
 button{border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;gap:10rem;transition:color .2s,background .2s,box-shadow .2s,filter .2s}
@@ -1246,6 +1250,58 @@ html.touch{
 .touch body[data-mode=fly] #hud .lower .controls :is(#surfLow,#tuck){right:0}
 .touch #hud .controls :is(#tuckbox,#spinCommands){font-size:0}
 .touch #hud .controls button[data-control]{-webkit-tap-highlight-color:transparent}
+
+/* Two-thumb layout. Keep the centre of the screen free for camera orbit. */
+.touch #hud.analog .lower .controls{display:none!important}
+#thumbDeck{
+ --u:clamp(45px,min(8.6vw,14.7vh),82px);
+ position:absolute;inset:0;z-index:7;pointer-events:none;
+ font:700 clamp(12px,1.65vw,17px)/1.15 "PingFang SC",sans-serif;color:white
+}
+#thumbZone,#thumbDeck button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#thumbZone{position:absolute;left:0;bottom:0;width:39%;height:51%}
+#thumbStick,#thumbDeck button,#thumbRing{
+ position:absolute;border-radius:50%;border:1.5px solid #deefff96;
+ background:radial-gradient(circle at 50% 26%,#325065af,#051321d9);
+ box-shadow:0 3px 10px #03101955,inset 0 0 0 4px #09172244;
+ text-shadow:0 1px 3px #00142f
+}
+#thumbStick{
+ left:calc(var(--safe) + 1.26 * var(--u));bottom:calc(var(--foot) + 1.18 * var(--u));
+ transform:translate(-50%,50%);width:calc(2.12 * var(--u));aspect-ratio:1;
+ display:grid;place-items:center;opacity:.77;pointer-events:none
+}
+#thumbStick[style]{transform:translate(-50%,-50%)}
+#thumbStick::before{content:'‹　　　 ›';position:absolute;font-size:calc(.4 * var(--u));white-space:pre;color:#def}
+#thumbStick i{width:44%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff,#a5c8d9);border:2px solid white;box-shadow:0 2px 8px #00142f88,inset 0 0 0 3px #66868f55}
+.wing #thumbStick::after{content:'抬头\A\A\A俯冲';white-space:pre;text-align:center;line-height:calc(.47 * var(--u));position:absolute;z-index:-1}
+.wing #thumbStick.canopy::after{content:'加速\A\A\A减速'}
+#thumbDeck button{
+ width:var(--u);height:var(--u);padding:0;display:flex;flex-direction:column;gap:1px;color:white;
+ right:calc(var(--safe) + .22 * var(--u));bottom:calc(var(--foot) + .1 * var(--u))
+}
+#thumbDeck button b{font:700 calc(.36 * var(--u))/1 sans-serif}
+#thumbDeck .arc0{width:calc(1.48 * var(--u));height:calc(1.48 * var(--u));font-size:1.16em;background:radial-gradient(circle at 45% 20%,#fa732ee6,#a4300aeb);border:2px solid #ffcf99}
+#thumbDeck .arc0 b{font-size:calc(.52 * var(--u))}
+#thumbDeck .arc1{right:calc(var(--safe) + 1.95 * var(--u))}
+#thumbDeck .arc2{right:calc(var(--safe) + 1.63 * var(--u));bottom:calc(var(--foot) + 1.31 * var(--u))}
+#thumbDeck .arc3{bottom:calc(var(--foot) + 1.82 * var(--u))}
+#thumbDeck button.available{border-color:#75ffe3;box-shadow:0 0 12px #22ffd588,inset 0 0 10px #35fdd345}
+#thumbDeck button.dim,#thumbDeck button[data-thumb=wheel]:not(.available){opacity:.52}
+#thumbDeck button.pressed{transform:scale(.93);background:#f55914;border-color:white}
+#thumbRing{width:calc(2.94 * var(--u));aspect-ratio:1;transform:translate(-50%,-50%);background:#06182def;pointer-events:none}
+#thumbRing span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:5px;white-space:nowrap;border-radius:9px}
+#thumbRing span:nth-child(2){left:82%}
+#thumbRing span:nth-child(3){top:82%}
+#thumbRing span:nth-child(4){left:18%}
+#thumbRing span:nth-child(5){top:18%}
+#thumbRing .picked{background:#ff581d}
+#thumbRing.cancel .picked{background:#d32d43}
+.touch body[data-mode=fly] #hud.analog :is(#gpMap,#gpDash){bottom:calc(var(--foot) + 2.5 * var(--u, var(--key)))}
+
+@media(max-height:560px){
+ .touch .wing #hud.analog #tele{top:46%;transform:translateY(-50%) scale(.85);transform-origin:left center}
+}
 
 /* Browser windows can be considerably narrower than the native client. */
 #world,#hud{touch-action:none}
