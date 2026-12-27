@@ -1268,12 +1268,20 @@ html.touch{
 }
 #thumbStick{
  left:calc(var(--safe) + 1.26 * var(--u));bottom:calc(var(--foot) + 1.18 * var(--u));
- transform:translate(-50%,50%);width:calc(2.12 * var(--u));aspect-ratio:1;
- display:grid;place-items:center;opacity:.77;pointer-events:none
+ transform:translate(-50%,50%);width:calc(2.12 * var(--u));height:calc(2.12 * var(--u));
+ display:grid;place-items:center;pointer-events:none;isolation:isolate;
+ border:3px solid #f1fbff;background:radial-gradient(circle,#254459af 25%,#071a2be6 76%);
+ box-shadow:0 0 0 2px #07192bea,0 4px 12px #00142699,inset 0 0 0 3px #081627,inset 0 0 0 4px #94d7ff99
 }
-#thumbStick[style]{transform:translate(-50%,-50%)}
-#thumbStick::before{content:'‹　　　 ›';position:absolute;font-size:calc(.4 * var(--u));white-space:pre;color:#def}
-#thumbStick i{width:44%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff,#a5c8d9);border:2px solid white;box-shadow:0 2px 8px #00142f88,inset 0 0 0 3px #66868f55}
+#thumbStick[style]{position:fixed;transform:translate(-50%,-50%);border-color:#ff902e;background-color:#102333b8}
+#thumbStick b::before,#thumbStick b::after{
+ content:"";position:absolute;top:50%;width:0;height:0;
+ border:calc(.12 * var(--u)) solid transparent;border-right-color:white;
+ transform:translateY(-50%);left:0
+}
+#thumbStick b::after{left:auto;right:0;transform:translateY(-50%) rotate(180deg)}
+#thumbStick b{position:absolute;inset:0}
+#thumbStick i{width:44%;height:44%;border-radius:50%;background:linear-gradient(#fff,#bad8eb);border:2px solid white;box-shadow:0 2px 8px #00142fbb,inset 0 0 0 3px #66868f55}
 .wing #thumbStick::after{content:'抬头\A\A\A俯冲';white-space:pre;text-align:center;line-height:calc(.47 * var(--u));position:absolute;z-index:-1}
 .wing #thumbStick.canopy::after{content:'加速\A\A\A减速'}
 #thumbDeck button{
