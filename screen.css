@@ -919,7 +919,7 @@ body[data-tryout] #moments :is(#momentText,[data-action=prevMoment],[data-action
 @media (pointer:coarse) and (orientation:landscape){
  body[data-mode=fly] #hud .lower .controls{width:94vw}
  body[data-mode=fly] #hud .lower .controls button[data-caption]{max-width:clamp(56px,9vw,84px);height:46px}
- #hud .controls :is(#left,#right,#port,#starboard,#down,#mxL,#mxR,#gpLeft,#gpRight,#sbLeft,#sbRight,#jetL,#jetR,#hwL,#hwR,#runL,#runR,#kayA,#kayD,#surfUp,#surfDown){order:-2}
+ #hud .controls :is(#left,#right,#port,#starboard,#up,#mxL,#mxR,#gpLeft,#gpRight,#sbLeft,#sbRight,#jetL,#jetR,#hwL,#hwR,#runL,#runR,#kayA,#kayD,#surfUp,#surfDown){order:-2}
  body[data-mode=fly] #hud .controls::before{content:'';order:-1;flex:1 0 20vw}
  body[data-mode=fly] #hud :is(#hwHelp,#surfHelp){padding:2px 0;min-width:0}
  #hud :is(#surfLane,#hwBalance){max-width:46vw}
